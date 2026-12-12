@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>盘点设备端</title>
+  <style>
+    body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      background: #f4f8f6;
+      font: 15px system-ui, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 16px;
+      border-bottom: 1px solid #e7efeb;
+      background: #fff;
+    }
+    .return-to-pc {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid #d3e3db;
+      border-radius: 6px;
+      color: #17624d;
+      text-decoration: none;
+    }
+    .return-to-pc:hover { background: #e8f8f0; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="return-to-pc" href="../../index.html#inventory">PC 端</a>
+  </header>
+  <iframe src="./asset-inventory-device-v1.html" title="手持资产盘点原型"></iframe>
+</body>
+</html>
