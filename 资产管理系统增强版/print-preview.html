@@ -110,6 +110,9 @@ tbody td.num{color:var(--muted)}
 .setup-grid>label{color:var(--sub);font-size:13px;text-align:right}
 .setup-grid>label.req::before{content:"*";color:var(--red);margin-right:3px}
 .setup-grid input,.setup-grid select{height:34px;width:100%;border:1px solid var(--line-2);border-radius:5px;padding:0 10px;font-size:13px;font-family:inherit;background:#fff}
+.setup-grid .setup-choice{appearance:auto;height:36px;min-width:0;padding-inline:10px 8px;color:var(--ink);cursor:pointer}
+.setup-grid .setup-choice:hover{border-color:var(--primary)}
+.setup-grid .setup-choice:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .drv-body{padding:26px 24px 10px}
 .drv-title{display:flex;align-items:flex-start;gap:12px;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:14px}
 .drv-ic{flex:none;width:22px;height:22px;border-radius:50%;background:#faad14;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;line-height:1;margin-top:1px}
@@ -333,7 +336,8 @@ const DEVICES=[
   {id:'bt-1',name:'一加壹 · 蓝牙',place:'资产室 2F'}
 ];
 const PDF_DEVICE='pdf';
-const REC_STATUS=['排队待打印','打印中','已暂停','打印异常','已完成','已取消'];
+const BROWSER_DEVICE='browser';
+const REC_STATUS=['排队待打印','打印中','已暂停','打印异常','已完成','已取消','已打开打印'];
 const statusPill=s=>({'已完成':'on','打印中':'info','已暂停':'warn','打印异常':'err','已取消':'off'}[s]||'');
 const REC_ACTS={
   '排队待打印':[['rec-pause','暂停'],['rec-cancel','取消']],
@@ -625,7 +629,7 @@ function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e)
 /* 打印状态：只有真机打印才计入「已打印」；导出 PDF 不计入（对齐精臣口径） */
 function printedCodes(){
   const set=new Set();
-  state.records.forEach(r=>{ if(r.device!==PDF_DEVICE) r.codes.forEach(c=>set.add(c)); });
+  state.records.forEach(r=>{ if(r.device!==PDF_DEVICE&&r.device!==BROWSER_DEVICE) r.codes.forEach(c=>set.add(c)); });
   return set;
 }
 const isPrinted=code=>printedCodes().has(code);
@@ -838,7 +842,6 @@ function printListPage(){
       <span class="count">已选 <b>${selCount}</b> 项</span>
       <div class="spacer"></div>
       <button class="btn primary" data-act="print-sel" ${selCount?'':'disabled'}>批量打印</button>
-      <button class="btn" data-act="open-settings">打印设置</button>
       <button class="btn" data-act="nav" data-id="records">查看打印记录</button>
     </div>
 
@@ -896,8 +899,6 @@ function templatesPage(){
   };
   const assetPanel=`<div class="tpl-layout">
       <div class="tpl-side">
-        <div class="tpl-side-row"><span>打印机</span>
-          <select>${PRINTERS.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
         <h4>打印纸尺寸</h4>
         ${sizes.map(s=>`<button class="size-btn${ui.size===s.id?' active':''}" data-act="size-set" data-id="${s.id}">${s.label}</button>`).join('')}
       </div>
@@ -1120,522 +1121,81 @@ function recordsPage(){
 const ph=v=>({t:'h',v}), pp=v=>({t:'p',v}), pl=v=>({t:'li',v}), pc=v=>({t:'code',v}), pn=v=>({t:'note',v});
 const ptb=(h,r)=>({t:'tb',h,r}), pf=v=>({t:'flow',v});
 
-const PRD={
-/* ---------------- 1. 资产打印 ---------------- */
-'asset-print':{
-  title:'资产打印 · 列表与打印入口', route:'#/print/asset-print', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责与边界'),
-    pp('资产打印是打印模块的入口页，本身<b>不生成标签图形</b>。它只做三件事：按条件圈定资产、触发打印链路、把结果交给任务记录。标签长什么样由「打印模版设置」决定，打印参数由「确认打印」弹窗承载。'),
-    pl(['本页<b>不写入任何资产主数据</b>。名称、编码、类型、存放地、资产状态全部来自资产模块，打印模块只读。','本页唯一的写操作是「创建打印任务」，写的是 <code>t_print_job</code>，不是资产表。','「打印状态」列不是存储字段，是每次查询实时算出来的派生值，见第三节。']),
-
-    ph('二、页面元素与数据来源'),
-    ptb(['页面元素','数据来源','说明'],[
-      ['资产名称 / 标签编码 / 资产类型 / 存放地','<code>t_asset</code> 及相关维表','只读，本页不可编辑'],
-      ['资产状态','<code>t_asset.status</code>','由资产模块的领用 / 借用 / 维修审批流程维护，打印模块不参与推导'],
-      ['打印状态','派生值','判定规则见第三节，<b>禁止</b>在资产表新增「是否打印」手填字段'],
-      ['资产类型 / 存放地下拉','全量资产 <code>SELECT DISTINCT</code>','随数据变化，不单独维护字典表'],
-      ['已选 N 项','前端内存 <code>Set&lt;assetId&gt;</code>','不落库，刷新页面即清空'],
-      ['操作人','当前登录用户','创建任务时快照写入 <code>operator_id / operator_name</code>'],
-    ]),
-
-    ph('三、打印状态是怎么来的（核心）'),
-    pp('「打印状态」只有两个值：<b>已打印</b> / <b>未打印</b>，不落库，查询时实时计算。判定口径与原型 <code>printedCodes()</code> 完全一致：'),
-    pc('printed(labelCode) = EXISTS (\n  SELECT 1\n  FROM t_print_job_item i\n  JOIN t_print_job j ON j.id = i.job_id\n  WHERE i.label_code = :labelCode\n    AND j.device_type &lt;&gt; \'PDF\'   -- 导出 PDF 不计入已打印\n)'),
-    pn('两个隐含口径必须由产品确认：① 原型只看「是否建过非 PDF 任务」，<b>不看任务状态</b>，所以「已取消」「打印异常」的任务也会把资产标成已打印；② 导出 PDF 不计入已打印（对齐精臣口径），导出后再真机打印才会变成「已打印」。这两条直接决定用户对「已打印」的理解，接口注释里要写死。'),
-    pp('<b>性能要求</b>：一页 100 条逐条 EXISTS 会退化为 N+1。实现必须先取本页全部 <code>label_code</code>，一次 <code>IN</code> 查询命中集合，再在内存打标；数据量大时在 <code>t_asset_label</code> 冗余 <code>printed_at / printed_job_id</code>，由任务完成回调回写，列表直接读字段。'),
-
-    ph('四、数据流转（从点击到出纸）'),
-    pf([
-      ['点击「打印」或「批量打印」','前端先探测本地打印服务是否可用（详见「打印驱动检测」弹窗 PRD）。不可用则中断链路，不创建任务。'],
-      ['打开「确认打印」弹窗','带入上次成功参数：打印设备、标签尺寸、标签模板、份数、浓度、速度。参数来源是用户级 print_settings。'],
-      ['用户确认','<code>POST /api/print/jobs</code>，服务端写 <code>t_print_job</code> + <code>t_print_job_item</code>，同时快照模板名与资产名，保证历史记录不受后续改名影响。'],
-      ['服务端下发','任务状态 排队待打印 → 打印中，通过本地打印服务（长连接）推送任务与渲染数据。'],
-      ['客户端回执','成功 → 已完成，回写 <code>label.printed_at</code>；失败或超时 → 打印异常，写 <code>fail_reason</code>。'],
-      ['前端刷新','列表「打印状态」列与「打印任务记录」页同步变化（同一次提交只产生一条任务记录）。'],
-    ]),
-
-    ph('五、接口清单'),
-    ptb(['方法','路径','说明'],[
-      ['GET','<code>/api/assets/print-list</code>','列表主接口：筛选 + 分页 + 打印状态'],
-      ['GET','<code>/api/print/options</code>','类型 / 存放地 / 资产状态下拉数据，可复用资产模块字典'],
-      ['POST','<code>/api/print/jobs</code>','创建打印任务，报文见「确认打印」弹窗 PRD'],
-    ]),
-    pc('GET /api/assets/print-list?name=投影&code=A640&type=通用设备\n    &amp;place=教学楼 3F 302 教室&amp;status=已领用&amp;printStatus=pending\n    &amp;page=1&amp;size=10'),
-    pc('{\n  "code": 0,\n  "data": {\n    "total": 14,\n    "page": 1, "size": 10,\n    "list": [{\n      "assetId": "a1",\n      "name": "投影仪 A-001",\n      "labelCode": "A640001",\n      "typeName": "通用设备",\n      "placeName": "教学楼 3F 302 教室",\n      "assetStatus": "已领用",\n      "printed": false\n    }]\n  }\n}'),
-
-    ph('六、筛选与分页规则'),
-    pl([
-      '名称 / 编码：<code>LIKE %kw%</code>，前后空格 trim，空值不参与条件。',
-      '类型 / 存放地 / 资产状态：精确匹配，空 = 全部。',
-      '打印状态：<code>pending</code> → NOT EXISTS，<code>printed</code> → EXISTS，空 = 不限制。',
-      '每页 10 / 20 / 50 / 100，默认 10；页码越界回落最后一页；任一筛选条件变化时 page 重置为 1。',
-      '排序：原型按种子顺序，正式实现必须明确排序字段（建议 <code>updated_at DESC, id DESC</code>），否则分页会漂移。',
-    ]),
-
-    ph('七、勾选与批量'),
-    pl([
-      '勾选态只存在前端内存，翻页、切换筛选都保留；刷新页面清空。',
-      '表头全选 = 只勾<b>当前页</b>，不是全部结果集。这是最容易验收扯皮的点，需写进需求。',
-      '「批量打印」在选中数为 0 时 disabled，前端不给点击。',
-      '批量上限不在本页校验，统一在提交时按「资产数 × 份数 ≤ 200 张」拦截，见弹窗 PRD。',
-    ]),
-
-    ph('八、新增表结构'),
-    ptb(['表','关键字段','说明'],[
-      ['<code>t_print_job</code>','id, job_no, template_id, template_name, size_code, copies, density, speed, device_id, device_type, status, total_sheets, operator_id, operator_name, client_token, fail_reason, created_at, started_at, finished_at','一次提交一条；模板名与份数是快照'],
-      ['<code>t_print_job_item</code>','id, job_id, asset_id, label_code, asset_name, seq','一张资产一行；重打按 item 重建'],
-      ['<code>t_print_template</code>','id, name, size_code, is_system, elements(JSON)','标签版式，见模版设置 PRD'],
-      ['<code>t_asset_label</code>（可选）','asset_id, label_code, printed_at, printed_job_id','冗余字段，用于列表性能优化'],
-    ]),
-
-    ph('九、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>「已取消」「打印异常」的任务是否计入已打印。',
-      '<span class="prd-tag todo">待确认</span>单批 200 张上限是否按租户可配置。',
-      '<span class="prd-tag todo">待确认</span>进入页面是否默认只看「未打印」。',
-      '<span class="prd-tag todo">待确认</span>是否需要跨页全选（当前仅当前页）。',
-      '<span class="prd-tag todo">待确认</span>「资产编码」与「标签编码」是否为同一值（影响设计器字段字典）。',
-    ]),
-  ]
-},
-
-/* ---------------- 2. 打印任务记录 ---------------- */
-'records':{
-  title:'打印任务记录 · 列表与状态操作', route:'#/print/records', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责'),
-    pp('打印任务记录是打印动作的<b>唯一事实来源</b>。列表页的「打印状态」、失败排查、重打都依赖这张表。本页只读 + 四个状态操作（暂停 / 恢复 / 取消 / 重试），不提供新建入口。'),
-
-    ph('二、字段来源'),
-    ptb(['列','来源','说明'],[
-      ['打印任务','<code>job.name</code>','默认 = 模板名 + 空格 + 创建时间片段，如「系统默认 · 使用部门 12/12 10:42」；服务端生成，前端不再拼接'],
-      ['张数','<code>codes.length × copies</code>','实时计算；建议同时冗余 <code>total_sheets</code>，避免列表逐条算'],
-      ['状态','<code>t_print_job.status</code>','只能由服务端推进，前端禁止直接写'],
-      ['打印设备','<code>device_id</code> 关联设备表','<code>device_type = PDF</code> 时显示「导出 PDF」，不关联物理设备'],
-      ['操作人','<code>operator_name</code>','提交任务时快照，改名不影响历史'],
-      ['标签类型','<code>template.kind</code>','当前固定「资产」；耗材上线后按 kind 展示'],
-      ['打印时间','<code>created_at</code>','格式 <code>yyyy/MM/dd HH:mm:ss</code>'],
-    ]),
-
-    ph('三、状态机（核心）'),
-    pp('六个状态，<b>全部由服务端推进</b>，前端不得直接写 status。原型 <code>commit()</code> 里直接写「已完成」是<b>同步模拟</b>，正式实现必须异步，否则「打印中 / 打印异常」永远不会出现。'),
-    ptb(['状态','含义','进入条件','允许操作'],[
-      ['排队待打印','任务已创建，等待客户端取走','创建成功即进入','暂停、取消'],
-      ['打印中','客户端已取走任务并开始出纸','客户端 ack（回报已接收）','暂停、取消'],
-      ['已暂停','用户暂停，队列保留','用户点暂停','恢复、取消'],
-      ['打印异常','客户端报错或超时未回执','失败回执 / 心跳超时（建议 60s）','重试、取消'],
-      ['已完成','客户端回报打印成功','成功回执','无'],
-      ['已取消','用户取消','用户点取消','无'],
-    ]),
-    pn('状态流转唯一入口是打印客户端的回执接口：<code>POST /api/print/jobs/{id}/report</code>（客户端调用，需签名）。前端只能触发 暂停 / 恢复 / 取消 / 重试 四个意图接口，服务端校验当前状态是否允许该动作，不允许则返回 409。'),
-
-    ph('四、动作矩阵'),
-    ptb(['当前状态','可用操作','接口','副作用'],[
-      ['排队待打印','暂停 / 取消','<code>POST /jobs/{id}/pause</code>、<code>/cancel</code>','暂停：队列挂起；取消：状态终态，不再下发'],
-      ['打印中','暂停 / 取消','同上','暂停对已下发的任务只能「下一张起停」，需客户端配合'],
-      ['已暂停','恢复 / 取消','<code>POST /jobs/{id}/resume</code>、<code>/cancel</code>','恢复后回到排队待打印，重新排队'],
-      ['打印异常','重试 / 取消','<code>POST /jobs/{id}/retry</code>、<code>/cancel</code>','重试建议<b>新建一条任务</b>而不是原地重置，保留失败历史'],
-      ['已完成 / 已取消','无','—','按钮区为空，不给入口'],
-    ]),
-
-    ph('五、数据流转'),
-    pf([
-      ['创建','确认打印弹窗提交 → 任务落库（排队待打印），同事务写任务明细。'],
-      ['下发','服务端按 device_id 找到在线的打印客户端，推送任务与 els 渲染数据。'],
-      ['回报','客户端逐张或整批回报结果 → 写 status 与时间戳，同时回写资产标签的 printed_at。'],
-      ['重打','已完成的任意任务可复制为新任务（新 client_token），不复用原任务 id。'],
-      ['查询','本页按操作人、时间区间、状态过滤，分页返回。'],
-    ]),
-
-    ph('六、接口清单'),
-    ptb(['方法','路径','说明'],[
-      ['GET','<code>/api/print/jobs</code>','列表：operator、from、to、status、page、size'],
-      ['GET','<code>/api/print/jobs/{id}</code>','详情：含任务明细（每张资产）'],
-      ['POST','<code>/api/print/jobs/{id}/pause</code>','暂停'],
-      ['POST','<code>/api/print/jobs/{id}/resume</code>','恢复'],
-      ['POST','<code>/api/print/jobs/{id}/cancel</code>','取消'],
-      ['POST','<code>/api/print/jobs/{id}/retry</code>','重试（新建任务）'],
-    ]),
-    pc('GET /api/print/jobs?operator=李静&amp;from=2026-12-01&amp;to=2026-12-12\n    &amp;status=已完成&amp;page=1&amp;size=10'),
-    pc('{\n  "code": 0,\n  "data": {\n    "total": 13,\n    "list": [{\n      "jobId": "job-8f21",\n      "name": "系统默认 · 使用部门 12/12 10:42",\n      "totalSheets": 2,\n      "status": "已完成",\n      "deviceName": "一加壹 · USB",\n      "operatorName": "李静",\n      "labelType": "资产",\n      "createdAt": "2026/12/12 10:42:18"\n    }]\n  }\n}'),
-
-    ph('七、表结构与索引'),
-    ptb(['索引','字段','用途'],[
-      ['idx_status_time','(status, created_at)','按状态筛选 + 时间倒序'],
-      ['idx_operator_time','(operator_id, created_at)','按操作人查'],
-      ['idx_item_code','t_print_job_item(label_code)','列表页反查打印状态'],
-      ['uk_client_token','(client_token)','幂等，防重复提交'],
-    ]),
-    pp('明细表的 <code>label_code</code> 必须建索引，它是列表页判断「已打印」的驱动字段，没有索引整个资产列表会慢。'),
-
-    ph('八、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>暂停对「打印中」任务的语义：立即中断还是打完当前张。',
-      '<span class="prd-tag todo">待确认</span>重试是新建任务还是重置原任务（建议新建，保留历史）。',
-      '<span class="prd-tag todo">待确认</span>任务记录保留期与归档策略。',
-      '<span class="prd-tag todo">待确认</span>是否允许普通用户取消他人生成的任务。',
-    ]),
-  ]
-},
-
-/* ---------------- 3. 打印模版设置 ---------------- */
-'asset-templates':{
-  title:'打印模版设置 · 模版列表', route:'#/print/templates', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责'),
-    pp('维护标签版式。本页只管「有哪些模板、长什么样、能不能改」，不参与打印。打印时按 <code>template_id</code> 取 <code>elements</code> 渲染，版式变更不影响历史任务的名称快照。'),
-    pp('页面上有<b>三个相互独立的维度</b>，不要合并成一个筛选器：<b>模版类型</b>（资产 / 耗材，顶部页签）、<b>打印纸尺寸</b>（左侧按钮组）、<b>模版来源</b>（系统 / 自定义，列表页签）。尺寸是模板的固有属性，打印时不可临时改。'),
-
-    ph('二、模版来源与权限'),
-    ptb(['来源','判定','可做的操作','说明'],[
-      ['系统模版','<code>is_system = 1</code>','预览、基于此新建','全局只读。改名 / 改版式必须先复制成自定义模版'],
-      ['自定义模版','<code>is_system = 0</code>','预览、基于此新建、编辑、删除','归属创建人 + 租户可见'],
-    ]),
-    pp('「基于此新建」不是接口调用，是前端把元素数组深拷贝进设计器，保存时才落库。这样用户中途放弃不会产生垃圾模版。'),
-
-    ph('三、缩略图怎么来的'),
-    pp('后端<b>不返回图片</b>，只返回 <code>elements</code> 数组，前端用与打印同一套渲染器（<code>labelHtml</code>）按尺寸缩放绘制。'),
-    pl(['保证「列表缩略图 = 打印预览 = 实际打印」三者像素级一致，不会出现缩略图好看、打出来错位。','避免服务端生成图片的缓存失效问题（改模板必须清图）。','若后续要导出 PNG（通知、审批附件），服务端必须复用同一套坐标模型，不能用另一套模板引擎重画。']),
-
-    ph('四、数据流转'),
-    pf([
-      ['进入页面','按尺寸拉取系统 / 自定义模版列表，前端渲染缩略图。'],
-      ['新增自定义模版','打开设计器（空画布或基于某模板），保存时 POST 落库。'],
-      ['编辑','读模板 elements 进设计器，保存时 PUT 覆盖，记录 updated_at / updated_by。'],
-      ['删除','二次确认后软删（deleted_at），被任务引用时提示引用数量。'],
-      ['打印时','确认打印弹窗按尺寸筛模板，选中后取 elements 交给渲染器。'],
-    ]),
-
-    ph('五、接口清单'),
-    ptb(['方法','路径','说明'],[
-      ['GET','<code>/api/print/templates?kind=asset&amp;size=30x50&amp;system=1&amp;keyword=</code>','列表，按尺寸 + 来源过滤'],
-      ['POST','<code>/api/print/templates</code>','新建设计器保存'],
-      ['PUT','<code>/api/print/templates/{id}</code>','编辑保存（仅自定义）'],
-      ['DELETE','<code>/api/print/templates/{id}</code>','删除（仅自定义，软删）'],
-      ['GET','<code>/api/print/templates/{id}</code>','取单个模板（进设计器 / 预览）'],
-    ]),
-    pc('{\n  "code": 0,\n  "data": [{\n    "templateId": "tpl-3f2a",\n    "name": "系统默认 · 使用部门",\n    "kind": "asset",\n    "sizeCode": "30x50",\n    "isSystem": true,\n    "customText": null,\n    "elements": [\n      {"key":"__box","x":1,"y":1,"w":48,"h":28},\n      {"key":"org","x":2,"y":1.2,"w":46,"h":5.4,"fs":2.8,"plain":true},\n      {"key":"name","x":2.4,"y":7,"w":31,"h":7.3,"fs":2.3,"lw":13},\n      {"key":"qr","x":34.9,"y":15,"w":13.2,"h":13.2}\n    ]\n  }]\n}'),
-
-    ph('六、表结构'),
-    ptb(['字段','类型','说明'],[
-      ['id','varchar','主键'],
-      ['name','varchar(20)','模板名，同租户内唯一'],
-      ['kind','varchar','asset / consume，耗材模板预留'],
-      ['size_code','varchar','30x50 / 40x60 / 50x70，决定画布宽高'],
-      ['is_system','tinyint','1 系统模版，不可改删'],
-      ['printer_id','varchar','绑定打印机型号，预留多机型'],
-      ['elements','json','元素数组，见设计器 PRD'],
-      ['custom_text','varchar(20)','自定义文案默认值'],
-      ['tenant_id / created_by / created_at / updated_at / deleted_at','—','标准审计字段'],
-    ]),
-    pn('elements 用 JSON 还是子表？建议 JSON：元素是整体版式，永远整存整取，不做单元素查询；拆子表会让保存变成 N 次写，还要处理顺序字段。只有需要「元素级统计」时才拆。'),
-
-    ph('七、删除与引用'),
-    pp('原型删除只做二次确认，<b>不校验引用</b>。正式实现要求：删除前查 <code>t_print_job</code> 引用数，大于 0 时提示「该模板已被 N 个打印任务使用，删除后历史任务重打将不可用」，确认后软删。硬删会导致历史任务详情页 500。'),
-
-    ph('八、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>自定义模版是否全员可见，还是仅创建人可见。',
-      '<span class="prd-tag todo">待确认</span>耗材打印模版的字段字典与打印对象（当前仅预留页签）。',
-      '<span class="prd-tag todo">待确认</span>是否需要模板启用 / 停用状态（当前只有存在与删除）。',
-      '<span class="prd-tag todo">待确认</span>模板改名是否允许（影响历史任务列表可读性，名称已快照故不影响数据）。',
-    ]),
-  ]
-},
-
-/* ---------------- 4. 模板设计器 ---------------- */
-'designer':{
-  title:'标签模板设计器 · 版式模型与保存', route:'#/print/templates/designer', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、设计器的本质'),
-    pp('设计器产出的不是一张图片，而是一个<b>元素数组</b>。打印时后端把这个数组交给渲染器，按每个元素的 <code>x/y/w/h</code> 绝对定位到 mm 画布上。所以接口只需要存/取这个数组，不需要存图片。'),
-
-    ph('二、元素模型（最重要）'),
-    ptb(['元素','key','字段','渲染规则'],[
-      ['外框','<code>__box</code>','x, y, w, h','0.25mm 实线，只画边框不填充'],
-      ['横向线条','<code>__hline</code>','x, y, w, h(=线宽)','<code>h</code> 即线宽，默认 0.25mm，可调粗'],
-      ['纵向线条','<code>__vline</code>','x, y, w(=线宽), h','同上，宽高互换'],
-      ['文本字段','业务字段 key','x, y, w, h, fs, lw, plain, align','见第三、四节；<code>lw &gt; 0</code> 为两列结构'],
-      ['二维码','<code>qr</code>','x, y, w, h','内容固定 = 资产标签编码，不单独存 URL'],
-      ['条形码','<code>barcode</code>','x, y, w, h','内容固定 = 资产标签编码 + 下方印码文字'],
-    ]),
-    pn('线条与外框可重复出现，必须带前端生成的唯一 <code>sid</code>（<code>elId = sid || key</code>）才能被选中 / 拖动 / 删除；业务字段同一模板内最多一个，按 <code>key</code> 唯一。保存时 <code>sid</code> 一并入库，不影响打印渲染。'),
-
-    ph('三、坐标系与单位'),
-    pl([
-      '单位统一为 <b>mm</b>，原点在标签左上角，x 向右、y 向下。',
-      '画布尺寸由 <code>size_code</code> 决定：30×50 → 50mm 宽 × 30mm 高（横向），40×60 → 60×40，50×70 → 70×50。',
-      '坐标保留 1 位小数（原型统一 <code>Math.round(v*10)/10</code>），避免浮点累积误差。',
-      '<b>层叠顺序 = 数组顺序</b>，后添加的元素盖在前面的上面。线条要压在文字之下时，必须插到数组前面，不能靠 z-index。',
-    ]),
-
-    ph('四、字段字典与取值来源'),
-    ptb(['key','标签','取值来源'],[
-      ['<code>org</code>','学校名称','租户配置，只读'],
-      ['<code>customText</code>','自定义文案','模板上的 custom_text，<b>只渲染用户填的内容，不带「自定义文案：」前缀</b>'],
-      ['<code>name</code>','资产名称','asset.name'],
-      ['<code>assetCode</code>','资产编码','asset.code'],
-      ['<code>code</code>','标签编码','asset.code（与assetCode同源，见待确认）'],
-      ['<code>type</code> / <code>dept</code> / <code>user</code> / <code>place</code>','资产类型 / 使用部门 / 使用人 / 存放地','asset 对应字段；存放地兼容旧 zone'],
-      ['<code>model</code> / <code>brand</code> / <code>astatus</code> / <code>buyDate</code>','规格型号 / 品牌 / 资产状态 / 购入日期','asset 对应字段'],
-      ['<code>qr</code> / <code>barcode</code>','二维码 / 条形码','asset.code（标签编码）'],
-    ]),
-    pn('原型里 <code>assetCode</code>（资产编码）与 <code>code</code>（标签编码）取的是<b>同一个值</b> asset.code。如果业务上两者不同（内部编号 vs 二维码内容），接口层必须拆成两个字段，否则用户会在标签上打出两行一样的数字。这条要在开发前定死。'),
-
-    ph('五、版式规则'),
-    pl([
-      '<b>两列结构</b>：<code>lw &gt; 0</code> 时渲染为「左标签列（固定 lw 宽）+ 右值列」，标签带「：」，右侧值超长时省略。',
-      '<b>只显示值</b>：<code>plain = true</code> 时整行只画值，用于表头、自定义文案。',
-      '<b>空值处理</b>：非设计器模式下，值为空且非两列结构时整行不渲染，避免出现「规格型号：」后面空一片。',
-      '<b>字号自适应</b>：<code>fs</code> 是期望字号，实际渲染按内容长度与可用宽高做 <code>fitFs</code> 收缩，下限 1.3mm，防止长名称溢出压线。',
-    ]),
-
-    ph('六、保存校验'),
-    ptb(['校验项','规则','错误提示'],[
-      ['模板名称','trim 后非空，长度 1–20','请填写模板名称 / 模板名称最多 20 字'],
-      ['重名','同租户内（排除自身）不可重名','已存在同名模板，请修改名称'],
-      ['元素数','至少 1 个元素','请至少添加一个字段'],
-      ['尺寸','必须属于 30x50 / 40x60 / 50x70','—'],
-      ['越界','x+w ≤ 画布宽，y+h ≤ 画布高','原型只裁剪不拦截，见待确认'],
-    ]),
-
-    ph('七、保存接口'),
-    pc('POST /api/print/templates        （新建）\nPUT  /api/print/templates/{id}   （编辑，仅自定义模版）'),
-    pc('{\n  "name": "教学部 · 双列版式",\n  "kind": "asset",\n  "sizeCode": "40x60",\n  "customText": "2026 学年固定资产",\n  "elements": [\n    {"key":"__box","x":1.5,"y":1.5,"w":57,"h":37},\n    {"key":"__hline","sid":"d-a1b2","x":1.5,"y":7.5,"w":57,"h":0.25},\n    {"key":"org","x":2.5,"y":1.8,"w":55,"h":5,"fs":3,"plain":true,"align":"center"},\n    {"key":"name","x":2.8,"y":7.5,"w":34,"h":5.17,"fs":2.4,"lw":15,"align":"left"},\n    {"key":"barcode","x":3,"y":28,"w":44,"h":8.8}\n  ]\n}'),
-    pc('{ "code": 0, "data": { "templateId": "tpl-9c31", "updatedAt": "2026-12-12 17:42:01" } }'),
-
-    ph('八、打印时怎么变成纸上的标签'),
-    pp('渲染链路只有一条，三条出口共用：<b>列表缩略图 / 打印预览 / 实际打印</b>都调 <code>labelHtml(template, asset, scale)</code>，区别只是 <code>scale</code>（缩放系数）。导出 PDF 时改用 mm 直出：容器 <code>width:{w}mm; height:{h}mm</code>，元素 <code>position:absolute; left/top/width/height</code> 全部用 mm，配合 <code>@page{ size: {w}mm {h}mm; margin: 0 }</code> 保证 1:1 不缩放。'),
-    pp('如果改由服务端生成 PDF（推荐用于批量归档），必须用同一套坐标模型重画，字体用嵌入字体（不能用系统字体，否则服务器上会掉字），条码必须真码制（Code128），不能沿用原型的伪码。'),
-
-    ph('九、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>条形码正式码制：Code128 / Code39 / EAN-128。',
-      '<span class="prd-tag todo">待确认</span>条码下方是否保留编码文字（原型保留）。',
-      '<span class="prd-tag todo">待确认</span>二维码是否只放编码，还是带跳转 URL（含域名 + 资产 id）。',
-      '<span class="prd-tag todo">待确认</span>元素越界是拦截保存还是自动裁剪（原型裁剪）。',
-      '<span class="prd-tag todo">待确认</span>单模板元素数量上限（建议 60，防止恶意大数组）。',
-      '<span class="prd-tag todo">待确认</span>是否支持一对多（一张标签打多个资产）——当前模型是一标签一资产。',
-    ]),
-  ]
-},
-
-/* ---------------- 5. 确认打印弹窗 ---------------- */
-'setup':{
-  title:'确认打印弹窗 · 参数与任务提交', route:'弹窗（资产打印页）', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、打开前置条件'),
-    pp('点击打印先做本地打印服务探活，探活不通过则弹「打印驱动检测」，<b>不会</b>打开本弹窗，也不会创建任务。这是唯一的入口，单条打印和批量打印走同一条链路。'),
-
-    ph('二、字段与联动'),
-    ptb(['字段','可选值','默认值','联动规则'],[
-      ['打印设备','设备列表 + 「导出 PDF（不打印）」','上次成功使用的设备','单选下拉；选 PDF 时按钮文案变「生成 PDF 预览」'],
-      ['标签尺寸','30×50 / 40×60 / 50×70（仅显示有模板的尺寸）','模板的尺寸','切换尺寸会重建模板候选，原模板不属于新尺寸时清空'],
-      ['标签模板','当前尺寸下的全部模板（系统 + 自定义）','上次使用的模板，或该尺寸第一个','<b>选中模板会反推尺寸</b>，尺寸字段跟着变'],
-      ['每项份数','1–20 的整数','1','步进器加减，超出范围按钮 disabled，手输需校验'],
-      ['打印浓度','浅 / 标准 / 深','标准','直接下发给客户端'],
-      ['打印速度','慢速 / 标准 / 快速','标准','直接下发给客户端'],
-    ]),
-    pp('尺寸与模板是<b>双向约束</b>：模板决定尺寸（避免选中的模板画布和纸张不符），尺寸决定模板候选。原型已按此实现，接口层不需要再校验尺寸，但服务端仍要复核一次 <code>template.size_code</code> 与设备支持的纸张是否一致，前端校验不可信。'),
-
-    ph('三、张数计算与上限'),
-    pl([
-      '张数 = 选中资产数 × 每项份数，实时显示「本次共 N 张标签」。',
-      '份数范围 1–20；张数上限 <b>200</b>，超出时前端拦截提示「单批最多 200 张，请减少选择的资产」。',
-      '服务端必须再校验一次上限，前端数字可被改。',
-    ]),
-
-    ph('四、提交与流转'),
-    pf([
-      ['点「打印」','前端校验模板非空、份数为 1–20 整数、张数 ≤ 200。'],
-      ['生成幂等键','前端生成 <code>clientToken</code>（UUID），同一次点击重试复用同一个 token。'],
-      ['提交','<code>POST /api/print/jobs</code>，服务端落任务 + 明细，状态置「排队待打印」。'],
-      ['落参数','成功的设备 / 尺寸 / 模板 / 份数 / 浓度 / 速度写入用户级 print_settings，下次打开带出。'],
-      ['清空勾选','成功后清空已选，刷新列表（打印状态会变）。'],
-      ['提示','toast「打印任务已完成，请核对实际出纸」；失败则保留弹窗并展示服务端错误文案。'],
-    ]),
-
-    ph('五、接口与报文'),
-    pc('POST /api/print/jobs\nContent-Type: application/json'),
-    pc('{\n  "clientToken": "8f3a1c9e-...",\n  "assetIds": ["a1","a2"],\n  "templateId": "tpl-3f2a",\n  "copies": 2,\n  "deviceId": "usb-1",\n  "density": "standard",\n  "speed": "normal",\n  "operatorId": "u-1024"\n}'),
-    pc('{\n  "code": 0,\n  "data": {\n    "jobId": "job-8f21",\n    "jobNo": "P20261212174201",\n    "totalSheets": 4,\n    "status": "排队待打印"\n  }\n}'),
-    ptb(['错误码','场景','前端表现'],[
-      ['40001','模板不存在或已删除','弹窗内红字提示，不清空已选'],
-      ['40002','模板尺寸与设备纸张不匹配','提示切换模板'],
-      ['40003','超出单批上限（&gt; 200 张）','提示减少资产或份数'],
-      ['40004','份数不在 1–20','提示修正'],
-      ['40901','clientToken 重复（幂等命中）','直接返回已存在的 jobId，视为成功，不重复出纸'],
-      ['50001','打印客户端离线','转「打印驱动检测」弹窗'],
-    ]),
-
-    ph('六、幂等与并发'),
-    pp('<code>client_token</code> 建唯一索引，重复提交直接返回首次的 jobId，避免用户连点两次出两份标签。同一 <code>device_id</code> 的任务必须串行下发（服务端队列按设备分片），并发下发会让热敏机丢任务或串纸。'),
-
-    ph('七、PDF 分支'),
-    pp('勾选「基于 PDF 进行标签打印」或设备选「导出 PDF」时，点确认后进入「打印预览」弹窗，不占用物理设备；但原型仍会写一条 <code>device_type = PDF</code> 的任务记录，便于审计与重导。这一步是否计入统计，需产品确认。'),
-
-    ph('八、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>份数上限 20、单批上限 200 是否按租户可配。',
-      '<span class="prd-tag todo">待确认</span>浓度 / 速度是否所有机型都支持，不支持时是否隐藏字段。',
-      '<span class="prd-tag todo">待确认</span>PDF 导出是否计入任务统计与「已打印」。',
-      '<span class="prd-tag todo">待确认</span>设备离线时是阻断还是允许进队列（离线排队）。',
-    ]),
-  ]
-},
-
-/* ---------------- 6. 打印驱动检测 ---------------- */
-'driver':{
-  title:'打印驱动检测 · 本地服务探活', route:'弹窗（阻断式）', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、为什么需要这个弹窗'),
-    pp('浏览器<b>没有能力</b>读取本机的打印机列表和驱动状态，这是安全限制，不是实现问题。所以「电脑有没有装驱动」在系统里等价于「<b>本地打印服务通不通</b>」——必须装一个常驻的打印客户端（Agent），由它负责找打印机、渲染指令、回执状态。原型用 <code>driverReady</code> 开关模拟，正式实现不能靠前端判断。'),
-
-    ph('二、检测流程'),
-    pf([
-      ['页面加载 / 点击打印','前端向本地服务发起健康检查（超时 800ms）。'],
-      ['探活成功','返回可用打印机与版本号，继续打开「确认打印」弹窗。'],
-      ['探活失败','弹本弹窗，阻断打印，但<b>不阻断浏览其他页面</b>。'],
-      ['用户下载安装','点击下载进入安装引导，安装完成后「重新检测」可再次探活。'],
-      ['埋点','记录探活失败次数、下载点击、安装后成功率，用于判断是「没装」还是「装了连不上」。'],
-    ]),
-
-    ph('三、判定口径'),
-    ptb(['结果','条件','页面表现','任务影响'],[
-      ['可用','健康检查 200 且至少一台打印机状态 ready','正常打开确认弹窗','可创建任务'],
-      ['未安装','请求超时 / 连接被拒绝','弹本弹窗','不创建任务'],
-      ['已安装但无打印机','健康检查 200，printers 为空','提示「未发现可用打印机」','不创建任务'],
-      ['打印机异常','有打印机但 status ≠ ready','提示具体原因（缺纸 / 离线 / 驱动异常）','不创建任务'],
-    ]),
-
-    ph('四、本地服务接口（客户端侧）'),
-    pc('GET http://127.0.0.1:18123/health'),
-    pc('{\n  "ready": true,\n  "version": "1.4.2",\n  "printers": [\n    { "name": "一加壹 YJY-420", "driver": "YJY-XPrinter", "status": "ready" }\n  ]\n}'),
-    pp('<b>联调注意三个坑</b>：① HTTPS 页面请求 <code>http://127.0.0.1</code> 属混合内容，Chrome 对 localhost 有豁免，但线上若用域名 + HTTPS 需确认策略；② 必须处理 CORS，本地服务要返回 <code>Access-Control-Allow-Origin</code>；③ 端口被占用时需要端口探测或改用 WebSocket（推荐 WebSocket 长连接，任务直接下发，省掉轮询）。'),
-
-    ph('五、与任务状态的关系'),
-    pp('客户端不只是探活，还是任务执行者：服务端把「排队待打印」的任务推给它，它打印后回报结果，任务才进「已完成 / 打印异常」。所以客户端离线时，任务会停在「排队待打印」——这就是为什么需要「离线排队」这个待确认项。'),
-
-    ph('六、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>客户端形态：独立 exe / 浏览器插件 / 系统服务。',
-      '<span class="prd-tag todo">待确认</span>通信方式：HTTP 轮询还是 WebSocket 长连接（建议 WS）。',
-      '<span class="prd-tag todo">待确认</span>固定端口还是动态端口（固定端口需处理占用）。',
-      '<span class="prd-tag todo">待确认</span>是否支持静默安装 / 域内批量部署。',
-      '<span class="prd-tag todo">待确认</span>多台打印机时由谁选择（客户端默认机 vs 页面选择）。',
-      '<span class="prd-tag todo">待确认</span>内网无外网环境下驱动包的下载源。',
-    ]),
-  ]
-},
-
-/* ---------------- 7. 打印预览 / 导出 PDF ---------------- */
-'preview':{
-  title:'打印预览 · 张数展开与导出 PDF', route:'弹窗（确认打印 → 导出 PDF）', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责'),
-    pp('只在「导出 PDF」分支出现。作用是让用户在生成文件前确认版式和张数，确认后生成 PDF。不产生物理打印。'),
-
-    ph('二、张数展开规则'),
-    pp('预览按「资产 × 份数」展开，顺序 = 资产选中顺序 → 每份依次排列：'),
-    pc('list = assets.flatMap(a =&gt; Array(copies).fill(a))\n// 2 个资产 × 2 份 = 4 张，顺序 A A B B'),
-    pp('这个顺序就是 PDF 的页序，也是真机出纸顺序。验收时必须核对顺序，不能只核对张数。'),
-
-    ph('三、渲染规则'),
-    pl([
-      '与列表缩略图、实际打印共用同一个渲染器，只是 <code>scale</code> 不同（预览取 <code>min(6, 600/w)</code>）。',
-      '顶部展示「共 N 张 · 尺寸 · 模板名」，并提示打印时勿缩放，避免用户按 A4 打出来比例错。',
-      '下方灰色底衬，标签按真实宽高比排列，超出高度可滚动。',
-    ]),
-
-    ph('四、导出实现的两条路'),
-    ptb(['方案','做法','优点','风险'],[
-      ['浏览器打印','生成 <code>#printArea</code>（mm 定位）+ <code>window.print()</code>，让用户选「另存为 PDF」','零后端成本，原型即此方案','用户可能改纸张 / 缩放比例，导致尺寸不准；无法批量归档'],
-      ['服务端渲染（推荐）','<code>POST /jobs/{id}/pdf</code>，后端用 Headless Chrome 或 PDF 库按同一坐标模型渲染，返回文件 URL','尺寸稳定、可归档、可批量下载','需处理中文字体嵌入与条码矢量，不能沿用原型伪码'],
-    ]),
-
-    ph('五、接口'),
-    ptb(['方法','路径','说明'],[
-      ['POST','<code>/api/print/jobs/{id}/pdf</code>','异步生成，返回 pdfUrl 与过期时间'],
-      ['GET','<code>/api/print/jobs/{id}/pdf</code>','已生成则直接返回下载地址'],
-    ]),
-    pc('{ "code": 0, "data": { "pdfUrl": "https://.../P20261212174201.pdf", "expireAt": "2026-12-19 17:42:01" } }'),
-
-    ph('六、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>PDF 是否加水印（如「样张」）与操作人信息。',
-      '<span class="prd-tag todo">待确认</span>文件保留期与存储位置（对象存储 / 本地）。',
-      '<span class="prd-tag todo">待确认</span>是否允许下载原始 PDF 后再自行打印（脱管风险）。',
-      '<span class="prd-tag todo">待确认</span>导出是否计入「已打印」——当前口径为<b>不计入</b>。',
-    ]),
-  ]
-},
-
-/* ---------------- 8. 打印配置 ---------------- */
-'config':{
-  title:'打印配置 · 默认设备与 PDF 模式', route:'弹窗（资产打印 → 打印设置）', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责'),
-    pp('配置「这台电脑默认怎么打」，不是配置模板。三项内容：是否基于 PDF 打印、默认打印机、驱动下载入口。'),
-
-    ph('二、字段'),
-    ptb(['字段','类型','默认值','说明'],[
-      ['基于 PDF 进行标签打印','开关','关闭','开启后所有打印走 PDF 导出，不占用物理设备；设备选择被禁用'],
-      ['默认打印机','单选下拉','第一台可用设备','仅在 PDF 模式关闭时生效'],
-      ['资源下载','链接','—','跳驱动下载，与驱动检测弹窗同一个下载源'],
-    ]),
-
-    ph('三、作用域（关键）'),
-    pp('原型把配置存在 <code>localStorage</code>，只对本机本浏览器生效。正式实现建议<b>用户级存服务端</b>：<code>print_settings</code> 按 <code>user_id</code> 唯一，登录后随初始化接口下发。否则用户换电脑、清缓存后配置全丢，会反复来问「为什么又要选打印机」。'),
-    pp('如果业务要求「全公司统一用某台打印机」，则升级为<b>租户级默认 + 用户级覆盖</b>：租户默认由管理员配，用户可改自己的，改完带「已自定义」标记。'),
-
-    ph('四、接口'),
-    ptb(['方法','路径','说明'],[
-      ['GET','<code>/api/print/settings</code>','取当前用户配置，无记录时返回租户默认'],
-      ['PUT','<code>/api/print/settings</code>','保存 user 级配置'],
-    ]),
-    pc('{\n  "pdfMode": false,\n  "deviceId": "usb-1",\n  "sizeCode": "30x50",\n  "templateId": "tpl-3f2a",\n  "copies": 1,\n  "density": "standard",\n  "speed": "normal"\n}'),
-    pn('打印弹窗里改的设备 / 模板 / 份数，成功后也会回写这份配置（原型已在 commit 里做）。所以本接口不只是「打印配置」弹窗在用，确认打印成功时也会调一次，开发时别只做成弹窗专用。'),
-
-    ph('五、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>配置是用户级还是租户级，或两级并存。',
-      '<span class="prd-tag todo">待确认</span>普通用户是否允许修改默认打印机。',
-      '<span class="prd-tag todo">待确认</span>是否需要「恢复默认」入口。',
-    ]),
-  ]
-},
-
-/* ---------------- 9. 模板预览 ---------------- */
-'tplpreview':{
-  title:'模板预览 · 样例数据渲染', route:'弹窗（模版设置 → 预览）', ver:'v1.0 · 2026-12-12',
-  blocks:[
-    ph('一、页面职责'),
-    pp('让用户确认<b>版式</b>，不是确认数据。所以预览必须用真实资产数据填充，不能用 XXXXXX 占位，否则用户看不出长名称会不会压线。'),
-
-    ph('二、样例数据规则'),
-    pl([
-      '原型固定取 <code>assets[0]</code>（第一条资产）。',
-      '正式实现建议：优先取「当前筛选结果第一条」→ 其次「最近一条已打印资产」→ 都为空时用占位符。',
-      '值为空的字段在预览里显示占位符 <code>XXXXXXXX</code>，不要留空，否则用户会以为版式错了。',
-      '预览必须只读，不写任何数据。',
-    ]),
-
-    ph('三、接口'),
-    ptb(['方法','路径','说明'],[
-      ['GET','<code>/api/print/templates/{id}/preview?sampleAssetId=a1</code>','返回模板 elements + 样例资产数据，前端渲染'],
-    ]),
-    pp('也可以只返回 <code>elements</code>，样例资产由前端从列表里带过来，少一次查询。两种都行，关键是<b>渲染器只有一套</b>：预览、缩略图、打印必须共用，否则三处不一致时无法定位是哪个环节的问题。'),
-
-    ph('四、待确认项'),
-    pl([
-      '<span class="prd-tag todo">待确认</span>样例资产取哪一条（筛选首条 / 最近打印 / 用户指定）。',
-      '<span class="prd-tag todo">待确认</span>预览里是否需要「切换样例资产」的下拉。',
-    ]),
-  ]
+const PRD={};
+function printRule(key,title,goal,steps,edge,data,accept,dependency){
+  const module=title.split(' · ')[0];
+  const flow=steps.map(([name,desc])=>[name,desc]);
+  PRD[key]={title,route:'#/print/'+key,ver:'PRD-V1 · 2026-12-14',blocks:[
+    ph('1. 背景与目标'),pp(goal),
+    ph('2. 用户与使用场景'),pp((['designer','asset-templates','tplpreview','config','driver'].includes(key)?'模板及设备管理员':'资产打印操作员')+'在「'+title+'」中完成'+flow.map(r=>r[0]).join('、')+'。'),
+    ph('3. 需求范围'),pp('<b>In Scope</b>　'+flow.map(r=>r[0]).join('、')),pp('<b>Out of Scope</b>　资产主档变更、耗材正式打印、EPC 芯片写入与硬件回读。'),
+    ph('4. 功能需求列表'),pp('【假设】P0 为完成操作的必要能力，P1 为辅助操作。'),
+    ptb(['功能模块','功能点','需求描述','优先级（P0 / P1 / P2）','备注说明'],steps.map(([name,desc,note,priority])=>[module,name,desc,priority||'P0',note])),
+    ph('5. 核心流程与交互说明'),pf(steps.map(([name,desc,note])=>[name,desc+' '+note])),
+    ph('6. 异常场景与边界条件'),pp(edge),
+    ph('7. 数据口径与埋点需求'),pp(data),pp('【假设】统计 print_'+key.replaceAll('-','_')+' 的打开、操作结果及失败原因。按页面访问标识与操作序号去重，不采集标签内容。'),
+    ph('8. 风险、依赖与限制'),pp(dependency),pp('原型使用本地数据和浏览器存储。【假设】生产对接时，写入须校验学校、权限及请求标识，重复请求返回首次结果，失败保留操作上下文。'),
+    pp('【假设】'+printContracts[key]),
+    ph('9. 验收标准'),pp(accept),pp('复测异常条件。被拦截的操作不得新增任务或改写模板。关闭 PRD 后保持原筛选、选中项和未保存输入。')
+  ]};
 }
+const printContracts={
+  'asset-print':'按筛选条件、页码、页大小查询资产，返回总数、资产 ID、编码及打印标记。',
+  records:'按状态、操作人和时间查询任务。状态变更提交任务 ID、原状态、动作，返回最新状态。',
+  'asset-templates':'按尺寸、模板来源和名称返回模板列表。删除提交自定义模板 ID，返回删除结果。',
+  designer:'保存模板名称、尺寸、打印机、组件数组及可选模板 ID，返回模板 ID 与最新版本。',
+  'batch-setup':'按资产 ID 集合、模板 ID 和浏览器通道创建记录，返回任务 ID 和渲染数据。',
+  setup:'按资产 ID、设备、模板、尺寸、份数、浓度和速度提交任务，返回任务号及设备受理状态。',
+  config:'提交默认设备标识与 PDF 开关，返回生效配置。',
+  driver:'读取本机打印服务状态，返回在线标志与可用设备列表。',
+  preview:'以模板、资产 ID 和份数生成预览，确认导出时返回导出记录 ID。',
+  tplpreview:'提交模板 ID 与样例资产 ID，返回组件和样例字段，禁止创建打印任务。'
 };
-
+printRule('asset-print','资产打印 · 资产列表','按资产筛选范围生成标签，分离打印记录与资产状态。',[
+ ['查询','按资产名称、标签编码、类型、存放地、资产状态、打印状态筛选。','重置筛选后回到首页。','P1'],
+ ['选择','勾选单行或全选当前页，以资产 ID 集合计算已选数量。','翻页保留，取消本页全选仅移除本页。'],
+ ['发起打印','行内打印检查驱动。批量打印以选中集合打开尺寸和模板选择。','查看打印记录进入任务页。']
+],'未选资产不得批量提交。编码相同的历史任务按编码关联，不能据此确认实物出纸。','已打印取设备既非 PDF 又非浏览器的记录编码并集，不附加成功状态过滤。二维码及条形码均使用标签编码，EPC 为独立射频标识。','跨两页各选一项应显示两项。仅存在 PDF 或浏览器记录的资产仍为未打印。','资产来源为打印原型样例台账，页面不更新资产主档。');
+printRule('records','打印任务记录','按操作人和时间核查批次并处理异常。',[
+ ['筛选','按状态、操作人和起止日期查询，重置后回到第一页。','按任务展示，禁止按张数重复计行。','P1'],
+ ['暂停与恢复','排队待打印、打印中可暂停。已暂停可恢复至排队待打印。','复用原任务 ID。'],
+ ['重试与取消','仅打印异常可重试，重试回到排队待打印。排队、打印中、已暂停和打印异常可取消。','已完成、已取消以及已打开打印不提供上述操作。']
+],'任务状态变化后复核动作来源状态。取消不会撤回已出的纸张。','记录包含时间、模板名称、编码数组、资产名称、设备、份数、操作人和状态。标签张数为资产数乘每项份数。','暂停一条排队任务再恢复，任务数不变。异常任务重试后回到队列，取消后不再提供重试。','原型演示状态切换，无后台打印队列。');
+printRule('asset-templates','打印模板设置','按标签尺寸维护资产版式。',[
+ ['查找模板','按尺寸、系统或自定义来源和名称定位模板。','耗材入口提示暂未开放。','P1'],
+ ['预览与创建','预览展示样例。空白新建或以系统模板为副本进入设计器。','系统模板保留原件。'],
+ ['维护自定义模板','编辑按原 ID 覆盖。删除前展示名称并二次确认。','取消不写入，确认删除后刷新列表。']
+],'耗材标签页不提供模板维护。删除不可撤销，历史任务保留模板名称快照。','模板按 ID 区分，尺寸与组件数组共同定义版式，系统和自定义模板分组展示。','从系统模板新建并保存后，自定义页新增一条。取消删除后仍能预览，确认后列表移除该条。','打印设置引用模板 ID，已删除的模板须重新选择。');
+printRule('designer','标签设计器','为不同打印机和标签尺寸配置可复用的资产版式。',[
+ ['初始化','空白新建初始无组件。复制系统模板克隆组件并追加副本名称，编辑自定义模板保留 ID。','选择打印机、尺寸和基础模板后核对画布。'],
+ ['切换基础模板','已有组件时须确认覆盖，确认后保留名称并加载所选版式，选择空白则清空画布。','取消后保留原组件。切换尺寸时修正组件坐标，解除不匹配的基础模板。'],
+ ['编辑组件','添加资产字段、文本、条码、二维码、线框。选中组件后移动、调整属性或移除。','位置和宽高以毫米记录。'],
+ ['保存','名称去除首尾空白后必填，最多 20 字，排除自身 ID 后不得重名，至少保留一个组件。','保存后返回当前尺寸的自定义模板列表。返回按钮放弃草稿。']
+],'名称为空、超长、重名或画布无组件时提示并停留在编辑器。','持久化 id、name、size、printer、customText、els。文本及图形按组件顺序渲染。','分别以空画布、重复名称、21 字名称保存均被拦截。有效模板再次编辑保存后数量不变。','条形码、二维码使用资产标签编码，画布预览不能证明设备可读性。');
+printRule('batch-setup','批量打印 · 确认打印','将多项资产按统一尺寸交给浏览器打印。',[
+ ['选择版式','仅展示已有模板的尺寸，切换尺寸后若原模板不匹配则选中该尺寸首个模板。','每项固定一张。'],
+ ['确认打印','按已选 ID 获取台账资产，生成逐页标签，保存尺寸、模板及记录，再打开浏览器打印。','打印机及系统参数在浏览器中选择。']
+],'模板缺失、有效资产数为零或超过 200 项时阻止打印。','每次确认产生一条浏览器记录，状态为已打开打印。取消浏览器对话框不回滚记录。','选择两件资产得到两页标签和一条记录。第 201 项触发上限提示，打印标记不变。','依赖浏览器分页和纸张设置，无法取得实际出纸结果。');
+printRule('setup','单条打印 · 确认打印','配置单次打印任务的设备和版式参数。',[
+ ['配置','选择打印机、尺寸、模板、份数、浓度和速度。','优先回填上次参数，缺省一份、标准浓度及正常速度。每项份数为 1 至 20 的整数。'],
+ ['确认','检查模板和总张数。PDF 模式或 PDF 设备进入预览，其余设备直接创建任务。','直接打印后关闭弹窗并刷新。']
+],'缺少模板、份数非法或资产数乘份数大于 200 时阻止提交。','直接打印记录保存设备、模板名、资产快照、份数和参数，原型标记已完成。','输入 20 份可提交，非法份数须限制或提示。PDF 路径在确认导出前不新增记录。','直接打印为模拟结果，实际出纸需现场核对。');
+printRule('config','打印配置','维护后续打印使用的设备及导出模式。',[
+ ['设置','选择设备并切换 PDF 模式。','修改仅作用于弹窗草稿。'],
+ ['保存','合并设备和模式到已有配置，关闭弹窗并提示成功。','不清空已有尺寸与模板。']
+],'取消后保留原值，启用 PDF 模式时不得将任务记为实物打印。','设置按 device 与 pdfMode 存储，配置变更不更新历史记录。','修改后取消再打开仍为原值。保存 PDF 模式后单条确认进入预览。','可选设备由原型配置提供。');
+printRule('driver','打印驱动检测','避免驱动未就绪时提交单条打印。',[
+ ['检查','发起单条打印时读取驱动就绪标记。','就绪进入确认打印。'],
+ ['引导安装','未就绪显示检测提示，提供下载与安装说明。','关闭后返回原页面，重新发起时再检测。']
+],'驱动不可用不得新增记录。下载按钮只显示演示反馈。','检测结果属于本次发起条件，不计入已打印。','将就绪标记置为否，单条打印打开引导。恢复就绪后进入参数配置。','原型默认就绪，未连接本机服务。');
+printRule('preview','打印预览 · PDF','导出前核对实际资产与版式。',[
+ ['核对','加载所选模板和资产，核对标签内容与份数。','返回设置时带回资产与参数。'],
+ ['导出','确认后生成 PDF 类型记录，按尺寸与份数分页并调用浏览器打印。','在系统对话框选择另存为 PDF。']
+],'模板失效时提示重新选择。取消浏览器另存操作不会删除已生成记录。','导出记录标记已完成且排除在实物打印统计之外。','返回设置不新增记录，导出两份生成两页并仅写入一个批次。','文件保存位置和最终结果由浏览器控制。');
+printRule('tplpreview','模板预览','在不创建任务的前提下检查标签布局。',[
+ ['取样','读取所选模板和首条样例资产。','沿用模板尺寸。'],
+ ['核对','检查文本、线框、条码和二维码的位置，关闭返回原列表。','只读，不写入模板。']
+],'长名称应检查截断、重叠及边界。样例字段不代表实际待打印资产。','样例取资产数组第一项，预览次数不计入打印任务。','预览两种尺寸，关闭后核对列表筛选、模板数量和打印记录均不变。','依赖样例台账和模板渲染器。');
 function prdBlock(b){
   if(b.t==='h') return `<h3>${b.v}</h3>`;
   if(b.t==='p') return `<p>${b.v}</p>`;
@@ -1710,7 +1270,7 @@ function modalShell(title,body,foot,wide,prdKey){
   </section></div>`;
 }
 
-function openSetup(ids,opts){
+function openSetup(ids,opts,browserPrint=false){
   const picked=state.assets.filter(a=>ids.includes(a.id));
   if(!picked.length){ toast('请先选择需要打印的资产'); return; }
   const st=state.settings, src=opts||{};
@@ -1721,7 +1281,7 @@ function openSetup(ids,opts){
   const tpl0=template?state.templates.find(t=>t.id===template):null;
   if(tpl0) size=tpl0.size;
   ui.modal={
-    type:'setup',ids:[...new Set(ids)],device,size,
+    type:'setup',ids:[...new Set(ids)],device,size,browserPrint,
     copies:src.copies||st.copies||1,
     density:src.density||st.density||'standard',
     speed:src.speed||st.speed||'normal',
@@ -1742,10 +1302,10 @@ function paintSetup(){
   const cur=all.find(t=>t.id===m.template);
   const pdfMode=!!state.settings.pdfMode;
   const isPdf=pdfMode||m.device===PDF_DEVICE;
-  const count=m.ids.length*(m.copies||1);
+  const count=m.ids.length*(m.browserPrint?1:m.copies||1);
   const devOpts=DEVICES.map(d=>`<option value="${d.id}"${m.device===d.id?' selected':''}>${esc(d.name)}（${esc(d.place)}）</option>`).join('')
     +`<option value="${PDF_DEVICE}"${isPdf?' selected':''}>导出 PDF（不打印）</option>`;
-  const sizeOpts=sizes.map(s=>`<option value="${s.id}"${m.size===s.id?' selected':''}>${s.label}（${all.filter(t=>t.size===s.id).length} 个模板）</option>`).join('');
+  const sizeOpts=sizes.map(s=>`<option value="${s.id}"${m.size===s.id?' selected':''}>${esc(s.label)}</option>`).join('');
   const tplOpts=tpls.length?tpls.map(t=>`<option value="${t.id}"${m.template===t.id?' selected':''}>${esc(t.name)}${t.custom?'（自定义）':''}</option>`).join(''):'<option value="">该尺寸暂无模板</option>';
   const densityOpts=[['light','浅'],['standard','标准'],['dark','深']];
   const speedOpts=[['slow','慢速'],['normal','标准'],['fast','快速']];
@@ -1759,12 +1319,12 @@ function paintSetup(){
   const body=`<div class="setup-body">
       <div class="setup-main">
         <div class="setup-grid">
-          ${devRow}
-          <label class="req">标签尺寸</label>
-          <div><select data-act="setup-size">${sizeOpts}</select></div>
-          <label class="req">标签模板</label>
-          <div><select data-act="setup-tpl">${tplOpts}</select></div>
-          <div class="param-title">打印参数</div>
+          ${m.browserPrint?'':devRow}
+          <label class="req" for="setup-label-size">标签尺寸</label>
+          <div><select id="setup-label-size" class="setup-choice" data-act="setup-size">${sizeOpts}</select></div>
+          <label class="req" for="setup-label-template">标签模板</label>
+          <div><select id="setup-label-template" class="setup-choice" data-act="setup-tpl">${tplOpts}</select></div>
+          ${m.browserPrint?'':`<div class="param-title">打印参数</div>
           <div class="param-grid">
             <label class="param-field"><span>每项份数</span>
               <div class="stepper">
@@ -1776,7 +1336,7 @@ function paintSetup(){
               <select data-act="setup-density">${densityOpts.map(([v,t])=>`<option value="${v}"${m.density===v?' selected':''}>${t}</option>`).join('')}</select></label>
             <label class="param-field"><span>打印速度</span>
               <select data-act="setup-speed">${speedOpts.map(([v,t])=>`<option value="${v}"${m.speed===v?' selected':''}>${t}</option>`).join('')}</select></label>
-          </div>
+          </div>`}
         </div>
         <div class="err-line" id="setup-err"></div>
         <div id="setup-count" style="color:var(--muted);font-size:12px;margin-top:6px">本次共 ${count} 张标签。</div>
@@ -1788,8 +1348,8 @@ function paintSetup(){
       </aside>
     </div>`;
   const foot=`<button class="btn" data-act="modal-close">取消</button>
-    <button class="btn primary" data-act="setup-go" ${tpls.length?'':'disabled'}>${isPdf?'生成 PDF 预览':'打印'}</button>`;
-  modalShell('确认打印',body,foot,true,'setup');
+    <button class="btn primary" data-act="setup-go" ${tpls.length?'':'disabled'}>${isPdf&&!m.browserPrint?'生成 PDF 预览':'打印'}</button>`;
+  modalShell('确认打印',body,foot,true,m.browserPrint?'batch-setup':'setup');
 }
 
 /* ---------- 打印配置（参考精臣云） ---------- */
@@ -1902,9 +1462,32 @@ function doExport(ids,opts){
   closeModal(); render();
   const tpl=state.templates.find(t=>t.id===opts.template);
   const assets=state.assets.filter(a=>ids.includes(a.id));
+  paintPrintArea(tpl,assets,rec.copies);
+  setTimeout(()=>{
+    toast('PDF 已生成，请在打印对话框中选择“另存为 PDF”');
+    window.print();
+  },150);
+}
+function printBatch(ids,tpl){
+  const assets=state.assets.filter(a=>ids.includes(a.id));
+  if(!assets.length){ $('#setup-err').textContent='没有可打印的资产，请重新选择'; return; }
+  if(assets.length>200){ $('#setup-err').textContent='单批最多打印 200 项资产'; return; }
+  paintPrintArea(tpl,assets,1);
+  const at=nowText();
+  state.records.unshift({
+    id:uid('job'),at,name:taskName(tpl.name,at),templateName:tpl.name,
+    codes:assets.map(a=>a.code),names:assets.map(a=>a.name),copies:1,
+    device:BROWSER_DEVICE,deviceName:'浏览器打印',status:'已打开打印',operator:'资产管理员'
+  });
+  state.settings={...state.settings,size:tpl.size,template:tpl.id};
+  save();
+  closeModal();
+  window.print();
+}
+function paintPrintArea(tpl,assets,copies){
   const s=sizeOf(tpl.size);
   const labels=[];
-  assets.forEach(a=>{ for(let i=0;i<rec.copies;i++) labels.push(a); });
+  assets.forEach(a=>{ for(let i=0;i<copies;i++) labels.push(a); });
   $('#printArea').innerHTML=`<style>@page{size:${s.w}mm ${s.h}mm;margin:0}</style>`+
     labels.map(a=>`<div class="plabel" style="width:${s.w}mm;height:${s.h}mm;position:relative;overflow:hidden;page-break-after:always">
       ${tpl.els.map(el=>{
@@ -1927,10 +1510,6 @@ function doExport(ids,opts){
         return `<div style="position:absolute;left:${el.x}mm;top:${el.y}mm;width:${el.w}mm;height:${el.h}mm;font-size:${fs}mm;line-height:1.1;overflow:hidden;white-space:nowrap">${esc(text)}</div>`;
       }).join('')}
     </div>`).join('');
-  setTimeout(()=>{
-    toast('PDF 已生成，请在打印对话框中选择“另存为 PDF”');
-    window.print();
-  },150);
 }
 
 /* 模板预览 */
@@ -2028,7 +1607,7 @@ document.addEventListener('click',e=>{
   if(act==='size'){ listState.size=Number(t.value); listState.page=1; render(); return; }
   if(act==='prev'){ listState.page=Math.max(1,listState.page-1); render(); return; }
   if(act==='next'){ listState.page++; render(); return; }
-  if(act==='print-sel'){ if(!listState.sel.size) return; startPrint([...listState.sel]); return; }
+  if(act==='print-sel'){ if(!listState.sel.size) return; openSetup([...listState.sel],null,true); return; }
   if(act==='print-one'){ startPrint([id]); return; }
   if(act==='drv-help'){ toast('打开驱动安装说明（原型演示）'); return; }
   if(act==='drv-download'){ toast('开始下载一加壹打印驱动与服务（原型演示）'); return; }
@@ -2055,8 +1634,6 @@ document.addEventListener('click',e=>{
     return;
   }
   if(act==='setup-device'){ ui.modal.device=t.value; paintSetup(); return; }
-  if(act==='setup-size'){ ui.modal.size=t.value; ui.modal.template=null; paintSetup(); return; }
-  if(act==='setup-tpl'){ ui.modal.template=t.value; const tp=state.templates.find(x=>x.id===t.value); if(tp) ui.modal.size=tp.size; paintSetup(); return; }
   if(act==='copies-minus'||act==='copies-plus'){
     const m=ui.modal;
     m.copies=Math.max(1,Math.min(20,(m.copies||1)+(act==='copies-plus'?1:-1)));
@@ -2067,6 +1644,7 @@ document.addEventListener('click',e=>{
     const tpl=state.templates.find(x=>x.id===m.template);
     const err=$('#setup-err');
     if(!tpl){ err.textContent='请选择标签模板'; return; }
+    if(m.browserPrint){ printBatch(m.ids,tpl); return; }
     const copies=Number($('[data-act="setup-copies"]').value||m.copies);
     m.copies=copies;
     if(!Number.isInteger(copies)||copies<1||copies>20){ err.textContent='每项份数为 1–20 的整数'; return; }
@@ -2196,11 +1774,17 @@ document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.act==='setup-device'){ ui.modal.device=el.value; paintSetup(); return; }
   if(el.dataset.act==='cfg-device'){ ui.modal.device=el.value; return; }
-  if(el.dataset.act==='setup-size'){ ui.modal.size=el.value; ui.modal.template=null; paintSetup(); return; }
+  if(el.dataset.act==='setup-size'){
+    ui.modal.size=el.value;
+    ui.modal.template=null;
+    paintSetup();
+    document.getElementById(el.id)?.focus({preventScroll:true});
+    return;
+  }
   if(el.dataset.act==='setup-tpl'){
     ui.modal.template=el.value;
-    const tp=state.templates.find(x=>x.id===el.value); if(tp) ui.modal.size=tp.size;
     paintSetup();
+    document.getElementById(el.id)?.focus({preventScroll:true});
     return;
   }
   if(el.dataset.act==='setup-copies'){

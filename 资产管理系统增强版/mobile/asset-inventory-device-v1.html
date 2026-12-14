@@ -44,13 +44,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .module{min-height:150px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;position:relative;padding:12px}
 .module:nth-child(odd){border-right:1px solid var(--line)}
 .module:nth-child(-n+4){border-bottom:1px solid var(--line)}
-.m-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px rgba(20,80,60,.14)}
-.m-icon.scan{background:linear-gradient(145deg,#54e0c8,#12a897)}
-.m-icon.out{background:linear-gradient(145deg,#ffb35c,#f0801f)}
-.m-icon.in{background:linear-gradient(145deg,#71c4f2,#2a8fd2)}
-.m-icon.lend{background:linear-gradient(145deg,#ab8df7,#7c4ddb)}
-.m-icon.back{background:linear-gradient(145deg,#67d99b,#1cae68)}
-.m-icon.setting{background:linear-gradient(145deg,#9aa9e6,#5b6bb5)}
 .module span.label{font-size:16px;font-weight:600;color:var(--ink)}
 .module.off .m-icon{background:#eef2f0;color:#b3c0b9;box-shadow:none}
 .module.off span.label{color:#9aa9a2}
@@ -82,8 +75,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .scan-row input:focus{border-color:var(--green);background:#fff}
 .btn{height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--sub);padding:0 13px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-.btn.blue{background:#1677ff;border-color:#1677ff;color:#fff}
-.dasset .btn.primary{background:#1677ff;border-color:#1677ff}
+.btn.blue{background:var(--green);border-color:var(--green);color:#fff}
+.dasset .btn.primary{background:var(--green);border-color:var(--green)}
 .btn.warn{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.gray{background:#eef2f0;color:#a7b5ad;cursor:default}
 .btn.sm{height:30px;padding:0 9px;font-size:12px;border-radius:8px}
@@ -115,53 +108,55 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .topbar.light .back{background:transparent;color:#1b2733}
 .capsule{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;height:32px;border:1px solid #e5e9ed;border-radius:18px;background:#fff;color:#33414e;overflow:hidden}
 .capsule i{display:grid;place-items:center;width:36px;height:100%;font-style:normal;font-size:15px;cursor:pointer}
+.topbar:not(.light) .capsule{background:#ffffff24;border-color:#ffffff55;color:white}
+.topbar:not(.light) .capsule i+i{border-color:#ffffff55}
 .capsule i+i{border-left:1px solid #e5e9ed}
 .mtabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;margin-bottom:12px}
 .mtabs::-webkit-scrollbar{display:none}
-.mtab{flex:none;border:0;background:none;padding:6px 0 9px;font-size:14px;color:#7b8794;position:relative;cursor:pointer;white-space:nowrap}
-.mtab.active{color:#1677ff;font-weight:700}
-.mtab.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:#1677ff}
+.mtab{flex:none;border:0;background:none;padding:6px 0 9px;font-size:14px;color:var(--sub);position:relative;cursor:pointer;white-space:nowrap}
+.mtab.active{color:var(--green);font-weight:700}
+.mtab.active:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--green)}
 .mtab small{font-size:12px;font-weight:600}
-.tk{background:#fff;border:1px solid #edf1f4;border-radius:14px;padding:15px 14px 0;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,60,90,.04)}
+.tk{background:#fff;border-radius:16px;padding:15px 14px 0;margin-bottom:14px;box-shadow:var(--shadow)}
 .tk-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
 .tk-dot{width:9px;height:9px;border-radius:50%;background:#f0453a;flex:none}
 .tk-head h4{margin:0;font-size:16px;font-weight:700}
-.tk-fields{font-size:13px;color:#73808d;line-height:1.95}
-.tk-fields b{color:#394755;font-weight:600}
-.tk-fields .more{color:#1677ff;font-size:12px;margin-left:4px;cursor:pointer}
+.tk-fields{font-size:14px;color:var(--sub);line-height:1.95}
+.tk-fields b{color:var(--ink);font-weight:600}
+.tk-fields .more{color:var(--green);font-size:12px;margin-left:4px;cursor:pointer}
 .tk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-.tk-stats div{background:#f6f8fa;border-radius:9px;padding:9px 2px;text-align:center}
-.tk-stats span{display:block;font-size:11px;color:#8a97a4}
-.tk-stats b{display:block;font-size:16px;color:#394755;margin-top:2px}
+.tk-stats div{background:var(--bg);border-radius:9px;padding:9px 2px;text-align:center}
+.tk-stats span{display:block;font-size:11px;color:var(--muted)}
+.tk-stats b{display:block;font-size:16px;color:var(--ink);margin-top:2px}
 .btn.disabled,.side.disabled,.tk-acts button.disabled{opacity:.4;cursor:not-allowed}
-.tk-acts{display:flex;border-top:1px solid #eef1f4;margin:0 -14px}
-.tk-acts button{flex:1;height:46px;border:0;background:none;color:#1677ff;font-size:14px;font-weight:600;cursor:pointer}
-.tk-acts button+button{border-left:1px solid #eef1f4}
+.tk-acts{display:flex;border-top:1px solid var(--line);margin:0 -14px}
+.tk-acts button{flex:1;height:46px;border:0;background:none;color:var(--green);font-size:14px;font-weight:600;cursor:pointer}
+.tk-acts button+button{border-left:1px solid var(--line)}
 .endline{text-align:center;color:#aab4bd;font-size:12px;padding:16px 0}
-.dsum{background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;border:1px solid #edf1f4}
+.dsum{background:#fff;border-radius:16px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
 .dsum-top{display:flex;align-items:center;gap:8px}
-.dsum-badge{background:#e8f7ef;color:#12a874;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}
+.dsum-badge{background:var(--green-soft);color:var(--green-deep);font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}
 .dsum-top h2{margin:0;font-size:16px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsum-link{font-size:12px;color:#8a97a4;border:0;background:none;cursor:pointer;white-space:nowrap}
-.dsum-fields{margin-top:10px;font-size:13px;color:#73808d;line-height:1.95}
-.dsum-fields b{color:#394755;font-weight:600}
+.dsum-link{font-size:12px;color:var(--muted);border:0;background:none;cursor:pointer;white-space:nowrap}
+.dsum-fields{margin-top:10px;font-size:14px;color:var(--sub);line-height:1.95}
+.dsum-fields b{color:var(--ink);font-weight:600}
 .dgroup{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .dgroup .sel{position:relative;display:flex;align-items:center;height:38px;max-width:46%;flex:none}
-.dgroup .sel-trigger{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:15px;font-weight:600;color:#1f2329;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden}
-.dgroup .caret{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid #1f2329;margin-top:2px}
+.dgroup .sel-trigger{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden}
+.dgroup .caret{flex:none;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid var(--ink);margin-top:2px}
 .sel-menu{position:absolute;top:34px;left:0;z-index:40;min-width:196px;max-height:286px;overflow:auto;background:#fff;border:1px solid #e6ebef;border-radius:10px;box-shadow:0 10px 26px rgba(15,40,30,.16);padding:4px}
-.sel-item{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font-size:14px;color:#394755;cursor:pointer;white-space:nowrap;border-radius:6px}
-.sel-item.on{background:#2f6fd0;color:#fff}
+.sel-item{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap;border-radius:6px}
+.sel-item.on{background:var(--green);color:#fff}
 .dgroup .search{flex:1 1 120px;margin:0;height:38px;min-width:110px}
-.dasset{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #f0f2f5}
+.dasset{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .dasset:last-child{border-bottom:0}
 .dasset .da-main{flex:1;min-width:0}
 .dasset .da-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px}
 .dasset .da-head h4{margin:0;flex:1;min-width:0}
 .dasset .da-head .badge{flex:none;margin-top:1px}
 .dasset h4{margin:0 0 7px;font-size:15px;font-weight:700;line-height:1.4}
-.dasset .kv{font-size:12.5px;color:#7b8794;line-height:1.85}
-.dasset .kv b{color:#394755;font-weight:600}
+.dasset .kv{font-size:12.5px;color:var(--sub);line-height:1.85}
+.dasset .kv b{color:var(--ink);font-weight:600}
 .dasset .da-img{width:78px;height:66px;border-radius:8px;background:#f1f4f6;display:grid;place-items:center;color:#c7d0d8;flex:none}
 .dasset .da-ops{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
 .dasset .deal-line{color:#0c8d61}
@@ -170,13 +165,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .op-tip{font-size:12px;color:var(--sub);background:#f4f8f6;border-radius:8px;padding:8px 10px;margin-bottom:12px;text-align:left;line-height:1.6}
 .grp-flex{display:flex;gap:6px;align-items:flex-start}
 .grp-side{flex:none;width:84px;display:flex;flex-direction:column;gap:2px;padding-top:2px}
-.grp-tab{border:0;background:none;text-align:left;padding:11px 6px 11px 9px;font-size:14px;color:#394755;border-left:3px solid transparent;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.grp-tab.on{color:#1677ff;font-weight:700;border-left-color:#1677ff}
+.grp-tab{border:0;background:none;text-align:left;padding:11px 6px 11px 9px;font-size:14px;color:var(--ink);border-left:3px solid transparent;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.grp-tab.on{background:var(--green-soft);border-radius:0 8px 8px 0;color:var(--green);font-weight:700;border-left-color:var(--green)}
 .grp-body{flex:1;min-width:0}
-.dbottom{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:28px;background:#fff;border-top:1px solid #eef1f4;margin:16px -16px -28px;padding:10px 22px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(20,60,90,.06);z-index:14}
-.dbottom .side{border:0;background:none;color:#1677ff;font-size:16px;font-weight:700;cursor:pointer;min-width:60px}
+.dbottom{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:28px;background:#fff;border-top:1px solid var(--line);margin:16px -16px -28px;padding:10px 22px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(20,60,90,.06);z-index:14}
+.dbottom .side{border:0;background:none;color:var(--green);font-size:16px;font-weight:700;cursor:pointer;min-width:60px}
 .dbottom .btn.primary{padding:0 26px;height:44px;font-size:15px}
-.fab{width:56px;height:56px;border-radius:50%;background:#1677ff;color:#fff;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(22,119,255,.4);margin-top:-24px;flex:none}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(18,168,116,.28);margin-top:-24px;flex:none}
 /* 开始盘点 */
 .sess-hero{background:linear-gradient(128deg,#2dcc8d,#0e9d6b);color:#fff;border-radius:16px;padding:18px;margin-bottom:14px}
 .sess-hero h2{margin:0 0 4px;font-size:18px}
@@ -187,13 +182,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .sess-stats span{font-size:11px;opacity:.9}
 .scan-box{display:flex;gap:8px;margin-bottom:12px}
 .scan-box input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;outline:none;min-width:0}
-.btn.scan-go{background:#1677ff;border-color:#1677ff;color:#fff;padding:0 16px}
-.srec{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #f0f2f5}
+.btn.scan-go{background:var(--green);border-color:var(--green);color:#fff;padding:0 16px}
+.srec{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .srec:last-child{border-bottom:0}
 .srec .sr-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:16px}
 .srec .sr-main{flex:1;min-width:0}
 .srec h4{margin:0 0 3px;font-size:14px;font-weight:700}
-.srec p{margin:0;font-size:12px;color:#8a97a4}
+.srec p{margin:0;font-size:12px;color:var(--muted)}
 .srec .sr-tag{font-size:11px;padding:3px 8px;border-radius:8px;white-space:nowrap;font-weight:700}
 .tag-normal{background:#e8f8f0;color:#0c8d61}
 .tag-repeat{background:#eef2f0;color:#6b7d75}
@@ -321,6 +316,21 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .upd-wait i{width:15px;height:15px;border:2px solid #d8eef9;border-top-color:#2f9fe0;border-radius:50%;display:block;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* PRD 开发规则入口 + 弹窗 */
+#device-prd{width:min(92vw,430px);max-height:84dvh;border:0;padding:0 16px 16px;margin:auto;border-radius:16px;color:#21332f;background:#fff;font-size:14px;line-height:1.65;overscroll-behavior:contain}
+#device-prd::backdrop{background:#0e242977}
+#device-prd header{position:sticky;top:0;background:white;padding:14px 0;display:flex;justify-content:space-between;border-bottom:1px solid #eee}
+#device-prd header button,#device-prd h3{color:#08755d}
+#device-prd h3{font-size:15px;margin:15px 0 5px}
+#device-prd p{margin:4px 0 10px;overflow-wrap:anywhere}
+#device-prd ol{padding-left:20px}
+#device-prd .prd-t{min-width:570px;font-size:13px}
+#device-prd .prd-t td:nth-child(3){width:34%}
+#device-prd .prd-t td:last-child{width:25%}
+#screen .choicePage header .prd-btn{left:auto;right:8px;top:50%;transform:translateY(-50%);height:26px;width:42px}
+#screen .login>.prd-btn{position:absolute;right:14px;top:16px}
+#dialog h3 .prd-btn{margin-left:10px}
+#screen .dateSheet header .prd-btn{font-size:12px;align-self:center}
+
 .top-acts{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;z-index:2}
 .top-acts .ver{position:static;transform:none;right:auto;top:auto}
 .top-acts .capsule{position:static;transform:none;right:auto;top:auto}
@@ -403,6 +413,157 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   .scroll{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 }
 </style>
+<style id="business">.module-grid{gap:10px;background:none;border:none;box-shadow:none;overflow:visible}
+.module-grid .module:nth-child(n){border:1px solid #e6eeeb;border-radius:16px;box-shadow:0 3px 9px #15453305;min-height:clamp(98px,15.5vh,139px);gap:7px;padding:10px}
+.module-grid .module:active{transform:scale(.97);background:#effbf6}
+.module-grid .module:focus-visible{outline:2px solid var(--green)}
+.module-grid .m-icon{display:block;width:clamp(44px,6.7vh,56px);aspect-ratio:1}
+.m-icon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #12346313)}
+.module-grid .module span.label{font-size:15px;font-weight:600;color:#243932}
+.bz{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.bzCard{background:white;padding:15px;border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.bzCard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.bzCard h3:before{content:"";background:var(--green);width:4px;height:16px;border-radius:3px}
+.bzRow{display:grid;grid-template-columns:94px minmax(0,1fr);gap:6px;align-items:center;min-height:51px;border-top:1px solid #edf3ef;color:var(--sub)}
+.bzRow em{font-style:normal;color:var(--red);margin-right:3px}
+.bzRow input,.bzRow select,.bzRow textarea{box-sizing:border-box;min-width:0;width:100%;padding:9px 6px;border:1px solid transparent;background:#f6f9f8;border-radius:8px;font:inherit;color:var(--ink)}
+.bzRow input[readonly]{color:var(--green-deep);font-weight:600}
+.bzRow input:focus,.bzRow textarea:focus{outline:1px solid var(--green)}
+.bz small{display:block;color:#647e75;line-height:1.65;font-size:12px;margin-top:4px}
+.scroll:has(.bzFooter){padding-bottom:0;scroll-padding-bottom:72px}
+.bzFooter{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:1}
+.bzFooter button{width:100%;height:46px;font-size:16px}
+.bzItem,.bzActions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0}
+.bzItem{border-top:1px solid var(--line)}
+.bzItem span,.bz button{flex-shrink:0}
+.bzItem input{width:20px;height:20px;accent-color:var(--green)}
+.bzTabs{display:grid;grid-template-columns:repeat(4,1fr);background:#f3f7f6;border-radius:10px;padding:3px}
+.bzTabs button{padding:0;font-size:12px;border:none;background:transparent;height:36px}
+.bzTabs .on{background:white;color:var(--green-deep);box-shadow:0 2px 6px #183f3515}
+.bzError{color:#a24923;background:#fff5ea;border-radius:8px;font-size:13px;padding:8px;margin:4px 0}
+.bzItem button{height:32px;padding:0 9px}
+/* Shared handheld selection screens */
+.bzRow output{font:600 15px ui-monospace,monospace;color:#526a65;padding-left:7px}
+.choiceLink{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:6px;border:0;border-radius:8px;background:#f6f9f8;text-align:left;padding:9px 6px;color:#20342f;font-size:14px;cursor:pointer}
+.choiceLink svg{color:#8d9a99;flex:none}
+.choiceLink .hint{color:#8c9a97}
+.choiceLink span{overflow-wrap:anywhere}
+.choicePage{position:absolute;inset:0;z-index:150;display:flex;flex-direction:column;background:#f1f3f5;color:#30373a;--cp:#1cb68a;font-size:15px}
+.choicePage button,.billCard,.billAdd{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.choicePage header{position:relative;text-align:center;color:#1c2b3b;background:white;padding:13px 0;font-size:17px;font-weight:600}
+.choicePage header button{position:absolute;left:0;top:0;display:grid;place-items:center;width:46px;height:100%}
+.choicePage button:active,.billCard:active{filter:brightness(.94)}
+.cpBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cp-category .cpBody,.cp-location .cpBody{margin-top:10px}
+.cpBody .cpLine,.cpGroup{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px var(--indent,12px);background:white;position:relative;min-height:43px}
+.cpLine:after,.cpGroup:after{content:"";position:absolute;height:1px;background:#e2e5e6;bottom:0;left:var(--indent,12px);right:12px}
+.cpLine.nested{--indent:34px}
+.cpLine.chosen{color:var(--cp);background:#f2fcf8}
+.cpGroup,.cpEnd,.cpEmpty{color:#98a0a7}
+.cpEmpty,.cpEnd{text-align:center}
+.cpEmpty{padding:48px 12px}
+.cpBand,.cpSearch{background:white;padding:8px 14px 15px}
+.cpBand b{display:block;border-radius:28px;background:var(--cp);text-align:center;color:white;padding:7px;font-weight:500}
+.cpSearch{position:relative;display:flex;align-items:center;margin-top:10px;padding:15px 14px 9px}
+.cpSearch span{position:absolute;left:26px;color:#919ba4;display:flex}
+.cpSearch input{width:100%;border:0;border-radius:28px;padding:9px 13px 9px 38px;background:#f1f2f4;font:inherit;color:inherit}
+.cpSearch input:focus{outline:1px solid var(--cp)}
+.cp-person .cpBody,.cp-department .cpBody{background:white;padding:0 13px}
+.cpPath{display:flex;align-items:center;color:var(--cp);gap:9px;flex-wrap:wrap;font-size:14px;padding:6px 5px}
+.cpPath span{font-size:21px;color:#c7ccd1}
+.cpMember{display:flex;align-items:center;border-bottom:1px solid #e1e5e7}
+.cpMember .cpName{min-height:48px;display:flex;align-items:center;gap:10px;flex:1;text-align:left;overflow-wrap:anywhere;padding:9px 2px}
+.cpName small{display:block;color:#98a2ac;margin-top:3px}
+.cpMember .cpDown{border-left:1px solid #ddd;color:var(--cp);padding:0 6px 0 15px;font-size:14px}
+.cpDot{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border:1px solid #b9c0c5;border-radius:50%;font:13px Arial}
+.cpDot.picked{background:var(--cp);border-color:var(--cp);color:white}
+.choicePage footer{display:flex;align-items:center;flex-wrap:wrap;background:white;border-top:1px solid #edf0f0;gap:10px;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+.choicePage .cpOk{background:var(--cp);color:white;border-radius:6px;height:43px;font-weight:500;font-size:16px;flex:1}
+.choicePage .cpOk:disabled{opacity:.6}
+.choicePage .cpStats{display:flex;flex:2;justify-content:space-between;font-size:14px}
+.cpStats b{color:var(--cp)}
+.cpSummary,.cpTotal{width:100%;font-size:14px}
+.cpTotal,.cpTotal button{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.cp-asset .cpSearch{margin:0;padding:8px 16px 12px}
+.top-acts [data-shared-return]{color:inherit;font-size:12px;text-decoration:none;padding:4px}
+.cp-asset .cpBody{padding:15px 16px}
+.cpBody .cpAsset{position:relative;display:flex;text-align:left;align-items:flex-start;gap:14px;background:white;box-shadow:0 3px 9px #36484a08;padding:18px 14px 17px 16px;border-radius:12px;margin-bottom:14px;width:100%;font-size:14px}
+.cpInfo{display:grid;flex:1;min-width:0;gap:6px}
+.cpInfo>span{display:grid;grid-template-columns:5em minmax(0,1fr);overflow-wrap:anywhere}
+.cpInfo>span:first-child{padding-right:44px}
+.cpInfo em,.billCard em{font-style:normal;color:#90979d}
+.cpAsset b,.billCard>b{position:absolute;top:0;right:0;background:var(--cp,#1cb68a);font-size:12px;padding:4px 7px;color:white;font-weight:500}
+.cpAsset small{position:absolute;bottom:12px;right:12px;color:#80958e}
+.locked .cpDot{opacity:.55}
+.billList{padding-bottom:80px}
+.billCard{display:grid;position:relative;gap:8px;margin-bottom:14px;background:white;border-radius:13px;box-shadow:var(--shadow);padding:17px 14px;width:100%;font-size:14px;text-align:left}
+.billCard>span{display:grid;grid-template-columns:5.5em minmax(0,1fr);overflow-wrap:anywhere}
+.billCard>span:first-of-type{padding-right:46px}
+.billCard>span>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.billCard>b{border-radius:0 12px 0 8px}
+.billEmpty{display:grid;justify-items:center;gap:10px;color:#83958e;font-size:14px;margin-top:32%}
+.billEmpty strong{color:#506259;font-size:16px}
+.billAdd{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));right:20px;width:62px;height:62px;display:grid;place-content:center;background:#16b382;color:white;border-radius:50%;box-shadow:0 5px 16px #00a46c47;font-size:12px;z-index:10}
+.billAdd span{font-size:25px;line-height:24px}
+.screen .scope-filters{grid-template-columns:minmax(0,1fr)}
+.scope-filters>label,.scope-filters>div,.screen .field:has(>.choiceLink),.screen #gain-report-form .field,.screen #register-form .field,.screen #asset-op-form .field,.screen .field:has(>.person-val){display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;text-align:left;gap:6px;font-size:13px}
+.screen .field .choiceLink{width:100%}
+.screen #gain-report-form .field label span{display:block}
+.screen #gain-report-form .pick-row{display:flex;justify-content:space-between;align-items:center}
+.screen .field:has(#d-name,#d-note,#d-dimension){display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px;align-items:center}
+.screen .field>label{margin-bottom:0}
+.screen .field input,.screen .field textarea,.screen .field select{min-width:0}
+.dateControl{display:flex;align-items:center;min-width:0;gap:4px}
+.dateControl .choiceLink{flex:1}
+.dateClear{background:none;color:#879790;border:0;font-size:20px;padding:5px;cursor:pointer}
+.dateMask{position:absolute;inset:0;z-index:170;display:flex;align-items:flex-end;background:#0006}
+.dateSheet{width:100%;background:#fff;padding-bottom:env(safe-area-inset-bottom,0px);--row:42px}
+.dateSheet header{display:flex;justify-content:space-between;padding:0 4px}
+.dateSheet button{background:none;border:0;padding:13px 12px;color:#93969c;font-size:15px;cursor:pointer}
+.dateSheet button:last-child{color:#12bd89}
+.dateWheels{display:flex;position:relative;mask-image:linear-gradient(transparent,#000 46%,#000 54%,transparent)}
+.dateWheels:after{content:"";position:absolute;inset:40% 0;border-block:1px solid #eaecef;pointer-events:none}
+.dateWheels>[role]{flex:1;height:calc(5 * var(--row));overflow:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding-block:calc(2 * var(--row));box-sizing:border-box;outline:none;touch-action:pan-y}
+.dateWheels>[role]::-webkit-scrollbar{display:none}
+.dateWheels>[role]>div{text-align:center;scroll-snap-align:center;line-height:var(--row);height:var(--row);font-size:16px;color:#aaa;cursor:pointer;user-select:none;font-variant-numeric:tabular-nums}
+.dateWheels>[role]>div.current{color:#303133;font-weight:700}
+
+.bzRow{grid-template-columns:108px minmax(0,1fr)}
+.dateWheels>[role]>div.current{font-weight:750;-webkit-text-stroke:.35px}
+.bz .photoCard h3{margin:0;font-size:16px;padding-bottom:13px;border-bottom:1px solid #e5e7e9}
+.bz .photoCard h3:before{display:none}
+#photoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(70px,100%),1fr));gap:13px 9px;padding:18px 0 12px;border-bottom:1px solid #e5e7e9}
+.photoTile,.photoAdd{position:relative;aspect-ratio:1;min-width:0;border-radius:5px}
+.photoTile img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;border-radius:inherit}
+.photoTile button{position:absolute;right:-5px;top:-5px;width:21px;height:21px;display:grid;place-content:center;border:0;border-radius:50%;padding:0;background:#ff302d;color:white;font:21px/1 Arial;cursor:pointer}
+.photoTile button:after{content:"";position:absolute;inset:-5px}
+.photoAdd{cursor:pointer;display:grid;justify-items:center;align-content:center;gap:9px;padding:0;border:1px dashed #d7d9dc;background:#fafafa;color:#95989b;font-size:12px}
+.photoAdd i{position:relative;width:28px;height:28px}
+.photoAdd i:before,.photoAdd i:after{content:"";position:absolute;left:0;top:13px;background:#d9d9d9;width:100%;height:3px;border-radius:2px}
+.photoAdd i:after{transform:rotate(90deg)}
+.bz .photoCard small{font-size:12px;color:#8a8f96;margin-top:10px}
+.billCard>span{grid-template-columns:max-content minmax(0,1fr);gap:3px}
+.billCard>span:first-of-type{padding-right:52px}
+.billHeading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px;padding:1px 0 13px;font-size:14px;color:#303638}
+.billHeading b{background:#1cb68a;color:white;border-radius:10px;font-size:12px;font-weight:500;padding:5px 10px;white-space:nowrap}
+.assetSummary{position:relative;border-top:1px solid var(--line);padding:12px 0;display:grid;gap:7px}
+.assetSummary>div{display:grid;grid-template-columns:5.5em minmax(0,1fr);line-height:1.5}
+.assetSummary>div>span:first-child{color:var(--muted)}
+.assetSummary>.btn{position:absolute;top:9px;right:0;height:28px;color:var(--red);border:0;padding:0 5px}
+.assetSummary>.btn+div{padding-right:48px}
+.assetSummary .bzRow{grid-template-columns:5.5em minmax(0,1fr);gap:0}
+.bzItem>span:last-child{text-align:right;min-width:0;white-space:pre-wrap}
+.bzCard>.bzRow:first-child{border-top:none}
+#bzScan{margin-top:12px;scroll-margin-top:64px}
+#bzScan>.btn{width:100%;height:44px}
+.bzReading{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:9px;background:#f1faf7;color:var(--green-deep);border-radius:10px;font-size:13px}
+.bzBeam{width:22px;height:18px;border:2px solid #54c9a1;border-radius:4px;position:relative}
+.bzBeam:after{content:"";position:absolute;left:-4px;right:-4px;top:8%;height:2px;border-radius:4px;background:#0cac78;animation:bzSweep 1s ease-in-out infinite alternate}
+@keyframes bzSweep{to{top:82%}}
+@media(prefers-reduced-motion:reduce){.bzBeam:after{animation:none;top:50%}}
+.bzTabs button:disabled,.bzFooter button:disabled{opacity:.5}
+#bzResult{scroll-margin-top:58px}
+</style>
 </head>
 <body>
 <div class="stage">
@@ -414,11 +575,291 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
     <div class="toast" id="toast"></div>
   </div>
 </div>
+<script id="domain">(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AssetDomain = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const names = { in: '入库', consume: '领用', return: '退还', borrow: '借用', restore: '归还', out: '出库' };
+  const allowed = { consume: ['闲置中'], borrow: ['闲置中'], return: ['已领用'], restore: ['已借用'], out: ['闲置中', '已领用', '已借用'] };
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const uid = prefix => prefix + '-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const now = () => new Date().toISOString();
+  function assert(test, message) { if (!test) throw new Error(message); }
+  function text(value) { return String(value == null ? '' : value).trim(); }
+  function validCode(code) { return /^[\x21-\x7e]{1,64}$/.test(code); }
+  function assetSummary(state) {
+    const assets = state.assets.filter(asset => asset.school === state.school);
+    const active = assets.filter(asset => asset.status !== '已出库');
+    return { quantity: assets.length, value: active.reduce((sum, asset) => sum + Number(asset.value || 0), 0) };
+  }
+  function seed() {
+    const rows = [
+      ['000001', '教师台式电脑', '计算机设备', '闲置中', '资产仓库', 4800],
+      ['000002', '学生平板电脑', '计算机设备', '闲置中', '资产仓库', 2200],
+      ['000003', '便携投影仪', '教学设备', '已领用', '一号教室', 3600],
+      ['000004', '无线麦克风', '教学设备', '已借用', '报告厅', 800],
+      ['000005', '电子显微镜', '实验设备', '维修中', '实验室', 1800],
+      ['000006', '办公椅', '家具用具', '闲置中', '办公室', 320],
+      ['000007', '激光打印机', '办公设备', '已出库', '资产仓库', 1600],
+      ['000008', '运动计时器', '体育器材', '闲置中', '体育器材室', 150],
+      ['000009', '实验器材柜', '家具用具', '闲置中', '实验室', 900]
+    ];
+    return assignEpc({ version: 1, school: '示范学校', assets: rows.map((r, i) => ({ id: 'asset-' + (i + 1), school: '示范学校', code: r[0], name: r[1], category: r[2], status: r[3], location: r[4], department: '资产管理部', admin: '张老师', user: ['已领用', '已借用'].includes(r[3]) ? '李老师' : '', useDepartment: ['已领用', '已借用'].includes(r[3]) ? '教学部' : '', value: r[5], revision: 1 })), transactions: [], tasks: [], history: [], requests: {}, events: [] });
+  }
+  function migrateLabels(state) {
+    const s = clone(state);
+    for (const asset of s.assets) {
+      if (asset.rfid && asset.rfid !== asset.code && !s.history.some(h => h.school === asset.school && h.old === asset.rfid)) {
+        s.history.push({ assetId: asset.id, school: asset.school, field: 'rfid', old: asset.rfid, value: asset.code, actor: '本地编码升级', at: now() });
+      }
+      delete asset.rfid;
+    }
+    for (const session of s.deviceSessions || []) session.active = false;
+    for (const task of s.tasks) for (const session of task.sessions || []) session.active = false;
+    if (s.printing?.jobs) s.printing = { templates: [], jobs: [], requests: {} };
+    return assignEpc(s);
+  }
+  function assignEpc(s) {
+    const seq = s.epcSequence ||= {};
+    for (const a of s.assets) {
+      const key = 'org:' + a.school;
+      seq[key] = Math.max(seq[key] || 10000, /^\d+$/.test(a.epc) ? Number(a.epc) : 0);
+    }
+    for (const a of s.assets) if (!a.epc) a.epc = String(++seq['org:' + a.school]);
+    return s;
+  }
+  function nextCode(s) {
+    let i = s.assets.filter(a=>a.school===s.school).length;
+    while (resolve(s,String(++i).padStart(6,'0')).kind !== 'unknown') {}
+    return String(i).padStart(6,'0');
+  }
+  function resolve(state, raw, source) {
+    const code = text(raw);
+    assert(code, '请输入或扫描标签标识');
+    const found = state.assets.filter(a => a.school === state.school && (a.code === code || (source === 'rfid' && (String(a.epc || '') === code || a.rfid === code || state.history.some(h=>h.school===state.school && h.field==='rfid' && h.old===code && h.assetId===a.id)))));
+    if (source==='rfid' && found.length && state.history.some(h=>h.school===state.school && h.old===code && h.assetId!==found[0].id)) return {kind:'ambiguous',message:'历史标签与 EPC 冲突，请核查'};
+    if (found.length > 1) return { kind: 'ambiguous', message: '标识存在重复关联，请由管理员处理' };
+    if (found.length === 1) return { kind: 'matched', asset: clone(found[0]) };
+    if (state.history.some(h => h.school === state.school && h.old === code)) return { kind: 'expired', message: '标签编码已失效，请更换为有效标签' };
+    return { kind: 'unknown', message: '未匹配到本校资产，请核对标签编码' };
+  }
+  function changeLabel(state, assetId, value, actor, expectedRevision) {
+    value = text(value);
+    assert(value, '标签标识不能为空');
+    assert(validCode(value), '标签编码须为1至64位不含空格的可打印ASCII字符');
+    const s = clone(state), asset = s.assets.find(a => a.id === assetId && a.school === s.school);
+    assert(asset, '资产不存在或无权限');
+    assert(expectedRevision == null || expectedRevision === asset.revision, '资产版本已变化，请重新打开后核对');
+    if (asset.code === value) return s;
+    assert(!s.assets.some(a => a.id !== assetId && a.school === s.school && a.code === value), '标签编码已被其他资产使用');
+    assert(!s.history.some(h => h.school === s.school && h.old === value), '历史失效标签不可重新使用');
+    s.history.push({ assetId, school: s.school, field: 'code', old: asset.code, value, actor, at: now() });
+    asset.code = value;
+    asset.revision++;
+    asset.updatedAt = now();
+    return s;
+  }
+  function validateForm(op, form, device) {
+    assert(names[op], '业务类型不正确');
+    assert(text(form.date), '请填写业务日期');
+    assert(!Number.isNaN(Date.parse(form.date)), '业务日期不正确');
+    if (op !== 'out') {
+      ['location', 'department'].forEach(k => assert(text(form[k]), '请填写存放地和部门'));
+      if (['consume', 'return', 'restore'].includes(op) && !(device && op==='consume')) assert(text(form.admin), '请填写所属管理员');
+    }
+    if (['consume', 'borrow'].includes(op)) assert(text(form.user), '请填写领用人或借用人');
+    if (form.expectedDate) assert(form.expectedDate >= form.date, '预计退还／归还日期不得早于业务日期');
+    if (op === 'out') {
+      assert(['报废', '报损', '出售', '盘亏', '调出', '捐赠', '退租', '其他'].includes(form.outType), '请选择出库类型');
+      assert(['待出库', '已出库'].includes(form.outStatus), '请选择出库状态');
+      if(!device)assert(text(form.operator), '请填写出库操作人');
+    }
+  }
+  function deviceTransact(state,op,items,input,requestId,actor) {
+    const form={...input};
+    if(op==='in'){
+      assert(items.length===1,'请逐件入库');
+      items=[{...items[0],code:nextCode(state)}];
+    }
+    if(op==='out'){
+      form.outStatus='已出库';
+      form.operator=text(form.operator);
+    }
+    if(op==='borrow')assert(text(form.expectedDate),'请填写预计归还日期');
+    form.handledBy=actor;
+    return transact(state,op,items,form,requestId,true);
+  }
+  function transact(state, op, items, form, requestId, device=false) {
+    assert(text(requestId), '缺少请求标识');
+    const signature = JSON.stringify({ op, items, form });
+    if (state.requests[requestId]) {
+      assert(state.requests[requestId].signature === signature, '请求标识已被其他业务使用');
+      return { state: clone(state), transaction: clone(state.transactions.find(t => t.id === state.requests[requestId].id)), repeated: true };
+    }
+    validateForm(op, form, device);
+    assert(items.length > 0, '请先扫描或选择资产');
+    const keys = items.map(i => op === 'in' ? text(i.code) : i.id);
+    assert(new Set(keys).size === keys.length, '清单中存在重复资产');
+    const s = clone(state), changes = [];
+    for (const item of items) {
+      if (op === 'in') {
+        const code = text(item.code);
+        assert(validCode(code), '标签编码须为1至64位可打印ASCII字符');
+        assert(text(item.name) && text(item.category), '每件入库资产须填写名称和分类');
+        assert(Number.isFinite(Number(item.value)) && Number(item.value) >= 0, '资产价值须为非负金额');
+        assert(resolve(s, code, 'barcode').kind === 'unknown', '编码 ' + code + ' 已存在或已失效，禁止重复入库');
+        const a = { id: uid('asset'), school: s.school, code, name: text(item.name), category: text(item.category), value: Number(item.value), status: '闲置中', location: text(form.location), department: text(form.department), admin: text(form.admin), user: '', useDepartment: '', revision: 1 };
+        for (const key of ['brand','model','unit','serial','position','expires','source','purchaseDate','voucher','supplier','remark','images']) if (form[key]) a[key]=clone(form[key]);
+        s.assets.push(a); assignEpc(s); changes.push({ before: null, after: clone(a) });
+      } else {
+        const a = s.assets.find(a => a.id === item.id && a.school === s.school);
+        assert(a, '资产不存在或无权限');
+        assert(a.revision === item.revision, a.name + ' 已发生变化，请移除并重新扫描');
+        assert(allowed[op].includes(a.status), a.name + ' 当前为' + a.status + '，不支持' + names[op]);
+        const before = clone(a);
+        if(device && op!=='out')a.position=text(form.position);
+        if (op === 'consume') { a.status = '已领用'; if(!device){a.department = text(form.department); a.admin = text(form.admin);} a.user = text(form.user); a.useDepartment = text(form.department); a.location = text(form.location); }
+        if (op === 'borrow') { a.status = '已借用'; a.user = text(form.user); a.useDepartment = text(form.department); a.location = text(form.location); }
+        if (['return', 'restore'].includes(op)) { a.status = '闲置中'; a.department = text(form.department); a.admin = text(form.admin); a.location = text(form.location); a.user = ''; a.useDepartment = ''; }
+        if (op === 'out') a.status = form.outStatus;
+        a.revision++;
+        const change = { before, after: clone(a) };
+        if (op === 'out' && device && text(item.outAmount)) {
+          const amount = text(item.outAmount);
+          assert(/^\d+(?:\.\d{1,2})?$/.test(amount) && Number.isFinite(Number(amount)), '出库金额须为非负金额，最多两位小数');
+          change.outAmount = amount;
+        }
+        changes.push(change);
+      }
+    }
+    const transaction = { id: uid('bill'), number: names[op] + '-' + String(s.transactions.length + 1).padStart(5, '0'), op, form: clone(form), changes, at: now(), status: op === 'out' ? form.outStatus : '已完成' };
+    s.transactions.unshift(transaction); s.requests[requestId] = { signature, id: transaction.id };
+    s.events.push({ type: 'business_submit', op, count: items.length, at: now() });
+    return { state: s, transaction, repeated: false };
+  }
+  function confirmOut(state, id) {
+    const s = clone(state), t = s.transactions.find(t => t.id === id);
+    assert(t && t.op === 'out', '出库单不存在');
+    if (t.status === '已出库') return s;
+    const assets = t.changes.map(c => s.assets.find(a => a.id === c.after.id && a.school === s.school));
+    assert(assets.every(a => a && a.status === '待出库'), '资产状态已变化，不能确认出库');
+    assets.forEach(a => { a.status = '已出库'; a.revision++; });
+    t.status = '已出库'; t.completedAt = now();
+    return s;
+  }
+  function newTask(state, form) {
+    assert(text(form.name) && text(form.owner) && text(form.executors), '请填写任务名称、负责人和执行人员');
+    assert(form.end >= form.start && form.start, '计划结束日期不得早于开始日期');
+    const s = clone(state), task = { id: uid('task'), name: text(form.name), owner: text(form.owner), executors: text(form.executors), start: form.start, end: form.end, filter: { location: text(form.location), department: text(form.department), category: text(form.category), status: text(form.status) }, status: '草稿', snapshot: [], scans: [], reviews: {}, at: now() };
+    s.tasks.unshift(task); return { state: s, task };
+  }
+  function scope(state, filter) { return state.assets.filter(a => a.school === state.school && a.status !== '已出库' && ['location', 'department', 'category', 'status'].every(k => !filter[k] || a[k] === filter[k])); }
+  function startTask(state, taskId) {
+    const s = clone(state), t = s.tasks.find(t => t.id === taskId);
+    assert(t && t.status === '草稿', '只有草稿任务可以启动');
+    t.snapshot = clone(scope(s, t.filter)); assert(t.snapshot.length, '应盘范围为空，不能启动');
+    t.startedAt = now(); t.status = '进行中'; return s;
+  }
+  function collect(state, taskId, raw, source, location, actor) {
+    assert(text(location), '请先选择现场盘点场地');
+    const s = clone(state), t = s.tasks.find(t => t.id === taskId);
+    assert(t && t.status === '进行中', '当前任务不可采集');
+    const result = resolve(s, raw, source);
+    const assetId = result.kind === 'matched' ? result.asset.id : null;
+    const duplicate = assetId ? t.scans.some(r => r.assetId === assetId) : t.scans.some(r => !r.assetId && r.raw === text(raw) && r.source === source);
+    const record = { id: uid('scan'), raw: text(raw), source, assetId, kind: result.kind, location: text(location), actor: text(actor), at: now(), duplicate };
+    t.scans.push(record); s.events.push({ type: 'inventory_scan', result: result.kind, duplicate, at: now() });
+    return { state: s, record, message: duplicate ? '重复读取，已盘数量不增加' : result.kind === 'matched' ? '已记录：' + result.asset.name : result.message };
+  }
+  function inventoryRows(state, taskId) {
+    const t = state.tasks.find(t => t.id === taskId); assert(t, '盘点任务不存在');
+    if (t.resultRows) return t.resultRows.map(r => ({ ...clone(r), current: state.assets.find(a => a.id === r.assetId && a.school === state.school), review: t.reviews[r.key] || null }));
+    const baseIds = new Set(t.snapshot.map(a => a.id));
+    const resolvedScans = t.scans.map(r => {
+      if (r.assetId) return r;
+      const match = resolve(state, r.raw, r.source);
+      return match.kind === 'matched' ? { ...r, assetId: match.asset.id, kind: 'matched' } : r;
+    });
+    const rows = t.snapshot.map(base => {
+      const current = state.assets.find(a => a.id === base.id && a.school === state.school);
+      const scans = resolvedScans.filter(r => r.assetId === base.id);
+      const changed = !current || current.revision !== base.revision;
+      const misplaced = scans.some(r => r.location !== base.location);
+      return { key: base.id, assetId: base.id, code: base.code, name: base.name, baselineLocation: base.location, actualLocation: [...new Set(scans.map(r => r.location))].join('、'), kind: changed ? '期间变动' : misplaced ? '位置不符' : scans.length ? '已盘' : '未盘', scanned: !!scans.length, changed, before: base, current, review: t.reviews[base.id] || null };
+    });
+    const seen = new Set();
+    for (const scan of resolvedScans) {
+      if (scan.assetId && baseIds.has(scan.assetId)) continue;
+      const key = scan.assetId || 'unknown:' + scan.source + ':' + scan.raw;
+      if (seen.has(key)) continue; seen.add(key);
+      const a = state.assets.find(a => a.id === scan.assetId && a.school === state.school);
+      rows.push({ key, assetId: scan.assetId, code: a ? a.code : scan.raw, name: a ? a.name : '待核实实物', baselineLocation: a ? a.location : '—', actualLocation: scan.location, kind: a ? '范围外' : scan.kind === 'expired' ? '失效标签' : scan.kind === 'ambiguous' ? '标识冲突' : '待识别', scanned: false, changed: false, before: null, current: a, source: scan.source, review: t.reviews[key] || null });
+    }
+    return rows;
+  }
+  function submitTask(state, id) {
+    const s = clone(state), t = s.tasks.find(t => t.id === id);
+    assert(t && t.status === '进行中', '当前任务不能提交');
+    t.resultRows = inventoryRows(s, id);
+    t.status = '待复核'; t.submittedAt = now(); return s;
+  }
+  function review(state, taskId, key, conclusion, reason, actor) {
+    const s = clone(state), t = s.tasks.find(t => t.id === taskId);
+    assert(t && t.status === '待复核', '仅待复核任务可录入结论');
+    assert(text(reason), '请填写复核依据');
+    const row = inventoryRows(s, taskId).find(r => r.key === key); assert(row && row.kind !== '已盘', '该记录不需要复核');
+    const permitted = row.kind === '未盘' ? ['确认盘亏', '无需处理'] : row.kind === '位置不符' ? ['确认位置差异', '无需处理'] : row.kind === '期间变动' ? ['期间正常变动', '确认盘亏', '确认位置差异', '无需处理'] : row.kind === '待识别' ? ['确认盘盈', '无需处理'] : ['无需处理'];
+    assert(permitted.includes(conclusion), '复核结论不适用于当前差异');
+    assert(!t.reviews[key] || !t.reviews[key].billId, '已关联业务单据的复核结论不可改写');
+    t.reviews[key] = { conclusion, reason: text(reason), actor: text(actor), at: now(), billId: null };
+    return s;
+  }
+  function completeTask(state, id) {
+    const s = clone(state), t = s.tasks.find(t => t.id === id);
+    assert(t && t.status === '待复核', '当前任务不能完成');
+    assert(inventoryRows(s, id).filter(r => r.kind !== '已盘').every(r => r.review), '仍有差异未复核');
+    t.status = '已完成'; t.completedAt = now(); return s;
+  }
+  function cancelTask(state, id, reason) {
+    const s = clone(state), t = s.tasks.find(t => t.id === id);
+    assert(t && ['草稿', '进行中'].includes(t.status), '当前任务不能取消'); assert(text(reason), '请填写取消原因');
+    t.status = '已取消'; t.cancelReason = text(reason); return s;
+  }
+  function handleDifference(state, taskId, key, form, requestId) {
+    const task = state.tasks.find(t => t.id === taskId);
+    assert(task && ['待复核', '已完成'].includes(task.status), '任务状态不支持差异处理');
+    const row = inventoryRows(state, taskId).find(r => r.key === key), r = task.reviews[key];
+    assert(row && r, '请先复核差异');
+    if (r.billId) return clone(state);
+    let s, billId;
+    if (r.conclusion === '确认盘亏') {
+      assert(row.current, '资产不存在');
+      const out = transact(state, 'out', [row.current], { date: form.date, outType: '盘亏', outStatus: '已出库', operator: form.operator }, requestId);
+      s = out.state; billId = out.transaction.id;
+    } else if (r.conclusion === '确认盘盈') {
+      const out = transact(state, 'in', [{ code: row.code, name: form.name, category: form.category, value: form.value }], form, requestId);
+      s = out.state; billId = out.transaction.id;
+    } else if (r.conclusion === '确认位置差异') {
+      assert(text(form.location) && form.location !== '—', '请指定实物存放地');
+      s = clone(state); const a = s.assets.find(a => a.id === row.assetId && a.school === s.school);
+      assert(a && a.status !== '已出库', '资产已出库或不存在，不能变更');
+      assert(Number(form.revision) === a.revision, '资产已发生变化，请重新打开差异处理');
+      const before = clone(a); a.location = text(form.location); a.revision++;
+      billId = uid('change'); s.transactions.unshift({ id: billId, number: '变更-' + String(s.transactions.length + 1).padStart(5, '0'), op: 'change', form: clone(form), status: '已完成', changes: [{ before, after: clone(a) }], at: now() });
+    } else throw new Error('该复核结论无需生成业务单据');
+    s.tasks.find(t => t.id === taskId).reviews[key].billId = billId; return s;
+  }
+  return { deviceTransact, assignEpc, nextCode, names, allowed, clone, uid, now, seed, assetSummary, migrateLabels, validCode, resolve, changeLabel, transact, confirmOut, newTask, scope, startTask, collect, inventoryRows, submitTask, review, completeTask, cancelTask, handleDifference };
+});
+</script>
 <script>
 (function(){
 'use strict';
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P={
+  borrow:'<path d="M4 11V5h16v14H4v-3M2 12h12m-4-4 4 4-4 4"/>',
+  restore:'<path d="M6 8a8 8 0 1 1-1 8M6 3v5h5m-2 5 2 2 5-5"/>',
  scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8"/><path d="M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8"/><path d="M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16"/><path d="M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/>',
  out:'<path d="M20 12H9"/><path d="m13 8-4 4 4 4"/><path d="M5 4v16"/>',
  in:'<path d="M4 12h11"/><path d="m11 8 4 4-4 4"/><path d="M19 4v16"/>',
@@ -495,7 +936,7 @@ const refreshCounts=t=>{
 };
 tasks.forEach(refreshCounts);
 
-/* 新建盘点单 · 候选资产池与人员（对齐 PC 端字段） */
+/* 演示资产池与人员（对齐 PC 端字段） */
 const pool=Array.from({length:18},(_,i)=>({id:'p'+i,name:names[i%names.length],code:'ZC-2026-'+(5001+i),
   category:['办公设备','教学设备','实验设备','家具'][i%4],department:['教务处','总务处','实验中心','图书馆'][i%4],
   location:['教学楼A栋 301','教学楼A栋 302','实验楼 201','图书馆 一层'][i%4],
@@ -504,13 +945,11 @@ const pool=Array.from({length:18},(_,i)=>({id:'p'+i,name:names[i%names.length],c
 const peopleList=[{name:'王老师',dept:'教务处',role:'盘点人'},{name:'张老师',dept:'总务处',role:'盘点人 / 审核人'},
   {name:'李老师',dept:'实验中心',role:'盘点人'},{name:'刘老师',dept:'图书馆',role:'盘点人'},
   {name:'陈老师',dept:'教务处',role:'审核人'},{name:'赵老师',dept:'实验中心',role:'盘点人'}];
-function emptyDraft(){return {step:1,name:'',note:'',manual:true,excludeRepair:false,
-  reviewer:'',dimension:'按存放地',selected:new Set(),scope:{assetname:'',assetcode:'',department:'',location:'',category:'',status:''},assignees:{}};}
 const DEVICE={name:'一加壹 手持资产管理终端'};
 const APP={ver:'V1.0.0',build:'20261201',date:'2026-12-01',code:'PDA-0001'};
 const ASSET_GROUPS=[['默认',null],['按存放地','location'],['按所属部门','department'],['按管理员','admin'],['按资产分类','category'],['按使用部门','useDepartment'],['按领用/借用人','user']];
 const state={stack:[{name:'login'}],taskFilter:'进行中',taskSearch:'',assetTab:'未盘',assetGroup:'默认',assetSearch:'',groupPick:'',feedback:'',pendingId:'',pendingOp:'',selOpen:false,pendingTaskId:'',prdDetail:false,
-  draft:emptyDraft(),peopleTarget:'',peopleQuery:'',scanSession:null,suspectLoss:null,
+  scanSession:null,suspectLoss:null,
   gainDraft:{name:'',category:'',location:'',department:''},pkSel:'',deptParent:'',deptQuery:'',
   login:{account:'14066330081',pwd:'12345678',agree:false,showPwd:false}};
 const current=()=>state.stack[state.stack.length-1];
@@ -519,18 +958,19 @@ function go(name,data){state.stack.push({name,data:data||{}});state.assetTab='�
 function back(){if(state.stack.length>1){state.stack.pop();state.assetTab='未盘';render();}}
 function reset(name){state.stack=[{name}];render();app.scrollTop=0;}
 function toastMsg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.classList.remove('show'),2200);}
-function openDialog(html){dialog.innerHTML=html;mask.classList.add('open');dialog.classList.add('open');}
+function openDialog(html){dialog.innerHTML=html;attachDialogPrd();mask.classList.add('open');dialog.classList.add('open');}
 function closeDialog(){mask.classList.remove('open');dialog.classList.remove('open');}
 
 /* ---------- pages ---------- */
 function renderHeader(){
   const p=current();
+  if(p.name.startsWith("biz"))return bizHeader(p);
   if(p.name==='login'){topbar.style.display='none';topbar.innerHTML='';return;}
   topbar.style.display='';
   const light=['tasks','task','start','gainreport','pickcat','pickloc','pickdept','setting'].indexOf(p.name)>=0;
-  topbar.classList.toggle('light',light);
-  const titles={home:'智能盘点系统 V1.0',tasks:'盘点任务',task:'盘点任务详情',report:'盘点报告',start:'开始盘点',
-    gainreport:'不在册资产上报',pickcat:'选择资产类型',pickloc:'选择存放地',pickdept:'选择部门',create:'新建盘点单',people:'选择人员',setting:'设置'};
+  topbar.classList.toggle('light',p.name==='setting');
+  const titles={home:'资产管理系统',tasks:'盘点任务',task:'盘点任务详情',report:'盘点报告',start:'开始盘点',
+    gainreport:'不在册资产上报',pickcat:'选择资产类型',pickloc:'选择存放地',pickdept:'选择部门',people:'选择人员',setting:'设置'};
   const title=titles[p.name]||'资产盘点';
   const right='<div class="top-acts"><button type="button" class="prd-btn" data-action="prd" title="产品开发规则">PRD</button>'+
     (p.name==='home'?'<span class="ver">设备端</span>':light?'<div class="capsule"><i data-action="capsule">•••</i><i data-action="capsule">◎</i></div>':'')+
@@ -543,7 +983,7 @@ function loginPage(){
   const eye=s.showPwd
     ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 19.5 19.5 4.5"/></svg>'
     : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-  return '<div class="login">'+
+  return '<div class="login">'+devicePrdButton('login')+
     '<svg class="lg-logo" viewBox="0 0 96 96" aria-hidden="true">'+
       '<rect width="96" height="96" rx="22" fill="#2ec08d"/>'+
       '<path d="M45 25 32 31v39l13-6z" fill="#fff"/>'+
@@ -565,9 +1005,10 @@ function loginPage(){
   '</div>';
 }
 function homePage(){
-  const mods=[['scan','盘点','','tasks'],['out','出库','即将开放','reserved'],['in','入库','即将开放','reserved'],['lend','领用退还','即将开放','reserved'],['back','借用归还','即将开放','reserved'],['setting','设置','','setting']];
-  return '<section class="summary-card"><div class="sc-item"><b>459</b><span>资产总数量</span></div><div class="sc-item"><b>133998.00</b><span>资产总价值</span></div></section>'+
-  '<div class="module-grid">'+mods.map(([ico,label,tag,act])=>'<button class="module '+(act==='reserved'?'off':'')+'" data-action="'+act+'" data-label="'+label+'"><span class="m-icon '+ico+'">'+ic(ico,30)+'</span><span class="label">'+label+'</span>'+(tag?'<span class="soon">'+tag+'</span>':'')+'</button>').join('')+'</div>';
+  const mods=[['scan','资产盘点','','tasks'],['in','资产入库','','in'],['out','资产出库','','out'],['lend','资产领用','','consume'],['back','资产退还','','return'],['borrow','资产借用','','borrow'],['restore','资产归还','','restore'],['setting','系统设置','','setting']];
+  const summary=deviceRequest?[459,'133998.00']:localSummary();
+  return '<section class="summary-card"><div class="sc-item"><b>'+summary[0]+'</b><span>资产总数量</span></div><div class="sc-item"><b>'+summary[1]+'</b><span>资产总价值</span></div></section>'+
+  '<div class="module-grid">'+mods.map(([ico,label,tag,act])=>'<button class="module '+(act==='reserved'?'off':'')+'" '+(D.names[act]?'data-biz="open" data-id="'+act+'"':'data-action="'+act+'"')+' data-label="'+label+'"><span class="m-icon '+ico+'">'+homeIcon(ico)+'</span><span class="label">'+label+'</span>'+(tag?'<span class="soon">'+tag+'</span>':'')+'</button>').join('')+'</div>';
 }
 function settingPage(){
   return '<div class="set-hero"><span class="sh-logo">'+ic('setting',24)+'</span><div><h2>'+E(DEVICE.name)+'</h2><p>设备编号 '+E(APP.code)+'</p></div></div>'+
@@ -581,301 +1022,6 @@ function settingPage(){
 const PRD_CELL=c=>String(c).replace(/<code>([^<]*)<\/code>/g,(m,t)=>'<code>'+t.replace(/\//g,'/<wbr>')+'</code>');
 const PRD_T=(head,rows)=>'<table class="prd-t"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
   rows.map(r=>'<tr>'+r.map(c=>'<td>'+PRD_CELL(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-const PRD_L=items=>'<ul class="prd-ul">'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>';
-const PRD_F=rows=>'<div class="prd-flow">'+rows.map(([f,e,t,note])=>
-  '<div class="pf-item"><div class="pf-line"><code>'+f+'</code><i>—'+e+'→</i><code>'+t+'</code></div>'+
-  (note?'<span class="pf-who">'+note+'</span>':'')+'</div>').join('')+'</div>';
-const PRD={
-home:{title:'首页',sub:'登录后落地页 · 只读概览 · 无业务写操作',
- summary:[
-  ['页面职责','登录成功后的落地页。展示当前账号数据权限内的资产总量与总价值，提供「盘点」进入任务列表、「设置」进入设备设置。本页不产生任何业务数据。'],
-  ['数据来源','<code>GET /device/home/overview</code> 一次返回两项指标，服务端按登录账号 dataScope 聚合；<code>GET /device/auth/me</code> 返回权限与模块可用性。概览允许 60 秒缓存。'],
-  ['字段口径','assetTotal = 在册且在用资产去重计数（排除已报废、已出库）；assetValue = 原值合计，DB 以「分」存 bigint，出参转元保留 2 位；updatedAt 为聚合时刻（秒级）。'],
-  ['状态与流转','本页无业务状态。登录态由 accessToken 决定：401 → 清本地 token 跳登录；403 → 指标置 0 并提示无权限。设备在线态由心跳上报，不影响本页数据。'],
-  ['异常边界','接口失败展示上次缓存值并标注「数据更新于 xx」；金额超长缩字号不换行；模块入口可用性以服务端 permissions 为准，未开放置灰并提示。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/home/overview</code>','deviceId（头）','assetTotal, assetValue, updatedAt, dataScope'],
-   ['GET','<code>/device/auth/me</code>','—','userId, name, permissions[], dataScope'],
-   ['POST','<code>/device/heartbeat</code>','deviceId, appVersion, at','serverTime, online']])},
-  {h:'字段与口径',body:PRD_T(['字段','类型','来源','规则'],[
-   ['assetTotal','int','资产主表 count','在册 + 在用，按 assetId 去重'],
-   ['assetValue','decimal','原值 sum','decimal(18,2)；DB 存分，出参 ÷100'],
-   ['updatedAt','datetime','聚合时刻','秒级，前端直显'],
-   ['permissions','string[]','角色-权限表','含 asset:inventory、device:setting']])},
-  {h:'状态来源',body:PRD_T(['状态','取值','产生方','前端表现'],[
-   ['登录态','ACTIVE / EXPIRED','token 校验','401 跳登录'],
-   ['数据权限','SELF / DEPT / ALL','账号角色','403 指标置 0'],
-   ['模块可用','enabled / disabled','permissions','置灰 + toast']])},
-  {h:'实现规则',body:PRD_L([
-   '金额一律服务端算好再下发，前端不做加减乘除，避免浮点精度丢失。',
-   '概览失败不得阻塞页面，用最近一次成功值兜底并标注时间。',
-   '模块入口不做前端权限预判，以接口 403 兜底，少一次请求。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 账号仅本部门权限，When 进首页，Then 指标与 PC 端同口径一致。',
-   'Given 概览接口 500，When 进首页，Then 展示缓存值 + 更新时间，不出现空白或 0。'])}]},
-tasks:{title:'盘点任务',sub:'按状态分组 · 进入详情 / 直接提交',
- summary:[
-  ['页面职责','展示当前账号可见的盘点任务，按「进行中 / 审批中 / 已完成 / 已取消 / 已驳回」分组；可进详情，或对进行中、已驳回任务直接提交审核。'],
-  ['数据来源','<code>GET /device/tasks</code> 分页拉列表（status、keyword、page、size）；<code>GET /device/tasks/counts</code> 单独返回各页签数量。列表与计数取同一事务快照。'],
-  ['字段口径','createTime 为服务端创建时间（秒级）；expected = 任务资产快照条数（下发时冻结）；counted / pending / gain / loss 均为服务端聚合，前端不得自行累加。'],
-  ['状态与流转','任务状态唯一来源是 <code>task.status</code>：新建 → RUNNING；设备提交 → PENDING_AUDIT；审批通过 → APPROVED、驳回 → REJECTED；PC 取消 → CANCELED。REJECTED 可再次提交回到 PENDING_AUDIT。'],
-  ['异常边界','keyword 输入 300ms 防抖后请求；分页到底显示「暂无更多数据」；任务被取消后进详情只读并提示；并发提交返回 409 时刷新列表。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/tasks</code>','status, keyword, page, size','items[], total'],
-   ['GET','<code>/device/tasks/counts</code>','—','running, pendingAudit, approved, canceled, rejected'],
-   ['POST','<code>/device/tasks/{id}/submit</code>','clientToken, pendingCount','status=PENDING_AUDIT, auditId']])},
-  {h:'计数口径',body:PRD_T(['字段','口径','说明'],[
-   ['expected','COUNT(任务快照)','下发时冻结，不随台账变'],
-   ['counted','COUNT(status=COUNTED)','已盘，含盘盈-在册'],
-   ['pending','COUNT(status=PENDING)','未盘（含待登记）'],
-   ['gain / loss','COUNT(status=GAIN / LOSS)','盘亏仅 APPROVED 后 >0'],
-   ['owner','任务盘点人','数据权限过滤依据']])},
-  {h:'任务状态机',body:PRD_F([
-   ['—','PC 新建任务','RUNNING','触发方：PC 端；快照冻结、生成盘点人待办'],
-   ['RUNNING','设备提交审核','PENDING_AUDIT','触发方：设备端；生成审批单'],
-   ['REJECTED','再次提交','PENDING_AUDIT','触发方：设备端；同一任务复用原审批流'],
-   ['PENDING_AUDIT','审批通过','APPROVED','触发方：PC 审批；未盘批量转盘亏，写完成时间'],
-   ['PENDING_AUDIT','审批驳回','REJECTED','触发方：PC 审批；回到可编辑，可再次提交'],
-   ['RUNNING / PENDING_AUDIT','任务取消','CANCELED','触发方：PC 端；设备端转只读']])},
-  {h:'实现规则',body:PRD_L([
-   '列表查询必须带数据权限条件（盘点人 = 当前用户 OR 管理范围覆盖），不能只靠前端过滤。',
-   '页签角标与列表同源同快照，避免「角标 3 条、列表 2 条」。',
-   '提交接口用 clientToken 幂等，重复点击返回同一审批单，不产生二次审批。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 账号无某任务数据权限，When 拉列表，Then 该任务不出现且计数不含它。',
-   'Given 任务已提交，When 再次点击提交，Then 返回 409 且提示「已提交，请等待审批」。'])}]},
-task:{title:'盘点任务详情',sub:'单任务工作台 · 页签 / 备注 / 提交',
- summary:[
-  ['页面职责','单任务工作台。展示任务汇总与资产明细，按「未盘 / 已盘 / 盘盈-在册 / 盘盈-不在册 / 盘亏」页签切换，可按维度分组筛选、给资产加备注、发起提交审核；只读态仅查看。'],
-  ['数据来源','<code>GET /device/tasks/{id}</code> 返回任务头 + 汇总；<code>GET /device/tasks/{id}/assets?tab=&group=&keyword=</code> 分页返回资产；备注走 PATCH，提交走 POST。'],
-  ['字段口径','资产四个展示字段：资产编码 code、资产类型 categoryName、所属部门 departmentName、存放地 locationName。页签计数取服务端 summary；分组值由服务端按 group 维度返回。'],
-  ['状态与流转','资产状态：PENDING → COUNTED；扫到范围外编码 → GAIN（gainType=IN_BOOK / OUT_OF_BOOK）；审批通过后未盘批量转 LOSS。备注可用性由 permission.canNote 决定，PENDING_AUDIT / APPROVED / CANCELED 恒为 false。'],
-  ['异常边界','提交时服务端二次校验状态，非 RUNNING / REJECTED 返回 409；备注带 version 乐观锁，冲突返回 412 提示刷新；资产被 PC 调整后返回 409 需重新加载。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','用途','关键入参'],[
-   ['GET','<code>/tasks/{id}</code>','任务头 + 汇总','id'],
-   ['GET','<code>/tasks/{id}/assets</code>','资产分页','tab, group, keyword, page'],
-   ['PATCH','<code>/assets/{aid}/note</code>','保存备注','note ≤50, version'],
-   ['POST','<code>/tasks/{id}/submit</code>','提交审核','clientToken, pendingCount'],
-   ['GET','<code>/tasks/{id}/groups</code>','分组值列表','dimension']])},
-  {h:'资产状态枚举',body:PRD_T(['枚举','中文','产生条件','可备注'],[
-   ['PENDING','未盘','下发时默认','否'],
-   ['COUNTED','已盘','扫码命中本任务台账','是'],
-   ['GAIN / IN_BOOK','盘盈-在册','编码在全局台账、不在本任务范围','是'],
-   ['GAIN / OUT_OF_BOOK','盘盈-不在册','全局台账也无该编码','是'],
-   ['LOSS','盘亏','审批通过后由未盘批量生成','是']])},
-  {h:'提交状态机',body:PRD_F([
-   ['RUNNING / REJECTED','提交审核','PENDING_AUDIT','校验：任务未锁定、当前账号有提交权限'],
-   ['PENDING_AUDIT','重复提交','409 拒绝','校验：clientToken 命中已有审批单，返回原审批单'],
-   ['PENDING_AUDIT','审批通过','APPROVED','动作：未盘批量转 LOSS，写 finishTime'],
-   ['PENDING_AUDIT','审批驳回','REJECTED','动作：解除锁定，可继续盘点并再次提交']])},
-  {h:'实现规则',body:PRD_L([
-   '盘亏页签是否展示由 <code>task.status=APPROVED</code> 决定，不是「有盘亏就显示」。',
-   '备注只存纯文本（≤50 字），回写 note + updatedBy + updatedAt。',
-   '分组筛选只影响展示，统计口径始终按整任务计算。',
-   '只读态服务端直接拒绝写接口（423 / 403），前端隐藏按钮只是体验层。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 任务 PENDING_AUDIT，When 打开详情，Then 无备注与提交按钮，且接口返回 canNote=false。',
-   'Given 有 3 项未盘，When 点提交，Then 弹「存在 3 项未盘点资产，是否需要提交审核？」。'])}]},
-start:{title:'开始盘点',sub:'扫码采集 · 识别判定 · 会话记录',
- summary:[
-  ['页面职责','盘点作业主界面。通过扫码枪或手动输入编码识别资产，实时显示本次识别 / 正常已盘 / 重复盘点 / 盘盈数量与记录；可跳转不在册上报，完成后回详情。'],
-  ['数据来源','<code>POST /device/tasks/{id}/scan</code> 提交单个编码，服务端返回判定结果与资产快照；<code>POST /finish</code> 汇总本次会话；记录本地留存仅用于展示。'],
-  ['字段口径','code 归一化：去首尾空格、转大写；scanAt 同时记设备时间与 serverTime，业务时间以服务端为准；clientSeq 为设备侧单调递增序号，用于离线排序与幂等。'],
-  ['状态与流转','命中本任务台账且未盘 → COUNTED；已盘再扫 → REPEAT（不重复计数）；编码不在任务范围 → GAIN，gainType 由全局台账判断（有=IN_BOOK，无=OUT_OF_BOOK）。状态一律由服务端写入。'],
-  ['异常边界','断网：请求进本地队列并标「待同步」，联网后按 clientSeq 补传；重复提交由唯一键 (taskId, code) 去重；任务已提交返回 423 转只读；扫码枪 500ms 内连续触发合并。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['POST','<code>/tasks/{id}/scan</code>','code, clientSeq, scanAt','result, asset, countedDelta'],
-   ['POST','<code>/tasks/{id}/finish</code>','sessionId, scannedCount','status, summary'],
-   ['POST','<code>/tasks/{id}/gain-assets</code>','name, ids…, clientId','gainAssetId']])},
-  {h:'识别判定树',body:PRD_T(['条件','result','服务端动作'],[
-   ['编码在快照内且 PENDING','NORMAL','置 COUNTED，写盘点明细'],
-   ['编码在快照内且已 COUNTED','REPEAT','不重复计数，记录重复次数'],
-   ['编码不在快照、全局台账存在','GAIN','生成盘盈 gainType=IN_BOOK'],
-   ['编码全局也不存在','GAIN','生成盘盈 gainType=OUT_OF_BOOK']])},
-  {h:'幂等与离线',body:PRD_T(['场景','处理'],[
-   ['同码重复扫','唯一键 (taskId, code) upsert，返回 REPEAT'],
-   ['离线补传','本地队列按 clientSeq 升序重放，逐条判重'],
-   ['两台设备扫同码','先写入生效，后写入返回 REPEAT'],
-   ['任务已提交','返回 423 LOCKED，页面转只读']])},
-  {h:'实现规则',body:PRD_L([
-   '识别结果必须服务端判定，禁止前端用本地资产列表自行比对（多设备会不一致）。',
-   '离线记录必须带 deviceId + clientSeq，服务端按此去重，不能只按 code。',
-   '「完成盘点」只做会话收尾与回详情，不改任务状态；状态只在提交审核时变化。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 同一编码连扫两次，When 第二次，Then 返回 REPEAT 且已盘数不增加。',
-   'Given 断网扫码 3 条后联网，When 补传完成，Then 服务端已盘数 = 3，无重复记录。'])}]},
-gainreport:{title:'不在册资产上报',sub:'现场发现台账外实物 · 仅名称必填',
- summary:[
-  ['页面职责','盘点中现场发现台账里没有的实物时，手填资产名称（必填），资产类型 / 存放地 / 所属部门通过子页面选择；提交后生成一条「盘盈-不在册」资产进入任务详情。'],
-  ['数据来源','<code>POST /device/tasks/{id}/gain-assets</code> 提交；类型 / 存放地 / 部门分别取字典接口 categories、locations、departments；成功返回 gainAssetId 与最新汇总。'],
-  ['字段口径','name 必填 ≤50 字；categoryId / locationId / departmentId 可为空，为空存 null，前端展示「--」；clientId 由设备生成（deviceId + 时间戳 + 随机），用于幂等。'],
-  ['状态与流转','生成资产 status=GAIN、gainType=OUT_OF_BOOK、source=MANUAL_REPORT；不改变 expected 与 pending（盘盈不计入应盘）；审批通过后是否入库由 PC 端决定，设备端不做入库。'],
-  ['异常边界','重复点击同一 clientId 返回同一条记录；名称超长前端截断并提示；字典项已停用返回 410 需重新拉取；任务已提交返回 423。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['POST','<code>/tasks/{id}/gain-assets</code>','name*, categoryId, locationId, departmentId, clientId','gainAssetId, summary'],
-   ['GET','<code>/device/dict/categories</code>','parentId, keyword','id, name, hasChildren'],
-   ['GET','<code>/device/dict/locations</code>','parentId, keyword','id, name, path'],
-   ['GET','<code>/device/dict/departments</code>','parentId, keyword','id, name, path']])},
-  {h:'字段校验',body:PRD_T(['字段','必填','校验','落库'],[
-   ['name','是','≤50 字、去空格','asset_name'],
-   ['categoryId','否','字典存在且 enabled','category_id'],
-   ['locationId','否','字典存在且 enabled','location_id'],
-   ['departmentId','否','字典存在且 enabled','department_id'],
-   ['clientId','是','设备侧唯一','idempotent_key']])},
-  {h:'状态影响',body:PRD_T(['对象','变化','说明'],[
-   ['资产','新增 1 条 GAIN / OUT_OF_BOOK','不计入应盘与未盘'],
-   ['expected','不变','快照下发时已冻结'],
-   ['pending','不变','盘盈不抵扣未盘'],
-   ['审批','进入差异清单','PC 端决定入库或忽略']])},
-  {h:'实现规则',body:PRD_L([
-   '字典只存 id 不存名称文本，展示名由服务端 join 或前端字典缓存映射。',
-   '名称必填是唯一硬校验，其余允许为空，避免现场卡流程。',
-   '提交成功清空草稿并回到任务详情的盘盈-不在册页签，同时刷新汇总。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 只填名称，When 提交，Then 成功生成盘盈记录，其余字段显示「--」。',
-   'Given 同 clientId 重复提交，When 第二次，Then 返回同一 gainAssetId，记录数不变。'])}]},
-pickcat:{title:'选择资产类型',sub:'字典选择 · 两级 · 支持搜索',
- summary:[
-  ['页面职责','从资产类型字典中选择一个类型，支持一级 / 二级展开与关键字搜索；只回填到上报页草稿，不直接落库。'],
-  ['数据来源','<code>GET /device/dict/categories?parentId=&keyword=</code>；首屏拉一级，点击有子级的项再拉下级；搜索为跨层级模糊匹配。'],
-  ['字段口径','id 为字典主键；parentId=0 表示一级；level 表示层级；enabled=false 置灰不可选；path 为「一级/二级」全路径，用于搜索结果显示与定位。'],
-  ['状态与流转','本页无业务状态。选中项只存在前端 state.pkSel，点「确定」才回写上报页的 categoryId；返回不保存。'],
-  ['异常边界','无子级不显示展开箭头；搜索无结果显示「未找到匹配项」；接口失败可重试；停用项点击提示「该类型已停用」。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/dict/categories</code>','parentId=0, keyword','id, name, parentId, level, hasChildren, enabled']])},
-  {h:'字段说明',body:PRD_T(['字段','含义','前端用法'],[
-   ['id','字典主键','回写 categoryId'],
-   ['parentId','上级 id，0 为根','决定展开层级'],
-   ['level','层级 1 / 2','控制缩进'],
-   ['hasChildren','是否有下级','决定是否显示箭头'],
-   ['enabled','是否启用','false 置灰不可选']])},
-  {h:'实现规则',body:PRD_L([
-   '选中只改本地草稿，返回不保存，避免误改已上报数据。',
-   '搜索走服务端，不在前端全量过滤（字典可能上千条）。',
-   '二级选中回填父级名称用于展示，落库只存叶子 id。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 类型有二级，When 点击该行，Then 展开下级且不直接选中父级。',
-   'Given 搜索无匹配，When 输入关键字，Then 显示空态而非空白列表。'])}]},
-pickloc:{title:'选择存放地',sub:'字典选择 · 楼栋/楼层/房间 · 支持搜索',
- summary:[
-  ['页面职责','选择资产存放地，支持多级（楼栋 → 楼层 → 房间）展开、关键字搜索；结果回填上报页草稿的 locationId。'],
-  ['数据来源','<code>GET /device/dict/locations?parentId=&keyword=</code>；首屏一级，展开按需拉下级；搜索跨层级返回 path。'],
-  ['字段口径','id、parentId、level、path（全路径，如「教学楼A栋/3层/301」）；enabled 控制可选；path 用于列表展示与搜索结果定位。'],
-  ['状态与流转','无业务状态。选中态 state.pkSel 仅前端，确定后回写 locationId；返回不保存。'],
-  ['异常边界','停用位置不可选；无下级不展开；搜索无结果空态；接口超时提示重试并保留已选。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/dict/locations</code>','parentId, keyword','id, name, parentId, level, path, hasChildren, enabled']])},
-  {h:'字段说明',body:PRD_T(['字段','含义','前端用法'],[
-   ['id','位置主键','回写 locationId'],
-   ['parentId','上级位置','决定展开层级'],
-   ['path','全路径','展示与搜索定位'],
-   ['enabled','是否启用','停用置灰不可选']])},
-  {h:'实现规则',body:PRD_L([
-   '位置名称可能重复（多个 301），必须用 id 落库，展示时带 path。',
-   '下级按需加载，不做全量树，减少弱网首屏耗时。',
-   '搜索结果只允许选叶子节点，避免存到楼层导致统计失真。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 同名房间存在于两栋楼，When 选择其一，Then 落库 id 唯一且详情展示 path 不歧义。',
-   'Given 位置已停用，When 打开列表，Then 该行置灰不可点。'])}]},
-pickdept:{title:'选择部门',sub:'组织树选择 · 单选 · 支持下级与搜索',
- summary:[
-  ['页面职责','从组织架构中选择所属部门，支持展开下级、单选、关键字搜索；结果回填上报页草稿的 departmentId。'],
-  ['数据来源','<code>GET /device/dict/departments?parentId=&keyword=</code>；首屏一级，点「下级」拉 children；搜索跨层级返回 path。'],
-  ['字段口径','id、parentId、level、path；hasChildren 决定是否显示「下级」；enabled 控制可选（撤并部门置灰）。'],
-  ['状态与流转','无业务状态。单选 radio 仅前端，确定后回写 departmentId；不改变人员归属与权限。'],
-  ['异常边界','无下级不显示「下级」按钮；搜索无结果空态；部门被撤并返回 410 需刷新；已选部门失效时提示重选。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/dict/departments</code>','parentId, keyword','id, name, parentId, level, path, hasChildren, enabled']])},
-  {h:'字段说明',body:PRD_T(['字段','含义','前端用法'],[
-   ['id','部门主键','回写 departmentId'],
-   ['parentId','上级部门','决定层级展开'],
-   ['path','全路径','搜索结果显示'],
-   ['enabled','是否有效','撤并部门置灰']])},
-  {h:'实现规则',body:PRD_L([
-   '只做单选，与上报页「所属部门」一对一，不支持多部门。',
-   '搜索命中子部门时展示 path，避免同名部门误选。',
-   '选择结果只存 id，部门改名后历史记录按 id 反查新名称。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 部门有下级，When 点击「下级」，Then 展开子部门且当前选中不变。',
-   'Given 搜索同名部门，When 查看结果，Then 带全路径可区分。'])}]},
-report:{title:'盘点报告',sub:'只读汇总 · 服务端聚合',
- summary:[
-  ['页面职责','展示单任务完成情况汇总：应盘、已盘、未盘、盘盈 / 盘亏与完成率。只读，不提供任何处置入口。'],
-  ['数据来源','<code>GET /device/tasks/{id}/report</code> 一次返回全部指标；不返回资产明细，明细在任务详情页签查看。'],
-  ['字段口径','expected = 快照总数；counted = 已盘数；pending = 未盘数；gain / loss = 盘盈 / 盘亏数；rate = counted ÷ expected，保留 1 位小数，expected=0 按 0% 处理。'],
-  ['状态与流转','RUNNING 展示实时进度、盘亏恒为 0；PENDING_AUDIT 展示已盘与待审批提示、盘亏仍为 0；APPROVED 后盘亏 = 审批时未盘转出数量，为最终值。'],
-  ['异常边界','数据延迟 ≤5 秒，进入页面拉一次；接口失败展示上次结果并标注时间；审批前盘亏显示「以审批结果为准」。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/tasks/{id}/report</code>','id','expected, counted, pending, gain, loss, rate, snapshotAt']])},
-  {h:'指标口径',body:PRD_T(['指标','公式','排除项'],[
-   ['expected','COUNT(任务快照)','—'],
-   ['counted','COUNT(status=COUNTED)','盘盈不计入'],
-   ['pending','COUNT(status=PENDING)','审批后归零'],
-   ['loss','COUNT(status=LOSS)','审批前恒 0'],
-   ['rate','counted ÷ expected ×100%','分母 0 时取 0%']])},
-  {h:'状态差异',body:PRD_T(['任务状态','盘亏展示','说明'],[
-   ['RUNNING','0','未审批不产生盘亏'],
-   ['PENDING_AUDIT','0（待定）','提示以审批结果为准'],
-   ['APPROVED','最终值','审批时未盘转出数量']])},
-  {h:'实现规则',body:PRD_L([
-   '所有指标服务端一次聚合返回，前端不做二次计算，避免与 PC 端口径不一致。',
-   '报告只读，不提供编辑 / 忽略 / 出入库入口，处置在 PC 端完成。',
-   '快照时间 snapshotAt 与数据同事务生成，保证可复现。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 任务 RUNNING 且 3 项未盘，When 看报告，Then 未盘 = 3、盘亏 = 0。',
-   'Given 审批通过，When 刷新报告，Then 盘亏 = 审批时未盘数，且 rate 与 PC 端一致。'])}]},
-setting:{title:'设置',sub:'版本 / 更新 / 退出登录',
- summary:[
-  ['页面职责','设备本地设置：查看当前版本与构建信息、检查系统更新、退出登录。不涉及资产业务数据，不改变任务状态。'],
-  ['数据来源','<code>GET /device/app/version?current=V1.0.0</code> 返回最新版本与更新策略；<code>POST /device/auth/logout</code> 吊销当前 token。'],
-  ['字段口径','version 语义化 x.y.z，比较按段数值而非字符串；build 为构建号；force=true 强制更新不可跳过；changelog 为本次更新说明。'],
-  ['状态与流转','登录态 ACTIVE → LOGGED_OUT：本地清 accessToken / refreshToken，服务端 token 加入黑名单；设备与账号绑定关系保留，下次登录复用。'],
-  ['异常边界','检查更新超时提示「检查失败，请重试」；离线时退出仍清本地 token，服务端吊销下次联网补发；退出需二次确认。']],
- detail:[
-  {h:'接口定义',body:PRD_T(['方法','路径','入参','返回'],[
-   ['GET','<code>/device/app/version</code>','current, deviceId','latest, build, force, changelog, url'],
-   ['POST','<code>/device/auth/logout</code>','refreshToken','ok']])},
-  {h:'字段说明',body:PRD_T(['字段','含义','规则'],[
-   ['version','版本号','x.y.z 按段数值比较'],
-   ['build','构建号','整数，用于同版本重发'],
-   ['force','是否强制更新','true 时不可跳过'],
-   ['changelog','更新说明','纯文本，限 200 字']])},
-  {h:'登录态流转',body:PRD_F([
-   ['ACTIVE','退出登录','LOGGED_OUT','动作：本地清 token，服务端 token 入黑名单'],
-   ['ACTIVE','token 过期','EXPIRED','动作：refresh 成功则续期，失败强制登录'],
-   ['LOGGED_OUT','重新登录','ACTIVE','动作：校验账号密码，签发新 token 并绑定设备']])},
-  {h:'实现规则',body:PRD_L([
-   '退出登录必须调服务端吊销接口，只清本地 token 会留下可用凭证。',
-   '版本比较用数值分段，不能字符串比较（否则 1.10.0 < 1.9.0）。',
-   '强制更新时首页拦截并只保留更新入口，避免旧版本继续提交数据。'])},
-  {h:'验收要点',body:PRD_L([
-   'Given 服务端 latest 高于本地且 force=true，When 打开首页，Then 弹强制更新且无法关闭。',
-   'Given 退出登录，When 用同一 token 再请求，Then 返回 401。'])}]}
-};
-function prdDialog(){
-  const d=PRD[current().name];if(!d)return;
-  const keep=state.prdDetail?dialog.scrollTop:0;
-  let html='<h3>'+E(d.title)+' · 开发规则</h3><div class="prd-sub">'+E(d.sub)+'</div>'+
-    d.summary.map(([k,v])=>'<div class="prd-sec"><b>'+E(k)+'</b><div>'+v+'</div></div>').join('');
-  if(state.prdDetail){
-    html+=d.detail.map(s=>'<div class="prd-h">'+E(s.h)+'</div>'+s.body).join('')+
-      '<button type="button" class="prd-more" data-action="prd-toggle">收起完整规则</button>';
-  }else{
-    html+='<button type="button" class="prd-more" data-action="prd-toggle">展开完整规则（接口 / 字段 / 状态机 / 验收）</button>';
-  }
-  html+='<div class="dialog-btns" style="margin-top:12px"><button type="button" class="btn primary" data-action="close-dialog">关闭</button></div>';
-  openDialog(html);
-  dialog.scrollTop=keep;
-}
 const TASK_STATUS_TABS=[['进行中',['盘点中']],['审批中',['待审核']],['已完成',['已完成','审核通过']],['已取消',['已取消']],['已驳回',['已驳回']]];
 function tasksPage(){
   const kw=state.taskSearch.trim().toLowerCase();
@@ -982,10 +1128,10 @@ function startPage(){
   const recHtml=recs.length?recs.map((r,i)=>{
     const [txt,tc,icn,glyph]=tagMap[r.type];
     return '<div class="srec"><div class="sr-ico '+icn+'">'+glyph+'</div><div class="sr-main"><h4>'+E(r.name)+'</h4><p>'+E(r.code)+' · '+E(r.time)+'</p></div><span class="sr-tag '+tc+'">'+txt+'</span></div>';
-  }).join(''):'<div class="sess-empty">本次尚未识别到资产<br>请扫描或输入标签编码开始盘点</div>';
+  }).join(''):'<div class="sess-empty">本次尚未识别到资产<br>请扫描标签编码或 EPC开始盘点</div>';
   return '<section class="sess-hero"><h2>开始盘点</h2><p>'+E(t.name)+' · '+E(t.group)+'</p>'+
     '<div class="sess-stats"><div><b>'+recs.length+'</b><span>本次识别</span></div><div><b>'+cnt.normal+'</b><span>正常已盘</span></div><div><b>'+cnt.repeat+'</b><span>重复盘点</span></div><div><b>'+cnt.gain+'</b><span>盘盈</span></div></div></section>'+
-  '<section class="card"><div class="scan-box"><input id="scan-input" placeholder="扫描或输入标签编码" value="'+E(state.scanInput||'')+'"><button class="btn scan-go" data-action="do-start-scan">识别</button></div>'+
+  '<section class="card"><div class="scan-box"><label for="scan-input" style="align-self:center">标签</label><input id="scan-input" placeholder="扫描标签编码或 EPC" value="'+E(state.scanInput||'')+'"><button class="btn scan-go" data-action="do-start-scan">识别</button></div>'+
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">'+
       '<button class="btn sm" data-action="quick-scan" data-code="ZC-2026-1208">模拟扫未盘</button>'+
       '<button class="btn sm" data-action="quick-scan" data-code="ZC-2026-1201">模拟扫已盘</button>'+
@@ -1010,8 +1156,6 @@ const GAIN_LOC_GROUPS=[
 ];
 const GAIN_DEPT_TREE=[{name:'一德教育学校',children:['教务处','总务处','实验中心','图书馆','信息中心']}];
 const GAIN_PICK_LABEL={category:'资产类型',location:'存放地',department:'所属部门'};
-const GAIN_PICK_TITLE={category:'选择资产类型',location:'选择存放地',department:'选择部门'};
-const GAIN_PICK_PAGE={category:'pickcat',location:'pickloc',department:'pickdept'};
 const gainVal=k=>(state.gainDraft&&state.gainDraft[k])||'';
 function pickField(k){
   const v=gainVal(k);
@@ -1030,48 +1174,6 @@ function gainReportPage(){
     '</form></section>';
 }
 /* 子页面：选择资产类型（树形） */
-function pickCatPage(){
-  const sel=state.pkSel;
-  const row=(name,child)=>'<button type="button" class="pk-row'+(child?' child':'')+(sel===name?' on':'')+'" data-action="pk-pick" data-val="'+E(name)+'">'+
-    '<span class="pk-val">'+E(name)+'</span>'+(sel===name?'<span class="ck">✓</span>':'')+'</button>';
-  const body=GAIN_CATS.map(c=>row(c.name,false)+(c.children||[]).map(x=>row(x,true)).join('')).join('');
-  return '<div class="pk-body"><div class="pk-list">'+body+'<div class="pk-tip">没有更多了</div></div></div>'+
-    '<div class="pk-foot"><button class="btn primary block" data-action="pk-ok">确定</button></div>';
-}
-/* 子页面：选择存放地（按场地分组） */
-function pickLocPage(){
-  const sel=state.pkSel;
-  const body=GAIN_LOC_GROUPS.map(gr=>'<div class="pk-group">'+E(gr.g)+'</div>'+
-    gr.items.map(x=>'<button type="button" class="pk-row'+(sel===x?' on':'')+'" data-action="pk-pick" data-val="'+E(x)+'">'+
-      '<span class="pk-val">'+E(x)+'</span>'+(sel===x?'<span class="ck">✓</span>':'')+'</button>').join('')).join('');
-  return '<div class="pk-body"><div class="pk-list">'+body+'</div></div>'+
-    '<div class="pk-foot"><button class="btn primary block" data-action="pk-ok">确定</button></div>';
-}
-/* 子页面：选择部门（树形 + 下级 + 搜索） */
-function pickDeptPage(){
-  const sel=state.pkSel,q=state.deptQuery.trim();
-  const deptRow=(name,canDown)=>'<div class="pk-dept-row">'+
-    '<button type="button" class="pk-radio'+(sel===name?' on':'')+'" data-action="pk-pick" data-val="'+E(name)+'"></button>'+
-    '<button type="button" class="pk-dept-name" data-action="pk-pick" data-val="'+E(name)+'">'+E(name)+'</button>'+
-    (canDown?'<button type="button" class="pk-down" data-action="pk-dept-down" data-val="'+E(name)+'"><span style="display:inline-flex;transform:rotate(90deg)">'+ic('chev',14)+'</span>下级</button>':'')+
-    '</div>';
-  let rows='',path='全部';
-  if(state.deptParent){
-    const p=GAIN_DEPT_TREE.find(d=>d.name===state.deptParent);
-    const kids=(p?p.children:[]).filter(x=>!q||x.includes(q));
-    rows=kids.length?kids.map(x=>deptRow(x,false)).join(''):'<div class="pk-tip">没有匹配的部门</div>';
-    path=state.deptParent;
-  }else{
-    const tops=GAIN_DEPT_TREE.filter(d=>!q||d.name.includes(q)||d.children.some(c=>c.includes(q)));
-    rows=tops.length?tops.map(d=>deptRow(d.name,true)).join(''):'<div class="pk-tip">没有匹配的部门</div>';
-  }
-  return '<div class="pk-body">'+
-    '<button type="button" class="pk-cap" data-action="pk-cap">部门</button>'+
-    '<div class="pk-search">'+ic('search',16)+'<input id="dept-search" placeholder="请输入你要搜索的部门" value="'+E(state.deptQuery)+'"></div>'+
-    '<button type="button" class="pk-all" data-action="pk-dept-all">'+E(path)+'<span style="display:inline-flex">'+ic('chev',14)+'</span></button>'+
-    '<div class="pk-list">'+rows+'</div></div>'+
-    '<div class="pk-foot"><span class="pk-dbar-text">已选：'+(sel?'1 个部门（'+E(sel)+'）':'0 个部门')+'</span><button class="btn primary" data-action="pk-ok">确定</button></div>';
-}
 function suspectPage(){
   const s=state.suspectLoss,t=s?getTask(s.taskId):null;
   if(!t)return '<div class="empty">盘点会话已结束</div>';
@@ -1108,8 +1210,7 @@ function suspectPage(){
     '<section class="card"><h3 style="margin-top:0">② 盘盈处置（'+gains.length+'）</h3>'+gainRows+'</section>'+
     '<div style="padding:6px 0 10px"><button class="btn primary block" data-action="suspect-finish">完成并返回</button></div>';
 }
-const pages={login:loginPage,home:homePage,tasks:tasksPage,task:taskPage,report:reportPage,start:startPage,gainreport:gainReportPage,create:createPage,people:peoplePage,
-  pickcat:pickCatPage,pickloc:pickLocPage,pickdept:pickDeptPage,setting:settingPage};
+const pages={login:loginPage,home:homePage,tasks:tasksPage,task:taskPage,report:reportPage,start:startPage,gainreport:gainReportPage,setting:settingPage};
 function render(){
   renderHeader();
   const nm=current().name;
@@ -1119,6 +1220,7 @@ function render(){
   if(scr)scr.classList.toggle('picking',isPick);
   if(scr)scr.classList.toggle('login-mode',nm==='login');
   app.innerHTML=(pages[nm]||homePage)();
+  afterBiz();
 }
 
 /* ---------- dialogs ---------- */
@@ -1126,7 +1228,7 @@ function registerDialog(id){
   const t=getTask(current().data.id),a=t.assets.find(x=>x.id===id);if(!a)return;
   state.pendingId=id;
   openDialog('<h3>登记盘点结果</h3><p>'+E(a.name)+' · '+E(a.code)+'</p><form id="register-form">'+
-    '<div class="field"><label>现场区域</label><select name="location"><option>'+E(a.location)+'</option><option>教学楼A栋 301</option><option>教学楼A栋 302</option></select></div>'+
+    '<div class="field"><label>现场区域</label>'+lookupField('location',a.location)+'</div>'+
     '<div class="field"><label>完好状态</label><select name="condition"><option>正常</option><option>损坏</option><option>无法判断</option></select></div>'+
     '<div class="field"><label>识别依据（人工盘点必填）</label><input name="identity" placeholder="如：现场核对资产铭牌"></div>'+
     '<div class="field"><label>现场说明</label><textarea name="note" placeholder="可填写现场异常情况"></textarea></div>'+
@@ -1154,12 +1256,12 @@ function assetOpDialog(id,op){
   let body='';
   if(op==='编辑资产信息'){
     body='<div class="field"><label>资产名称</label><input name="name" value="'+E(a.name)+'"></div>'+
-      '<div class="field"><label>资产类型</label><input name="category" value="'+E(a.category)+'"></div>'+
-      '<div class="field"><label>所属部门</label><input name="department" value="'+E(a.department||'')+'"></div>'+
-      '<div class="field"><label>存放地</label><input name="location" value="'+E(a.location)+'"></div>'+
+      '<div class="field"><label>资产类型</label>'+lookupField('category',a.category)+'</div>'+
+      '<div class="field"><label>所属部门</label>'+lookupField('department',a.department)+'</div>'+
+      '<div class="field"><label>存放地</label>'+lookupField('location',a.location)+'</div>'+
       '<div class="field"><label>备注</label><textarea name="note" placeholder="可填写修改说明">'+E(a.note||'')+'</textarea></div>';
   }else if(op==='新增入库'){
-    body='<div class="field"><label>入库仓库</label><select name="wh"><option>默认仓库</option><option>行政仓库</option><option>实验楼仓库</option></select></div>'+
+    body='<div class="field"><label>入库仓库</label>'+lookupField('wh','默认仓库')+'</div>'+
       '<div class="field"><label>入库数量</label><input name="qty" value="1"></div>'+
       '<div class="field"><label>备注</label><textarea name="note" placeholder="可填写入库说明">'+E(a.note||'')+'</textarea></div>';
   }else if(op==='新增出库'){
@@ -1199,7 +1301,7 @@ function submitDialog(t){
 }
 function scanDialog(){
   openDialog('<h3>扫码盘点</h3><p>使用扫码枪或手动输入标签编码识别资产。</p><form id="scan-form">'+
-    '<div class="field"><label>标签编码</label><input name="code" placeholder="请输入或扫描标签编码" autofocus></div>'+
+    '<div class="bzRow"><label for="task-code">标签 / EPC</label><input id="task-code" name="code" placeholder="输入或扫描" autofocus></div>'+
     '<div class="dialog-btns"><button type="button" class="btn" data-action="close-dialog">取消</button><button type="submit" class="btn primary">识别标签</button></div></form>');
 }
 function opsDialog(){
@@ -1210,123 +1312,8 @@ function opsDialog(){
     '<button class="btn block" data-action="draft">暂存</button></div>'+
     '<div class="dialog-btns" style="margin-top:14px"><button class="btn" data-action="close-dialog">关闭</button></div>');
 }
-/* ---------- create wizard (new page) ---------- */
-function stepBar(){
-  const labels=['基本信息','盘点范围','任务分派'],s=state.draft.step;
-  return '<ol class="steps">'+labels.map((l,i)=>'<li class="'+(s===i+1?'on':s>i+1?'done':'')+'"><span>'+(i+1)+'</span>'+l+'</li>').join('')+'</ol>';
-}
-function scopeFiltered(){
-  const f=state.draft.scope;
-  return pool.filter(a=>(!f.assetname||a.name.toLowerCase().includes(f.assetname.toLowerCase()))&&
-    (!f.assetcode||a.code.toLowerCase().includes(f.assetcode.toLowerCase()))&&
-    (!f.department||a.department===f.department)&&(!f.location||a.location===f.location)&&
-    (!f.category||a.category===f.category)&&(!f.status||a.status===f.status)&&
-    (!state.draft.excludeRepair||a.status!=='维修中'));
-}
-const DIM_OPTIONS=[['按存放地','location'],['按所属部门','department'],['按管理员','admin'],['按资产分类','category'],['按使用部门','useDepartment'],['按领用/借用人','user'],['整单分派','all']];
-function dimKey(){const d=state.draft.dimension;const hit=DIM_OPTIONS.find(o=>o[0]===d);return hit?hit[1]:'location';}
-function dimLabel(a){const k=dimKey();return k==='all'?'整单':(a[k]||'未分配');}
-function groupsOfSelection(){
-  const map=new Map();
-  pool.filter(a=>state.draft.selected.has(a.id)).forEach(a=>{const k=dimLabel(a);map.set(k,(map.get(k)||0)+1);});
-  return [...map.entries()];
-}
-function createStepInfo(){
-  const d=state.draft;
-  return '<section class="card">'+
-    '<div class="field"><label>盘点单名称 <span class="req">*</span></label><input id="d-name" maxlength="20" placeholder="请输入盘点名称，最多20字符" value="'+E(d.name)+'"></div>'+
-    '<div class="field"><label>盘点说明</label><textarea id="d-note" placeholder="可填写本次盘点范围或注意事项">'+E(d.note)+'</textarea></div>'+
-    '<div class="checks"><label><input type="checkbox" id="d-manual" '+(d.manual?'checked':'')+'>允许人工盘点</label>'+
-    '<label><input type="checkbox" id="d-exrepair" '+(d.excludeRepair?'checked':'')+'>过滤维修中资产</label></div></section>';
-}
-function createStepScope(){
-  const d=state.draft,rows=scopeFiltered(),f=d.scope;
-  const uq=k=>[...new Set(pool.map(a=>a[k]).filter(Boolean))];
-  const allChecked=rows.length>0&&rows.every(a=>d.selected.has(a.id));
-  return '<section class="card">'+
-    '<div class="scope-filters">'+
-      '<input id="f-assetname" placeholder="资产名称" value="'+E(f.assetname)+'">'+
-      '<input id="f-assetcode" placeholder="标签编码" value="'+E(f.assetcode)+'">'+
-      '<select id="f-department"><option value="">全部部门</option>'+uq('department').map(v=>'<option '+(f.department===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>'+
-      '<select id="f-location"><option value="">全部区域</option>'+uq('location').map(v=>'<option '+(f.location===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>'+
-      '<select id="f-category"><option value="">全部分类</option>'+uq('category').map(v=>'<option '+(f.category===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>'+
-      '<select id="f-status"><option value="">全部状态</option>'+uq('status').map(v=>'<option '+(f.status===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>'+
-      '<button class="btn primary" data-action="scope-search">搜索</button>'+
-    '</div>'+
-    '<div class="pick-head"><label class="pick-all"><input type="checkbox" id="pick-all" '+(allChecked?'checked':'')+'>全选</label><span>匹配 '+rows.length+' 项</span><b>已选择 '+d.selected.size+' 项</b></div>'+
-    '<div class="pick-list">'+(!rows.length?'<div class="empty">当前范围没有可盘资产</div>':rows.map(a=>
-      '<label class="pick-row"><input type="checkbox" data-scope="'+a.id+'" '+(d.selected.has(a.id)?'checked':'')+'>'+
-      '<span class="pr-main"><h4>'+E(a.name)+'</h4><p>'+E(a.code)+' · '+E(a.category)+' · '+E(a.department)+' · '+E(a.location)+'</p></span>'+
-      '<span class="st">'+E(a.status)+'</span></label>').join(''))+'</div></section>';
-}
-function createStepAssign(){
-  const d=state.draft,gs=groupsOfSelection();
-  return '<section class="card"><h3>任务分派</h3>'+
-    '<div class="field"><label>审核人</label><div class="person-val '+(d.reviewer?'':'placeholder')+'" data-action="pick-person" data-target="reviewer">'+(d.reviewer?'<b>'+E(d.reviewer)+'</b>':'请选择审核人')+'<span>›</span></div></div>'+
-    '<div class="field"><label>分派方式</label><select id="d-dimension">'+DIM_OPTIONS.map(([v])=>'<option '+(d.dimension===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
-    '<div class="pick-head"><span>已选 '+d.selected.size+' 项资产，分为 '+gs.length+' 个子任务</span></div>'+
-    (gs.length?gs.map(([label,count],i)=>'<div class="assignee-row"><div class="a-main"><h4>'+E(label)+'</h4><p>'+count+' 项资产</p></div>'+
-      '<div class="person-val '+(d.assignees[label]?'':'placeholder')+'" style="min-width:110px" data-action="pick-person" data-target="assignee:'+E(label)+'">'+(d.assignees[label]?'<b>'+E(d.assignees[label])+'</b>':'选盘点人')+'<span>›</span></div></div>').join(''):'<div class="empty">请先选择应盘资产</div>')+
-    '</section>';
-}
-function readScopeInputs(){
-  const map={assetname:'f-assetname',assetcode:'f-assetcode',department:'f-department',location:'f-location',category:'f-category',status:'f-status'};
-  Object.keys(map).forEach(k=>{const el=document.getElementById(map[k]);if(el)state.draft.scope[k]=el.value;});
-}
-function readStepInputs(){
-  const d=state.draft;
-  if(d.step===1){
-    const nm=document.getElementById('d-name'),nt=document.getElementById('d-note');
-    if(nm)d.name=nm.value;if(nt)d.note=nt.value;
-    const mn=document.getElementById('d-manual'),ex=document.getElementById('d-exrepair');
-    if(mn)d.manual=mn.checked;if(ex)d.excludeRepair=ex.checked;
-  }else if(d.step===2){readScopeInputs();}
-  else if(d.step===3){const dm=document.getElementById('d-dimension');if(dm)d.dimension=dm.value;}
-}
-function wizardNext(){
-  const d=state.draft;readStepInputs();
-  if(d.step===1){if(!d.name.trim()){toastMsg('请输入盘点名称，最多20字符');return;}}
-  if(d.step===2){if(!d.selected.size){toastMsg('请至少选择一件应盘资产');return;}}
-  if(d.step===3){
-    if(!d.reviewer){toastMsg('请选择审核人');return;}
-    publishCreate();return;
-  }
-  d.step++;render();app.scrollTop=0;
-}
-function publishCreate(){
-  const d=state.draft,gs=groupsOfSelection();
-  if(!gs.length){toastMsg('请先选择应盘资产');return;}
-  const picked=pool.filter(a=>d.selected.has(a.id));
-  const order='PD-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(tasks.length+1).padStart(3,'0');
-  gs.forEach(([label],i)=>{
-    const members=picked.filter(a=>dimLabel(a)===label);
-    const id='t'+(tasks.length+i+1);
-    const assets=members.map((a,j)=>({id:id+'-a'+j,code:a.code,name:a.name,location:a.location,category:a.category,
-      status:'未盘',condition:'',source:'',note:''}));
-    const nt={id,name:d.name+(gs.length>1?' · '+label:''),order,group:label,round:1,
-      owner:d.assignees[label]||'王老师',reviewer:d.reviewer,creator:'张飞（00001）',createDate:nowStamp(),finishDate:'--',status:'盘点中',deadline:'待定',assets,gains:[]};
-    refreshCounts(nt);tasks.unshift(nt);
-  });
-  state.draft=emptyDraft();state.taskFilter='全部';state.taskSearch='';reset('tasks');
-  toastMsg('盘点单已发布，共 '+gs.length+' 个子任务');
-}
-function createPage(){
-  const s=state.draft.step;
-  return stepBar()+[createStepInfo,createStepScope,createStepAssign][s-1]()+
-    '<div class="wizard-foot">'+
-    (s>1?'<button class="btn" data-action="wizard-prev">上一步</button>':'<button class="btn" data-action="tasks">取消</button>')+
-    '<button class="btn primary" data-action="wizard-next">'+(s===3?'发布盘点单':'下一步')+'</button></div>';
-}
-function peoplePage(){
-  const q=state.peopleQuery.trim().toLowerCase();
-  const rows=peopleList.filter(p=>!q||p.name.toLowerCase().includes(q)||p.dept.toLowerCase().includes(q)||p.role.toLowerCase().includes(q));
-  return '<div class="search">'+ic('search',17)+'<input id="people-search" placeholder="搜索姓名 / 部门 / 角色" value="'+E(state.peopleQuery)+'"></div>'+
-    '<section class="card" style="padding:4px 12px">'+(!rows.length?'<div class="empty">没有匹配的人员</div>':rows.map(p=>
-      '<div class="person-row" data-action="choose-person" data-name="'+E(p.name)+'"><div class="p-av">'+E(p.name.slice(0,1))+'</div>'+
-      '<div class="p-main"><h4>'+E(p.name)+'</h4><p>'+E(p.dept)+' · '+E(p.role)+'</p></div><span class="p-tick">选择 ›</span></div>').join(''))+'</section>';
-}
 function scanCode(code){
-  const t=getTask(current().data.id),v=code.trim().toUpperCase();
+  const t=getTask(current().data.id),v=inventoryCode(code);if(v===null)return;
   if(!v){state.feedback={warn:true,text:'请先扫描或输入标签编码'};render();return;}
   const a=t.assets.find(x=>x.code.toUpperCase()===v&&(x.status==='未盘'||x.status==='待登记'));
   if(a){if(a.status!=='待登记'){a.status='待登记';refreshCounts(t);}state.feedback={text:'识别成功：'+a.name+'，请登记现场盘点结果。'};state.assetTab='未盘';}
@@ -1336,7 +1323,7 @@ function scanCode(code){
 }
 function startScan(code){
   const t=getTask(current().data.id),s=state.scanSession;
-  const v=(code||'').trim().toUpperCase();
+  const v=inventoryCode(code);if(v===null)return;
   if(!v){toastMsg('请先扫描或输入标签编码');return;}
   if(!s){toastMsg('盘点会话已结束');return;}
   const now=new Date();const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -1386,6 +1373,7 @@ document.addEventListener('click',e=>{
       if(!dialog.classList.contains('open'))return;
       dialog.innerHTML='<h3>系统更新</h3><p>当前已是最新版本<br><b style="color:#1c2c27;font-size:15px">'+E(APP.ver)+'</b>（'+E(APP.date)+' 发布）</p>'+
         '<div class="dialog-btns"><button type="button" class="btn primary" data-action="close-dialog">我知道了</button></div>';
+      attachDialogPrd();
     },1000);
     return;
   }
@@ -1401,22 +1389,9 @@ document.addEventListener('click',e=>{
     state.stack=[{name:'login'}];state.assetTab='未盘';state.feedback='';state.scanSession=null;
     render();app.scrollTop=0;toastMsg('已退出登录');return;
   }
-  if(a==='new-task'){state.draft=emptyDraft();go('create');return;}
-  if(a==='wizard-next'){wizardNext();return;}
-  if(a==='wizard-prev'){state.draft.step--;render();app.scrollTop=0;return;}
-  if(a==='scope-search'){readScopeInputs();render();return;}
-  if(a==='pick-person'){state.peopleTarget=el.dataset.target;state.peopleQuery='';go('people');return;}
-  if(a==='choose-person'){
-    const name=el.dataset.name,t=state.peopleTarget;
-    if(t==='reviewer')state.draft.reviewer=name;
-    else if(t.startsWith('assignee:'))state.draft.assignees[t.slice(9)]=name;
-    back();toastMsg('已选择 '+name);return;
-  }
-  if(a==='publish'){publishCreate();return;}
   if(a==='report'){go('report');return;}
   if(a==='capsule'){toastMsg('更多操作将在后续版本开放');return;}
-  if(a==='prd'){state.prdDetail=false;prdDialog();return;}
-  if(a==='prd-toggle'){state.prdDetail=!state.prdDetail;prdDialog();return;}
+  if(a==='prd'){prdDialog();return;}
   if(a==='task'){go('task',{id:el.dataset.id});return;}
   if(a==='task-submit'){const t=getTask(el.dataset.id);if(t){refreshCounts(t);submitDialog(t);}return;}
   if(a==='filter'){state.taskFilter=el.dataset.filter;render();return;}
@@ -1435,19 +1410,11 @@ document.addEventListener('click',e=>{
   }
   if(a==='open-pick'){
     const k=el.dataset.kind;
-    state.pkSel=gainVal(k);state.deptParent='';state.deptQuery='';
-    go(GAIN_PICK_PAGE[k],{kind:k});return;
-  }
-  if(a==='pk-pick'){state.pkSel=el.dataset.val;render();return;}
-  if(a==='pk-dept-down'){state.deptParent=el.dataset.val;state.deptQuery='';render();return;}
-  if(a==='pk-dept-all'){state.deptParent='';state.deptQuery='';render();return;}
-  if(a==='pk-cap'){toastMsg('当前维度：按部门选择');return;}
-  if(a==='pk-ok'){
-    const k=current().data.kind;
-    if(k&&state.pkSel)state.gainDraft[k]=state.pkSel;
-    const label=k?GAIN_PICK_LABEL[k]:'';
-    state.pkSel='';state.deptParent='';state.deptQuery='';
-    back();if(label)toastMsg('已选择'+label+'：'+gainVal(k));return;
+    chooseRecord(k,gainVal(k),value=>{
+      state.gainDraft[k]=value;
+      const span=el.querySelector('.pv');span.textContent=value||'请选择';span.classList.toggle('ph',!value);
+    },{optional:true,gain:true,rows:deviceRequest?[]:pool});
+    return;
   }
   if(a==='do-start-scan'){const inp=document.getElementById('scan-input');startScan(inp?inp.value:'');return;}
   if(a==='quick-scan'){startScan(el.dataset.code);return;}
@@ -1519,7 +1486,6 @@ document.addEventListener('click',e=>{
 mask.addEventListener('click',closeDialog);
 document.addEventListener('input',e=>{
   if(e.target.id==='task-search'){state.taskSearch=e.target.value;render();const s=document.getElementById('task-search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}}
-  if(e.target.id==='people-search'){state.peopleQuery=e.target.value;render();const s=document.getElementById('people-search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}}
   if(e.target.id==='asset-search'){state.assetSearch=e.target.value;const pos=e.target.selectionStart;render();const s=document.getElementById('asset-search');if(s){s.focus();s.setSelectionRange(pos,pos);}}
   if(e.target.id==='scan-input'){state.scanInput=e.target.value;}
   if(e.target.id==='gain-name'){state.gainDraft.name=e.target.value;}
@@ -1529,19 +1495,8 @@ document.addEventListener('input',e=>{
     const c=document.getElementById('note-cnt');
     if(c)c.textContent=e.target.value.length+'/50';
   }
-  if(e.target.id==='dept-search'){
-    state.deptQuery=e.target.value;render();
-    const s=document.getElementById('dept-search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}
-  }
 });
-document.addEventListener('change',e=>{
-  if(e.target.id==='pick-all'){
-    scopeFiltered().forEach(a=>{if(e.target.checked)state.draft.selected.add(a.id);else state.draft.selected.delete(a.id);});
-    readScopeInputs();render();return;
-  }
-  if(e.target.dataset.scope){const id=e.target.dataset.scope;if(e.target.checked)state.draft.selected.add(id);else state.draft.selected.delete(id);render();}
-  if(e.target.id==='d-dimension'){state.draft.dimension=e.target.value;state.draft.assignees={};render();}
-});
+
 document.addEventListener('submit',e=>{
   if(e.target.id==='login-form'){
     e.preventDefault();
@@ -1604,6 +1559,848 @@ document.addEventListener('submit',e=>{
     closeDialog();render();toastMsg('已保存：'+op);return;
   }
 });
+/* business-start */
+let deviceRequest, refreshDevice, ledger, draft, busyBiz=false;
+const D=window.AssetDomain, storeKey='handheld-ledger-v2';
+function offlineLedger(){
+  const raw=localStorage.getItem(storeKey);
+  if(raw){
+    const saved=D.assignEpc(JSON.parse(raw));
+    for(const a of saved.assets){
+      const existing=pool.find(x=>x.id===a.id);
+      if(existing)Object.assign(existing,a);else if(a.id.startsWith('asset-')&&!['已出库','待出库'].includes(a.status))pool.push(a);
+    }
+    return saved;
+  }
+  let s=D.seed();
+  for(const a of [...pool,...tasks.flatMap(t=>t.assets)]){
+    if(s.assets.some(b=>b.code===a.code)||a.status==='盘盈')continue;
+    s.assets.push({...a,revision:1,school:s.school,status:'闲置中',value:0});
+  }
+  D.assignEpc(s);
+  // Only seed a brand-new standalone demo. Existing and connected ledgers stay intact.
+  const sample={name:'会议投影仪（演示）',category:'教学设备',value:2600};
+  const fields={admin:'张老师',location:'资产仓库',department:'总务处'};
+  for(const [i,op] of ['in','consume','return','borrow','restore','out'].entries()){
+    const form={...fields,date:'2026-11-0'+(i+1)};
+    if(op==='consume'||op==='borrow')Object.assign(form,{user:'王老师',department:'教务处',location:'一号教室'});
+    if(op==='borrow')form.expectedDate='2026-11-05';
+    if(op==='out')form.outType='调出';
+    const asset=s.assets.at(-1);
+    const items=op==='in'?[sample]:[{id:asset.id,revision:asset.revision}];
+    s=D.deviceTransact(s,op,items,form,'sample-'+op,'资产管理员').state;
+    s.transactions[0].at=form.date+'T01:00:00Z';
+  }
+  localStorage.setItem(storeKey,JSON.stringify(s));
+  return s;
+}
+function localSummary(){
+  ledger=offlineLedger();
+  const summary=D.assetSummary(ledger);
+  return [summary.quantity,summary.value.toFixed(2)];
+}
+function inventoryCode(raw){
+  const code=String(raw||'').trim().toUpperCase();
+  if(!code||deviceRequest)return code;
+  const found=D.resolve(offlineLedger(),code,'rfid');
+  if(found.kind==='ambiguous'){toastMsg(found.message);return null;}
+  return found.asset?.code||code;
+}
+// Build read-only examples separately so existing caches and shared stock stay untouched.
+function exampleBills(school){
+  const groups=[
+    [['学生课桌','学生椅'],'办公家具',320,'张老师','一年级组','一年级（2）班','报损'],
+    [['激光打印机'],'办公设备',1650,'刘老师','总务处','行政楼 205','报废'],
+    [['电子显微镜'],'实验设备',2800,'陈老师','实验中心','实验楼 201','调出'],
+    [['便携投影仪','投影幕布'],'教学设备',2200,'王老师','教务处','多媒体教室','捐赠'],
+    [['台式计算机'],'电子设备',4580,'周老师','信息中心','计算机房','报废'],
+    [['无线麦克风','便携音箱'],'教学设备',860,'李老师','音乐组','音乐教室','调出']
+  ];
+  const prefix={in:'RK',consume:'LY',return:'TH',borrow:'JY',restore:'GH',out:'CZ'};
+  const dates=['2024-09','2026-09','2026-10','2026-11','2026-11','2026-12'];
+  let sample={...D.seed(),school,assets:[],transactions:[],epcSequence:{['org:'+school]:80000}};
+  groups.forEach(([names,category,value,user,department,room,outType],i)=>{
+    const ids=[];
+    const warehouse=['资产仓库','办公楼库房','教学器材室'][i%3];
+    const actor=['赵老师','孙老师','林老师'][i%3];
+    const run=(op,items,extra={},part=0)=>{
+      const step=Object.keys(prefix).indexOf(op);
+      const day=String((step===5?8:step===4?21:step===3?12:step===2?9:step===1?4:1)+i).padStart(2,'0');
+      const date=dates[step]+'-'+day;
+      const form={date,...(op==='out'?{outType,operator:actor}:{location:warehouse,department:'总务处',admin:actor}),...extra};
+      sample=D.deviceTransact(sample,op,items,form,'preview-'+op+i+'-'+part,actor).state;
+      const t=sample.transactions[0];
+      t.number=prefix[op]+date.replaceAll('-','')+String(part+1).padStart(5,'0');
+      t.id='preview-'+t.number;t.example=true;
+      for(const change of t.changes)for(const asset of [change.before,change.after])if(asset)asset.code='ZC202409'+asset.code;
+      t.at=date+'T0'+(part+1)+':30:00.000Z';
+      return t.changes[0].after.id;
+    };
+    names.forEach((name,j)=>ids.push(run('in',[{name,category,value:j?Math.round(value*.4):value}],{source:'采购',purchaseDate:'2024-08-26',unit:'件'},j)));
+    const items=()=>sample.assets.filter(a=>ids.includes(a.id)).map(({id,revision})=>({id,revision}));
+    run('consume',items(),{user,department,location:room});
+    run('return',items());
+    run('borrow',items(),{user:groups[(i+1)%groups.length][3],department:'教务处',location:'报告厅',expectedDate:'2026-11-30'});
+    run('restore',items());
+    run('out',items());
+  });
+  return sample.transactions.filter(t=>t.op!=='in');
+}
+async function loadBiz(){
+  ledger=deviceRequest?await deviceRequest('business'):offlineLedger();
+  ledger.transactions.push(...exampleBills(ledger.school));
+}
+function startBiz(op){
+  draft={op,items:[],bad:[],badIds:new Set(),repeat:0,active:false,mode:0,images:[],
+    fields:{date:['in','out'].includes(op)?new Date().toLocaleDateString('sv-SE'):'',code:D.nextCode(ledger),
+      epc:String(ledger.epcSequence['org:'+ledger.school]+1),operator:''}};
+  go('biz');
+}
+const caption={date:'业务日期',code:'标签编码',epc:'EPC标签',category:'资产类型',name:'资产名称',model:'规格型号',brand:'品牌',unit:'单位',value:'价值',serial:'序列号',location:'存放地',position:'存放位置',department:'所属部门',admin:'所属管理员',expires:'使用期限',source:'资产来源',purchaseDate:'购入日期',voucher:'来源凭证号',supplier:'供应商',remark:'备注',operator:'经办人',outType:'出库类型',outStatus:'出库状态',user:'使用人',expectedDate:'预计归还日期'};
+function bizHeader(p){
+  topbar.classList.remove('light');
+  const title={biz:'新增'+D.names[draft.op],bizList:'资产'+D.names[draft.op],bizDetail:D.names[draft.op]+'详情'}[p.name];
+  topbar.innerHTML='<button class="back" data-biz="back">'+ic('arrow',20)+'</button><h1>'+title+'</h1>'+devicePrdButton(p.name+'-'+draft.op);
+}
+function bizButton(key,title,primary=false,id=''){
+  return '<button type="button" data-biz="'+key+'" data-id="'+E(id)+'" class="btn '+(primary?'primary':'')+'">'+title+'</button>';
+}
+function businessFields(op){
+  const act=D.names[op],date=['date',true,act+'日期'],remark=['remark',false,'备注'];
+  if(op==='out')return [date,['outType',true,'出库类型'],['operator',false,'出库人'],remark];
+  const location=[['location',true,act+'后存放地'],['position',false,act+'后存放位置']];
+  if(op==='borrow'||op==='consume'){
+    return [date,['department',true,act+'部门'],['user',true,act+'人'],
+      ['expectedDate',op==='borrow',op==='borrow'?'预计归还日期':'预计退还日期'],...location,remark];
+  }
+  return [date,...location,['department',true,act+'后所属管理部门'],['admin',true,act+'后所属管理员'],remark];
+}
+function entry(key,required=false,label=caption[key]){
+  const consume=draft.op==='consume';
+  const prompt=consume?'请选择'+(key==='location'?'存放地':label):'请选择';
+  const hint=consume?'请输入'+label:draft.op==='in'&&!required?'选填':'请输入';
+  const v=E(draft.fields[key]||''),fixed=['epc','code'].includes(key);
+  const options={outType:['报废','报损','出售','盘亏','调出','捐赠','退租','其他'],outStatus:['已出库','待出库']}[key];
+  const kind=['admin','user','operator'].includes(key)?'person':['category','department','location'].includes(key)?key:null;
+  if(fixed||kind){
+    const control=fixed?'<output>'+v+'</output>':choiceButton(kind,draft.fields[key],'data-field="'+key+'" data-optional="'+Number(!required)+'" data-label="'+label+'"',prompt);
+    return '<div class="bzRow"><span>'+(required?'<em>*</em>':'')+label+'</span>'+control+'</div>';
+  }
+  const type=['date','expectedDate','expires','purchaseDate'].includes(key)?'date':key==='value'?'number':'text';
+  if(type==='date'){
+    return '<div class="bzRow"><span>'+(required?'<em>*</em>':'')+label+'</span><div class="dateControl">'+
+      '<button type="button" class="choiceLink" data-date data-field="'+key+'" data-label="'+label+'" data-optional="'+Number(!required)+'" aria-haspopup="dialog" aria-label="'+label+'"><span class="'+(v?'':'hint')+'">'+(v||(draft.op==='in'?'年-月-日':prompt))+'</span>'+ic('chev',17)+'</button>'+
+      (!required?'<button type="button" aria-label="清空'+label+'" class="dateClear" '+(v?'':'hidden')+'>×</button>':'')+'</div></div>';
+  }
+  let control=options?'<select><option value="">请选择</option>'+options.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select>':
+    key==='remark'?'<textarea rows="2" placeholder="'+hint+'">'+v+'</textarea>':
+    '<input type="'+type+'" value="'+v+'" '+(type==='number'?'min="0" step="0.01"':'')+' placeholder="'+hint+'">';
+  return '<label class="bzRow"><span>'+(required?'<em>*</em>':'')+label+'</span>'+control.replace(/^<(\w+)/,'<$1 data-field="'+key+'" '+(required?'required':'')+' ')+'</label>';
+}
+function section(title,html){return '<section class="bzCard"><h3>'+title+'</h3>'+html+'</section>';}
+function bizForm(){
+  const op=draft.op,act=D.names[op];
+  let html=op==='in'?section('基本信息',entry('category',true)+entry('code',true)+entry('epc',true)+'<small>编号以保存结果为准，打印时写入芯片</small>'+entry('name',true)+['model','brand','unit','value','serial'].map(k=>entry(k)).join(''))+
+    section('使用信息',entry('location',true)+entry('position')+entry('department',true)+entry('admin')+entry('expires'))+
+    section('购入信息',['source','purchaseDate','voucher','supplier'].map(k=>entry(k)).join(''))+
+    section('其他信息',entry('remark'))+
+    '<section class="bzCard photoCard"><h3>图片</h3><div id="photoGrid"></div>'+
+    '<input hidden id="bzImage" type="file" accept="image/png,image/jpeg" multiple aria-label="选择图片">'+
+    '<small>支持 PNG、JPG，单张不超过 5 MB，最多 5 张。</small></section>':
+    '<section class="bzCard">'+businessFields(op).map(args=>entry(...args)).join('')+'</section>'+
+    section(act+'资产清单','<div class="bzTabs">'+['RFID','条形码','二维码','手动选择'].map((n,i)=>bizButton('mode',n,false,i)).join('')+'</div><div id="bzScan"></div><div id="bzResult"></div>');
+  return '<form class="bz" id="bzForm">'+html+'<div class="bzFooter"><button class="btn primary">'+(op==='in'?'确认入库':'确认'+act)+'</button></div></form>';
+}
+function displayValue(value){
+  return value==null||value===''?'-':E(value);
+}
+function assetLine(a,change=null){
+  const fields=[['资产名称',a.name],['标签编码',a.code],['资产类型',a.category],['资产价值',a.value]];
+  let action='';
+  if(!change)action=draft.active?'':bizButton('remove','移除',false,a.id);
+  else if(draft.op==='out'){
+    const source=change.before||a;
+    fields.push(['存放地',source.location],['存放位置',source.position],['资产状态',a.status],['出库金额',change.outAmount]);
+  }
+  const rows=fields.map(([label,value])=>'<div><span>'+label+'：</span><span>'+displayValue(value)+'</span></div>').join('');
+  const amount=!change&&draft.op==='out'?'<label class="bzRow"><span>出库金额</span><input type="text" inputmode="decimal" '+(draft.active?'readonly ':'')+'data-amount="'+E(a.id)+'" placeholder="请输入出库金额" value="'+E(a.outAmount??'')+'"></label>':'';
+  return '<article class="assetSummary">'+action+rows+amount+'</article>';
+}
+let readTimer;
+function stopReading(){
+  clearInterval(readTimer);
+  if(draft?.active)draft.active=false;
+}
+function showCounts(){
+  const target=document.getElementById('bzCounts');
+  if(target)target.textContent='已识别 '+draft.items.length+'　重复 '+draft.repeat+'　异常 '+draft.bad.length;
+}
+function drawScan(){
+  const panel=document.getElementById('bzScan');
+  if(!panel)return;
+  const {mode,active,started}=draft;
+  document.querySelectorAll('.bzTabs button').forEach((b,i)=>{
+    b.classList.toggle('on',i===mode);b.disabled=active;
+  });
+  document.querySelector('#bzForm .bzCard').inert=active;
+  document.querySelector('#bzForm .bzFooter button').disabled=active;
+  panel.innerHTML=active?bizButton('finish','完成识别',true):bizButton('toggle',started?'继续识别':'开始识别',true);
+  drawResults();
+  if(active)panel.scrollIntoView({block:'start'});
+}
+function beginReading(){
+  draft.active=draft.started=true;
+  draft.buffer='';
+  drawScan();
+  // Hardware integrations opt out of preview data before starting a scan.
+  if(window.assetScannerConnected)return;
+  const session=draft;
+  const field=draft.mode?'code':'epc';
+  const queue=ledger.assets.filter(a=>a.school===ledger.school&&a[field]&&D.allowed[draft.op].includes(a.status)
+    &&!draft.items.some(item=>item.id===a.id)).slice(0,4).map(a=>a[field]);
+  if(!queue.length)return;
+  readTimer=setInterval(()=>{
+    if(session!==draft||!session.active||!document.getElementById('bzCounts'))return clearInterval(readTimer);
+    collectBiz(queue.splice(0,session.mode?1:3).join(' '));
+    if(!queue.length)clearInterval(readTimer);
+  },800);
+}
+function drawResults(){
+  const {items,active,mode}=draft;
+  const status=active?'<div class="bzReading"><span class="bzBeam"></span>'+['RFID 批量','条形码连续','二维码连续'][mode]+'识别中</div>':'';
+  document.getElementById('bzResult').innerHTML=status+
+    '<div class="bzActions"><b role="status" id="bzCounts"></b>'+(active?'':bizButton('clear','清空'))+'</div>'+
+    '<div id="bzErrors"></div><div id="bzAssets"></div>'+
+    (!active&&!items.length?'<p class="cpEmpty">暂无数据！</p>':'');
+  appendReadings(0,0);
+}
+function appendReadings(itemStart,badStart){
+  showCounts();
+  document.getElementById('bzErrors').insertAdjacentHTML('beforeend',draft.bad.slice(badStart).map(x=>'<p class="bzError">'+E(x)+'</p>').join(''));
+  document.getElementById('bzAssets').insertAdjacentHTML('beforeend',draft.items.slice(itemStart).map(a=>assetLine(a)).join(''));
+}
+function addAsset(a){
+  if(draft.items.some(x=>x.id===a.id)||draft.badIds.has(a.id)){draft.repeat++;return;}
+  if(!D.allowed[draft.op].includes(a.status)){draft.badIds.add(a.id);draft.bad.push(a.name+' · '+a.status+'，不支持'+D.names[draft.op]);return;}
+  draft.items.push({...a});
+}
+function collectBiz(raw){
+  if(!draft.active)return;
+  const codes=raw.trim().split(/[，,\s]+/).filter(Boolean);
+  if(!codes.length)return;
+  const itemStart=draft.items.length,badStart=draft.bad.length;
+  for(const code of codes){
+    const r=D.resolve(ledger,code,draft.mode?'barcode':'rfid');
+    if(r.asset)addAsset(r.asset);else if(draft.badIds.has('raw:'+code))draft.repeat++;else{draft.badIds.add('raw:'+code);draft.bad.push(code+' · '+r.message);};
+  }
+  appendReadings(itemStart,badStart);
+}
+function bills(){
+  return ledger.transactions.filter(t=>t.op===draft.op&&t.changes.every(c=>c.after.school===ledger.school));
+}
+function bizList(){
+  const op=draft.op,act=D.names[op];
+  const cards=bills().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(t=>{
+    const f=t.form,returning=op==='return'||op==='restore';
+    const fields=[['单据号',t.number],[act+'日期',f.date||t.at?.slice(0,10)]];
+    if(!returning)fields.push([act+'人',op==='out'?f.operator:f.user||f.handledBy||f.admin]);
+    fields.push([act+'资产',t.changes.map(c=>c.after.name).join('、')]);
+    if(op==='out')fields.push(['出库类型',f.outType]);
+    if(returning||op==='in')fields.push([returning?act+'后存放地':'存放地',f.location]);
+    return '<button class="billCard" data-biz="detail" data-id="'+E(t.id)+'"><b>'+E(t.status)+'</b>'+
+      fields.map(([k,v])=>'<span><em>'+k+'：</em><span>'+E(v||'—')+'</span></span>').join('')+'</button>';
+  }).join('');
+  return '<div class="billList">'+(cards?cards+'<div class="endline">没有更多了</div>':'<div class="billEmpty">'+ic('in',36)+'<strong>暂无'+act+'单据</strong><span>点击右下角新增'+act+'单</span></div>')+'</div>';
+}
+function bizDetail(){
+  const t=bills().find(x=>x.id===current().data.id);
+  const act=D.names[t.op],out=t.op==='out';
+  const heading='<div class="billHeading"><span>'+(out?'单据号':act+'单据')+'：</span><span>'+E(t.number)+'</span>'+(out?'<b>'+E(t.status)+'</b>':'')+'</div>';
+  const rows=[];
+  if(!out){
+    const created=new Date(t.at);
+    const time=Number.isNaN(created.getTime())?'-':created.toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,t.op==='consume'?19:10);
+    rows.push(['创建时间',time],['创建人',t.form.handledBy||t.creator||t.form.creator]);
+  }
+  for(const [key,,label] of businessFields(t.op)){
+    rows.push([t.op==='borrow'&&key==='expectedDate'?'预计归日期':label,t.form[key]]);
+  }
+  const info=rows.map(([label,value])=>'<div class="bzItem"><span>'+label+'</span><span>'+displayValue(value)+'</span></div>').join('');
+  const items=t.changes.map(c=>assetLine(c.after,c)).join('');
+  return '<div class="bz"><section class="bzCard">'+heading+info+'</section>'+section(act+'资产清单',items)+'</div>';
+}
+Object.assign(pages,{biz:bizForm,bizList,bizDetail});
+function afterBiz(){
+  if(current().name!=='biz')stopReading();
+  if(current().name==='biz'){
+    drawScan();
+    if(draft.op==='in')drawPhotos();
+  }
+  document.querySelector('.billAdd')?.remove();
+  if(current().name==='bizList'){
+    const add=document.createElement('button');
+    add.className='billAdd';add.dataset.biz='new';add.innerHTML='<span>＋</span>新增';
+    document.getElementById('screen').append(add);
+    app.scrollTop=draft.scroll||0;
+  }
+}
+async function handleBiz(event){
+  const b=event.target.closest('[data-biz]');
+  if(!b)return;
+  event.preventDefault();
+  if(busyBiz)return;
+  const {biz:k,id}=b.dataset;
+  busyBiz=true;
+  try{
+    if(k==='open'){await loadBiz();if(id==='in'){startBiz(id);return;}draft={op:id};go('bizList');return;}
+    if(k==='back'){stopReading();back();return;}
+    if(draft.active&&k!=='finish')return;
+    if(k==='new'||k==='detail'){
+      draft.scroll=app.scrollTop;
+      if(k==='detail')go('bizDetail',{id});
+      else{await loadBiz();const top=draft.scroll;startBiz(draft.op);draft.scroll=top;}
+    }
+    if(k==='mode'){
+
+      if(id==='3'){
+        drawScan();
+        chooseRecord('asset',null,ids=>{
+          ledger.assets.filter(a=>ids.includes(a.id)).forEach(addAsset);drawResults();
+        });
+      }
+      else{draft.mode=Number(id);drawScan();}
+    }
+    if(k==='upload')document.getElementById('bzImage').click();
+    if(k==='removePhoto'){draft.images.splice(Number(id),1);drawPhotos();}
+    if(k==='toggle')beginReading();
+    if(k==='finish'){
+      stopReading();drawScan();
+      document.getElementById('bzResult').scrollIntoView({block:'start'});
+    }
+    if(k==='remove'){draft.items=draft.items.filter(a=>a.id!==id);drawResults();}
+    if(k==='clear'){draft.items=[];draft.bad=[];draft.badIds.clear();draft.repeat=0;drawResults();}
+  }catch(e){toastMsg(e.message);}finally{busyBiz=false;}
+}
+document.addEventListener('click',handleBiz);
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.amount){
+    const asset=draft.items.find(a=>a.id===el.dataset.amount);
+    if(asset)asset.outAmount=el.value;
+  }
+  if(el.dataset.field)draft.fields[el.dataset.field]=el.value;
+
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='scan-input'&&e.key==='Enter'){e.preventDefault();startScan(e.target.value);return;}
+  if(!draft?.active||!window.assetScannerConnected||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(draft.buffer)collectBiz(draft.buffer);
+    draft.buffer='';
+  }else if(e.key.length===1){
+    e.preventDefault();draft.buffer+=e.key;
+  }
+});
+function drawPhotos(){
+  document.getElementById('photoGrid').innerHTML=draft.images.map((src,i)=>
+    '<div class="photoTile"><img src="'+E(src)+'" alt="图片 '+(i+1)+'">'+
+    '<button type="button" data-biz="removePhoto" data-id="'+i+'" aria-label="删除图片 '+(i+1)+'">×</button></div>'
+  ).join('')+(draft.images.length<5?'<button class="photoAdd" type="button" data-biz="upload"><i aria-hidden="true"></i>上传图片</button>':'');
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='bzImage')return;
+  const files=Array.from(e.target.files);
+  e.target.value='';
+  if(!files.length||busyBiz)return;
+  if(draft.images.length+files.length>5)return toastMsg('最多上传 5 张，还可添加 '+(5-draft.images.length)+' 张');
+  if(files.some(f=>f.size>5242880||!['image/png','image/jpeg'].includes(f.type))){
+    e.target.value='';toastMsg('请上传最多 5 张 PNG 或 JPG，每张不超过 5 MB');return;
+  }
+  busyBiz=true;
+  try{
+    const added=await Promise.all(files.map(f=>new Promise((ok,fail)=>{
+      const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(f);
+    })));
+    draft.images.push(...added);drawPhotos();
+  }catch{toastMsg('图片读取失败');}finally{busyBiz=false;}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='bzForm')return;
+  e.preventDefault();
+  if(draft.active)return toastMsg('请先完成识别');
+  if(busyBiz)return;
+  busyBiz=true;
+  try{
+    const {op,fields,images}=draft;
+    const form={date:fields.date};
+    for(const el of e.target.querySelectorAll('[data-field]')){
+      const key=el.dataset.field;
+      form[key]=(el.matches('[data-choice],[data-date]')?draft.fields[key]||'':el.value).trim();
+      if(el.dataset.optional==='0'&&!form[key]){el.focus();throw Error('请选择'+el.dataset.label);}
+    }
+    delete form.epc;
+    if(images.length)form.images=images;
+    const items=op==='in'?[{name:form.name,category:form.category,value:form.value||0,code:form.code}]:draft.items.map(({id,revision,outAmount})=>({id,revision,outAmount}));
+    delete form.code;
+    if(!items.length)throw Error('请先添加资产');
+    if(deviceRequest){
+      await deviceRequest('business',{op,form,items},true);
+    }else{
+      const s=offlineLedger();
+      const r=D.deviceTransact(s,op,items,form,D.uid('submit'),'资产管理员');
+      localStorage.setItem(storeKey,JSON.stringify(r.state));
+      ledger=r.state;
+      ledger.transactions.push(...exampleBills(ledger.school));
+      for(const {after} of r.transaction.changes){
+        const asset=pool.find(a=>a.id===after.id);
+        if(asset)Object.assign(asset,after);else if(op==='in')pool.push(after);
+      }
+    }
+    draft.scroll=0;
+    if(deviceRequest&&op!=='in'){
+      try{await loadBiz();}catch{reset('home');toastMsg('已提交，请重新进入查看单据');return;}
+    }
+    back();
+    toastMsg('资产'+D.names[op]+'成功');
+    if(refreshDevice){try{await refreshDevice();render();}catch{toastMsg('已提交，首页统计刷新失败');}}
+  }catch(error){toastMsg(error.name==='QuotaExceededError'?'本地存储不足，请减少图片后重试':error.message);}
+  finally{busyBiz=false;}
+});
+
+function setDeviceDate(button,value){
+  draft.fields[button.dataset.field]=value;
+  const span=button.querySelector('span');
+  span.textContent=value||(draft.op==='in'?'年-月-日':draft.op==='consume'?'请选择'+button.dataset.label:'请选择');
+  span.classList.toggle('hint',!value);
+  if(button.nextElementSibling)button.nextElementSibling.hidden=!value;
+}
+function showDeviceDate(button){
+  const screen=document.getElementById('screen');
+  if(screen.querySelector('.dateMask'))return;
+  const key=button.dataset.field;
+  const initial=draft.fields[key]||(key==='expectedDate'&&draft.fields.date)||new Date().toLocaleDateString('sv-SE');
+  const [year,month,day]=initial.split('-').map(Number);
+  const mask=document.createElement('div');
+  mask.className='dateMask';
+  mask.innerHTML='<section role="dialog" aria-modal="true" aria-label="'+E(button.dataset.label)+'" class="dateSheet">'+
+    '<header><button type="button">取消</button><button type="button">确认</button></header>'+
+    '<div class="dateWheels">'+['年','月','日'].map(name=>'<div tabindex="0" role="spinbutton" aria-label="'+name+'"></div>').join('')+'</div></section>';
+  const siblings=[...screen.children].filter(el=>!el.inert);
+  siblings.forEach(el=>el.inert=true);
+  screen.append(mask);
+  const [cancel,ok]=mask.querySelectorAll('button');
+  cancel.insertAdjacentHTML('afterend',devicePrdButton('date'));
+  const wheels=[...mask.querySelectorAll('[role=spinbutton]')];
+  const first=[Math.min(1900,year),1,1];
+  const pad=n=>String(n).padStart(2,'0');
+  const step=parseFloat(getComputedStyle(wheels[0]).getPropertyValue('--row'));
+  const number=i=>first[i]+Math.round(wheels[i].scrollTop/step);
+  const maxDay=()=>new Date(number(0),number(1),0).getDate();
+  function select(i,n){
+    const wheel=wheels[i];
+    const index=Math.max(0,Math.min(n-first[i],wheel.childElementCount-1));
+    wheel.scrollTop=step*index;
+    update(i);
+  }
+  function populate(i,end,n){
+    const wheel=wheels[i];
+    wheel.setAttribute('aria-valuemin',first[i]);
+    wheel.setAttribute('aria-valuemax',end);
+    wheel.innerHTML=Array.from({length:end-first[i]+1},(_,j)=>'<div>'+pad(first[i]+j)+'</div>').join('');
+    select(i,n);
+  }
+  function update(i){
+    const wheel=wheels[i],value=number(i);
+    wheel.setAttribute('aria-valuenow',value);
+    wheel.querySelector('.current')?.classList.remove('current');
+    wheel.children[value-first[i]]?.classList.add('current');
+    if(i!==2&&wheels[2].childElementCount&&maxDay()!==wheels[2].childElementCount){
+      populate(2,maxDay(),Math.min(number(2),maxDay()));
+    }
+  }
+  populate(0,Math.max(2100,year),year);
+  populate(1,12,month);
+  populate(2,maxDay(),day);
+  wheels.forEach((wheel,i)=>{
+    wheel.onscroll=()=>update(i);
+    wheel.onclick=e=>{if(e.target!==wheel)select(i,Number(e.target.textContent));};
+    wheel.onkeydown=e=>{
+      const delta={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key];
+      if(delta){e.preventDefault();select(i,number(i)+delta);}
+    };
+  });
+  function close(){
+    mask.remove();siblings.forEach(el=>el.inert=false);button.focus({preventScroll:true});
+  }
+  mask.onclick=e=>{e.stopPropagation();if(e.target===mask)close();};
+  mask.onkeydown=e=>{if(e.key==='Escape')close();else if(e.key==='Enter'&&wheels.includes(e.target))ok.click();};
+  cancel.onclick=close;
+  ok.onclick=()=>{
+    const value=[number(0),pad(number(1)),pad(Math.min(number(2),maxDay()))].join('-');
+    setDeviceDate(button,value);close();
+  };
+  wheels[0].focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-date]');
+  if(button)showDeviceDate(button);
+  if(e.target.matches('.dateClear'))setDeviceDate(e.target.previousElementSibling,'');
+});
+
+function homeIcon(key){
+  const colors={
+    scan:['#51e3bf','#029e80'],in:['#67c5ff','#2775ef'],out:['#ffc267','#fb762c'],
+    lend:['#ab9aff','#7355e9'],back:['#53e2cc','#039f9b'],borrow:['#77aeff','#485be5'],
+    restore:['#ffa291','#f25566'],setting:['#a4b8d1','#526a92']
+  };
+  const [light,dark]=colors[key];
+  const fill='url(#home-'+key+')';
+  const stroke=(d,color='white',width=3)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  const badge=mark=>'<circle cx="46" cy="45" r="13" fill="'+dark+'" stroke="white" stroke-width="2.5"/>'+mark;
+  const box='<path d="M9 20 30 9l21 11v24L30 55 9 44Z" fill="'+fill+'" stroke="'+fill+'" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M9 20 30 9l21 11-21 11Z" fill="white" opacity=".24"/><path d="M30 31l21-11v24L30 55Z" opacity=".12" fill="#143675"/>'+
+    stroke('M10 20l20 11 20-11M30 31v22M20 15l20 11v7','#fff',2.2);
+  const calendar='<rect x="8" y="13" width="44" height="41" rx="9" fill="'+fill+'"/>'+
+    stroke('M19 9v9M41 9v9',dark,5)+stroke('M15 25h30','#ffffffbc',2.5);
+  const icons={
+    scan:'<rect x="14" y="13" width="36" height="38" rx="7" fill="'+fill+'"/>'+
+      stroke('M6 20v-7q0-6 6-6h8M44 7h8q6 0 6 6v7M6 44v7q0 6 6 6h8M44 57h8q6 0 6-6v-7',dark,3.5)+
+      stroke('M22 23v12m6-12v12m8-12v12m6-12v12M21 42h22','white',3),
+    in:box+badge(stroke('M46 38v14m-6-6 6 6 6-6')),
+    out:box+badge(stroke('M46 52V38m-6 6 6-6 6 6')),
+    lend:'<rect x="9" y="10" width="40" height="44" rx="9" fill="'+fill+'"/>'+
+      '<circle cx="28" cy="26" r="6.5" fill="white"/><path d="M17 43a11 9 0 0 1 22 0Z" fill="white"/>'+
+      badge(stroke('M39 45h14m-6-6 6 6-6 6')),
+    back:'<path d="M9 34 16 15q1-4 6-4h20q5 0 6 4l7 19v13q0 6-6 6H15q-6 0-6-6Z" fill="'+fill+'"/>'+
+      '<path d="M9 34h13l4 6h12l4-6h13v13q0 6-6 6H15q-6 0-6-6Z" fill="'+dark+'" opacity=".63"/>'+
+      stroke('M9 34h13l4 6h12l4-6h13','#ffffffb0',2.5)+stroke('M41 30v-2q0-5-6-5H23m6-6-6 6 6 6'),
+    borrow:calendar+stroke('M17 34h3m6 0h3m-12 8h3m6 0h3','white',4)+badge(stroke('M46 38v7l5 3')),
+    restore:calendar+stroke('M31 42v-3q0-5-5-5H16m5-5-5 5 5 5')+badge(stroke('M40 45l4 4 8-9')),
+    setting:'<g fill="'+fill+'">'+Array.from({length:8},(_,i)=>'<rect x="26" y="5" width="12" height="17" rx="3" transform="rotate('+i*45+' 32 32)"/>').join('')+
+      '<circle cx="32" cy="32" r="22"/></g><circle cx="32" cy="32" r="12" fill="#fff"/><circle cx="32" cy="32" r="7" fill="'+fill+'"/>'
+  };
+  return '<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="home-'+key+'" x2=".55" y2="1"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+icons[key]+'</svg>';
+}
+
+// A full screen child view keeps the calling form and its scroll position intact.
+const choiceTitles={category:'类型选择',location:'地点选择',department:'部门选择',person:'人员选择',asset:'选择资产'};
+const peopleSeed=peopleList.map(p=>({...p}));
+const distinctValues=values=>[...new Set(values.filter(Boolean))];
+function choiceButton(kind,value,extra='',placeholder='请选择'){
+  return '<button type="button" class="choiceLink" data-choice="'+kind+'" '+extra+'><span class="'+(value?'':'hint')+'">'+E(value||placeholder)+'</span>'+ic('chev',17)+'</button>';
+}
+function chooseRecord(kind,initial,confirm,settings={}){
+  const screen=document.getElementById('screen');
+  if(screen.querySelector('.choicePage'))return;
+  const page=document.createElement('section');
+  const isAsset=kind==='asset',isPerson=kind==='person',org=isPerson||kind==='department';
+  const school=ledger?.school||state.orgName||'本校';
+  const assets=settings.rows||ledger?.assets||pool;
+  const selection=new Set(isAsset?draft.items.map(a=>a.id):initial?[initial]:[]);
+  const locked=new Set(isAsset?selection:[]);
+  let path=[],query='',canSelect=[],summary=false;
+  const data=choiceData(kind,assets,settings);
+  if(isPerson&&initial){const group=data.people.find(p=>p.name===initial)?.dept;if(group)path=[group];}
+  const children=[...screen.children].filter(el=>!el.inert);
+  children.forEach(el=>el.inert=true);
+  page.className='choicePage cp-'+kind;
+  const title=choiceTitles[kind],searchHint=isAsset?'请搜索资产名称或编码':isPerson?'请输入你要搜索的老师':'请输入你要搜索的部门';
+  page.innerHTML='<header><button data-cp="exit" aria-label="返回">'+ic('arrow',20)+'</button>'+title+devicePrdButton(kind)+'</header>'+
+    (org?'<div class="cpBand"><b>'+(isPerson?'老师':'部门')+'</b></div>':'')+
+    (org||isAsset?'<label class="cpSearch"><span aria-label="搜索">'+ic('search',18)+'</span><input type="search" aria-label="搜索" placeholder="'+searchHint+'"></label>':'')+
+    '<div class="cpBody"></div><footer></footer>';
+  screen.append(page);
+  const body=page.querySelector('.cpBody'),foot=page.querySelector('footer'),search=page.querySelector('input');
+  function close(){
+    page.remove();children.forEach(el=>el.inert=false);
+  }
+  const button=(op,value,html,cls='')=>'<button type="button" data-cp="'+op+'" data-key="'+E(value)+'" class="'+cls+'">'+html+'</button>';
+  const circle=(on)=>'<i class="cpDot '+(on?'picked':'')+'">'+(on?'✓':'')+'</i>';
+  const row=(name,nested=false)=>button('choose',name,'<span>'+E(name)+'</span>'+(selection.has(name)?'<b>✓</b>':''),'cpLine '+(nested?'nested ':'')+(selection.has(name)?'chosen':''));
+  const member=(name,down=false,selectable=true,detail='')=>'<div class="cpMember">'+
+    button(selectable?'choose':'down',name,(selectable?circle(selection.has(name)):'')+'<span>'+E(name)+(detail?'<small>'+E(detail)+'</small>':'')+'</span>','cpName')+
+    (down?button('down',name,'⑂ 下级','cpDown'):'')+'</div>';
+  function renderBody(){
+    let html='';
+    if(isAsset){
+      const visible=assets.filter(a=>D.allowed[draft.op].includes(a.status)&&[a.name,a.code,a.epc].some(v=>String(v||'').toLowerCase().includes(query)));
+      canSelect=visible.filter(a=>!locked.has(a.id)).map(a=>a.id);
+      html=visible.map(a=>button('choose',a.id,circle(selection.has(a.id))+'<span class="cpInfo">'+
+        [['资产名称',a.name],['标签编码',a.code],['资产类型',a.category],['资产价值',a.value??'-']].map(([k,v])=>'<span><em>'+k+'：</em>'+E(v??'-')+'</span>').join('')+
+        '</span><b>'+E(a.status)+'</b>'+(locked.has(a.id)?'<small>已添加</small>':''),'cpAsset'+(locked.has(a.id)?' locked':''))).join('');
+    }else if(org){
+      const branch=path.at(-1);
+      const teams=branch?data.tree.get(branch)||[]:data.roots;
+      const deps=query?(isPerson?[]:data.all.filter(x=>x.toLowerCase().includes(query))):teams.filter(x=>!isPerson||data.people.some(p=>p.dept===x||data.tree.get(x)?.includes(p.dept)));
+      const people=data.people.filter(p=>query?p.name.toLowerCase().includes(query):p.dept===branch);
+      const content=deps.map(d=>member(d,isPerson||!!data.tree.get(d)?.length,!isPerson)).join('')+
+        (isPerson?people.map(p=>member(p.name,false,true,query?p.dept:'')).join(''):'');
+      html='<div class="cpPath">'+['全部',school,...path].map((x,i)=>button('up',Math.max(0,i-1),E(x))+'<span>›</span>').join('')+'</div>'+ (content||'<p class="cpEmpty">暂无匹配结果</p>');
+    }else{
+      html=data.map(g=>(kind==='category'?row(g.name):'<div class="cpGroup">'+E(g.name)+'</div>')+g.items.map(x=>row(x,true)).join('')).join('');
+      if(html)html+='<p class="cpEnd">没有更多了</p>';
+    }
+    body.innerHTML=html||'<p class="cpEmpty">'+(query?'暂无匹配结果':'暂无可选数据')+'</p>';
+    drawFooter();
+  }
+  function drawFooter(){
+    const all=canSelect.length&&canSelect.every(id=>selection.has(id));
+    foot.innerHTML=(isAsset?'<div class="cpTotal">'+button('all','',circle(all)+'全选')+'<span>已选择'+selection.size+'条资产</span></div>':'')+
+      (org? (summary?'<div class="cpSummary">'+E([...selection].join('、')||'暂无选择')+'</div>':'')+
+      button('summary','','已选 '+selection.size+(isPerson?' 人':' 个部门')+'<b>'+(summary?'⌄':'⌃')+'</b>','cpStats'):'')+
+      button('ok','','确定','cpOk');
+    foot.querySelector('.cpOk').disabled=!selection.size&&!settings.optional&&!isAsset;
+  }
+  page.addEventListener('click',e=>{
+    e.stopPropagation();
+    const btn=e.target.closest('[data-cp]');if(!btn)return;
+    const {cp,key}=btn.dataset;
+    if(cp==='exit'){close();return;}
+    if(cp==='ok'){close();confirm(isAsset?[...selection].filter(id=>!locked.has(id)):[...selection][0]||'');return;}
+    if(cp==='summary'){summary=!summary;drawFooter();return;}
+    if(cp==='choose'){
+      if(locked.has(key))return;
+      if(selection.has(key)&&(isAsset||settings.optional))selection.delete(key);
+      else{if(!isAsset)selection.clear();selection.add(key);}
+    }
+    if(cp==='all'){
+      const on=canSelect.every(id=>selection.has(id));
+      canSelect.forEach(id=>selection[on?'delete':'add'](id));
+    }
+    if(cp==='down'||cp==='up'){
+      if(cp==='down')path=query?[key]:[...path,key];else path=path.slice(0,Number(key));
+      query=search.value='';body.scrollTop=0;
+    }
+    renderBody();
+  });
+  page.onkeydown=e=>{if(e.key==='Escape')close();};
+  if(search)search.oninput=()=>{query=search.value.trim().toLowerCase();body.scrollTop=0;renderBody();};
+  renderBody();
+  page.querySelector('header button').focus({preventScroll:true});
+}
+function choiceData(kind,assets,settings){
+  if(kind==='asset')return;
+  const values=distinctValues(assets.map(a=>a[kind]));
+  if(kind==='category'||kind==='location'){
+    const groups=kind==='category'?GAIN_CATS.map(c=>({name:c.name,items:c.children||[]})):GAIN_LOC_GROUPS.map(g=>({name:g.g,items:g.items}));
+    const result=(settings.only||(deviceRequest&&!settings.gain))?[]:groups.slice();
+    const used=new Set(result.flatMap(g=>kind==='category'?[g.name,...g.items]:g.items));
+    const extra=(settings.only||values).filter(v=>!used.has(v));
+    if(kind==='category')result.push(...extra.map(name=>({name,items:[]})));
+    else if(extra.length)result.unshift({name:settings.warehouse?'入库仓库':'存放地',items:extra});
+    return result;
+  }
+  const persons=settings.people||[...(deviceRequest?ledger?.people||[]:peopleSeed),...assets.flatMap(a=>[{name:a.admin,dept:a.department},{name:a.user,dept:a.useDepartment}])];
+  const people=[];
+  for(const p of persons)if(p.name&&!people.some(x=>x.name===p.name)){
+    const dept=p.dept||assets.find(a=>a.admin===p.name)?.department||assets.find(a=>a.user===p.name)?.useDepartment||'本校人员';
+    people.push({name:p.name,dept});
+  }
+  const base=settings.only||distinctValues([...(!deviceRequest||settings.gain?GAIN_DEPT_TREE.flatMap(g=>g.children):[]),...assets.flatMap(a=>[a.department,a.useDepartment])]);
+  const tree=new Map();
+  if(!deviceRequest&&!settings.only&&!settings.people&&base.includes('教务处'))tree.set('教务处',['六年级组','二年级数学课题组']);
+  const children=[...tree.values()].flat();
+  const all=distinctValues([...base,...children,...(kind==='person'?people.map(p=>p.dept):[])]);
+  const roots=all.filter(x=>!children.includes(x)&&(kind!=='person'||people.some(p=>p.dept===x||tree.get(x)?.includes(p.dept))));
+  return {tree,people,all,roots};
+}
+function lookupField(key,value,extra='',optional=false){
+  return choiceButton(key,value,extra+' data-optional="'+Number(optional)+'"')+'<input type="hidden" name="'+key+'" value="'+E(value)+'">';
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-choice]');if(!btn)return;
+  const {choice,field,optional}=btn.dataset;
+  const hidden=btn.nextElementSibling;
+  const settings={optional:optional==='1'};
+  if(btn.closest('#register-form')&&deviceRequest)settings.only=getTask(current().data.id).locations;
+  if(choice==='wh'){settings.only=['默认仓库','行政仓库','实验楼仓库'];settings.warehouse=true;}
+  chooseRecord(choice==='wh'?'location':choice,field?draft.fields[field]:hidden.value,v=>{
+    if(field)draft.fields[field]=v;else hidden.value=v;
+      const span=btn.querySelector('span');span.textContent=v||'请选择';span.classList.toggle('hint',!v);
+  },settings);
+});
+
+// Device page contracts. Render separately so the underlying form stays mounted.
+const deviceDocs = {};
+function deviceDoc(key,title,goal,steps,edge,data,accept,scope='task'){
+  deviceDocs[key]={key,title,goal,steps,edge,data,accept,scope};
+}
+const deviceFlows={
+  in:['新建资产','闲置中','逐件登记，系统保存时生成标签编码与 EPC。'],
+  out:['闲置中、已领用、已借用','已出库','出库类型从报废、报损、出售、盘亏、调出、捐赠、退租、其他中单选，出库人选填。逐项出库金额选填，非负且最多两位小数。'],
+  consume:['闲置中','已领用','记录领用人与使用部门，更新存放地。计划退还日期选填，不得早于领用日期。'],
+  return:['已领用','闲置中','清空使用人与使用部门，写入退还后的存放地、管理部门和管理员。'],
+  borrow:['闲置中','已借用','记录借用人与使用部门，更新存放地。计划归还日期必填，不得早于借用日期。'],
+  restore:['已借用','闲置中','清空借用人与使用部门，写入归还后的存放地、管理部门和管理员。']
+};
+deviceDoc('login','登录','识别本次办理身份并加载所属学校数据。',[
+ ['离线登录','填写至少六位数字的账号和非空密码，勾选协议。','眼睛按钮切换密码可见性。忘记密码提示联系管理员，协议全文暂未接入。'],
+ ['联网登录','输入服务端生成的演示登录码，成功后加载首页。','POST /api/mobile/login 提交 code。']
+],'缺少凭据、未勾选离线协议或登录码无效时停留本页。','离线表单仅做本地校验。联网按返回会话确定身份，不记录凭据。','分别输入空值和有效凭据，前者提示，后者进入首页。','system');
+deviceDoc('home','首页','按身份查看资产概览并发起业务。',[
+ ['查看概览','读取资产数量与价值，联网刷新 dashboard。','按当前学校展示，演示数据与真实台账隔离。'],
+ ['进入业务','入库直达新增。出库、领用、退还、借用、归还先进入各自列表。','返回时回到原入口。'],
+ ['办理盘点','仅进入已分派任务。所有设备端账号均无创建或发布入口。','PC 负责建单和分派。']
+],'加载失败提示重试，不将失败解释为零资产。','数量含本校全部资产，价值剔除已出库资产并保留两位小数。联网取 dashboard 的 summary，离线使用本地台账。','逐一点击六个业务入口，确认仅入库跳过列表。切换账号核对分派任务。','system');
+deviceDoc('setting','设置','管理当前设备的版本与登录状态。',[
+ ['查看版本','进入版本信息或检查更新，关闭后返回设置。','版本信息取原型配置。'],
+ ['退出','打开确认框，取消保留身份，确认返回登录页。','不修改单据。']
+],'检查更新仅模拟等待和反馈，不安装应用。','版本、发布日期和登录态相互独立。','打开版本信息再关闭，取消退出后仍可返回首页。','system');
+for(const [op,[from,to,rule]] of Object.entries(deviceFlows)){
+  const label=D.names[op],status=from+' → '+to;
+  if(op==='in'){
+    deviceDoc('biz-in','新增入库','在首页直接登记一件资产并生成两种独立标识。',[
+      ['基本信息','类型和名称必填。规格型号、品牌、单位、价值、序列号选填，未填价值按 0。','类型使用类型选择页。'],
+      ['编号','标签编码按本校台账查找未占用的六位补零编号。EPC 按学校独立递增，基数 10000。','设备显示只读预览，PC 新增显示“系统自动生成”。以保存值为准。'],
+      ['使用与购入','存放地、所属部门必填。存放位置、管理员、使用期限、来源、购入日期、凭证号、供应商和备注选填。','日期使用滚轮，入库日期默认当天。'],
+      ['图片','可添加或移除 PNG、JPG，最多 5 张，每张最大 5 MB。','超限或格式错误整批拒绝。'],
+      ['确认入库','提交一项资产，按保存时台账重新取号，成功返回首页。','资产初始为闲置中。']
+    ],'名称去空白后不可为空。图片读取期间阻止提交，存储不足提示减少图片。','items 含名称、类型和价值。设备保存时重算 code，EPC 由台账分配，入库不执行芯片写入。','连续入库两件，检查两组编号互不重复。上传第六张图应被拦截。','business');
+    continue;
+  }
+  const fields=businessFields(op);
+  const labels=fields.map(r=>r[2]);
+  const must=fields.filter(r=>r[1]).map(r=>r[2]).join('、');
+  const optional=fields.filter(r=>!r[1]).map(r=>r[2]).join('、');
+  const summary=op==='out'?'出库人和出库类型':op==='return'||op==='restore'?label+'后存放地':label+'人';
+  deviceDoc('bizList-'+op,'资产'+label+' · 单据列表','核对本校'+label+'历史并进入办理。',[
+    ['读取卡片','按创建时间倒序展示单据号、状态、'+label+'日期、资产名称、'+summary+'。','缺失字段显示横线。'],
+    ['查看详情','按单据 ID 打开'+label+'详情，返回恢复列表位置。','不按名称匹配。'],
+    ['新增','点击右下角新增，重新读取台账后进入'+label+'表单。','保留当前业务类型。']
+  ],'无数据展示暂无'+label+'单据并保留新增入口。演示单据用于原型展示。','筛选 op='+op+' 且全部变更资产属于当前学校。一个单据含多项资产时只展示一张卡片。','核对含两件资产的'+label+'单据只显示一次，进入详情再返回仍定位原卡片。','list');
+  deviceDoc('bizDetail-'+op,label+'详情','按历史快照核查'+label+'单据和逐项结果。',[
+    ['读取单据','按 ID 显示单据号及'+(op==='out'?'状态':'创建时间、创建人')+'。','只读。'],
+    ['业务字段','依次展示'+labels.join('、')+'。','使用单据 form 快照。'],
+    ['资产清单','逐项查看资产名称、标签编码与业务属性。',op==='out'?'核对出库前资料和逐项金额。':'核对变更后快照。']
+  ],'空字段保留占位，不允许从详情重复发起同一笔变更。','按 changes 数组计件，状态规则为'+status+'。'+rule,'保存一笔'+label+'后打开相同单号，逐项核对字段与资产数，返回后不新增单据。','list');
+  deviceDoc('biz-'+op,'新增'+label,'将符合条件的资产一次性办理'+label+'。',[
+    ['必填信息',must+'。',op==='out'?'日期默认当天。':'日期初始为空，使用滚轮确认。'],
+    ['选填信息',optional+'。','人员、部门及地点均由对应子页回填。'],
+    ['采集','RFID 读取 EPC，条形码及二维码读取标签编码。手动选择与采集共用资产 ID 集合。','仅允许'+from+'。识别期间锁定表单和提交。'],
+    ['复核','完成识别后可移除清单项或继续识别。重复项只增加重复计数。','异常项不进入有效清单。'],
+    ['确认'+label,rule,'成功返回列表，资产状态为'+to+'。']
+  ],'清单为空、必填缺失、资产状态或版本已变化时禁止提交。若提交成功后列表刷新失败，重新进入查看，禁止重复办理。','op='+op+'。items 逐项携带 id、revision'+(op==='out'?' 和可选 outAmount':'')+'。每项成功后版本递增，单据记录变更前后快照。','用同一资产扫码并手选，清单仅保留一件。确认后核对'+status+'。选择不满足条件的资产不得入单。','business');
+}
+deviceDoc('tasks','盘点任务','查看当前盘点人已分派的子任务。',[
+ ['筛选','按任务名、单号或分组关键词与进行中、审批中、已完成、已取消、已驳回分组定位任务。','盘点中映射进行中，待审核映射审批中。'],
+ ['查看卡片','展示创建信息、盘点人、应盘、未盘、已盘、盘盈。已完成分组展示盘亏。','联网时审核通过但整单未确认仍归审批中。离线样例将审核通过归已完成。'],
+ ['办理','盘点中和已驳回可进入办理或提交，其余只读查看。','联网依据审批开关显示提交审批或提交。']
+],'没有匹配任务时显示空状态。任务取消后禁止继续登记。','按子任务 ID 计数，联网用当前身份的 dashboard 刷新。','分派给两名不同身份的任务分别登录核对。驳回后可补盘，取消后只读。');
+deviceDoc('task','盘点任务详情','按任务范围核对明细和盘点进度。',[
+ ['概览','展示任务名称、创建人、应盘、创建及完成时间，驳回时显示原因。','概览打开盘点报告。'],
+ ['未盘与已盘','未盘含待登记，已盘仅含已确认记录。按编码或名称检索，可按存放地、所属部门、管理员、分类、使用部门或领用借用人分组。','筛选不改任务总数。'],
+ ['盘盈与盘亏','在册盘盈与不在册盘盈按来源独立展示，盘亏按任务结果展示。','范围外实物不得增加应盘数。'],
+ ['办理','可编辑任务进入开始盘点或提交，联网只有允许人工盘点时才可对未盘资产直接登记。','审批和结案由 PC 办理。']
+],'只读任务禁止写入。离线模拟审批仅用于展示，联网隐藏模拟按钮。','应盘取分派快照，已盘按资产去重。联网以任务轮次校验变更。免审批任务可先于整单完成。','登记一件后已盘加一，未盘减一，切换页签和关键词后任务总数保持。');
+deviceDoc('start','开始盘点','在一次采集会话中区分正常、重复和盘盈。',[
+ ['开始','从当前可编辑任务建立会话，绑定任务 ID 和当前轮次。','只采集当前任务。'],
+ ['识别','联网按标签编码或 EPC 匹配台账，范围内进入登记，整单范围外在册按盘盈反馈，已分派至其他任务的资产不得重复计入。','未识别实物走人工上报，不能凭未知编码自动建账。'],
+ ['复核','查看会话记录及分类计数，重复读取不重复计入已盘。','登记完成后核对任务进度。']
+],'空编码、冲突、任务已取消或轮次变化时提示，不覆盖他人记录。','联网 scan 提交 codes、source 及 round。每批 1 至 200 项，单项为 1 至 64 个非空格可打印 ASCII 字符，批内去重，返回任务与逐项反馈。会话次数与已盘资产数分开统计。','重复扫描同一件资产两次，核对只产生一份有效登记。范围外资产不计入应盘。');
+deviceDoc('gainreport','不在册资产上报','登记现场发现且台账未收录的实物。',[
+ ['填写','资产名称必填，类型、存放地和所属部门选填。','选填项从公共选择页回填。'],
+ ['上报','提交后回到任务的不在册盘盈明细。','后续核实与正式入库分开办理。']
+],'空白名称拦截并保留草稿。取消上报不得创建盘盈记录。','联网 gain 提交名称、类型、地点、部门及轮次。离线 NEW 编号仅为临时标识。','仅填名称成功上报后，盘盈增加一件，应盘不变，正式资产台账不新增。');
+deviceDoc('report','盘点报告','只读查看任务完成情况与差异。',[
+ ['查看进度','核对应盘、已盘、未盘和完成进度。','按任务维度展示。'],
+ ['查看差异','盘盈和盘亏单独汇总，返回任务继续查看明细。','不提供结案入口。']
+],'离线版为固定样例，不能用于核对联网实际进度。应盘为零时不得除零。','【假设】若展示动态完成率，计算方式为已盘除以应盘，盘盈不纳入分母。联网仅展示任务的五项件数。','联网打开同一任务的报告和详情，逐项比对委派范围和已确认数。');
+const pickerRules={
+  category:['类型选择','按层级缩进展示资产类型，点击目标项单选。','资产类型名称','切换类型仅保留最后选择。'],
+  location:['地点选择','按楼栋等地点分组展示位置，点击具体地点。','存放地名称','切换分组后核对具体地点。'],
+  department:['部门选择','按组织树浏览下级，面包屑返回上级。支持搜索与底部已选统计。','部门名称','跨层级改选后已选数为一。'],
+  person:['人员选择','进入部门查看人员，支持搜索、面包屑和展开已选摘要。','人员姓名','按姓名搜索并选定后核对回填人员。'],
+  asset:['选择资产','卡片展示状态。按名称或编码搜索，全选仅作用于当前可选结果。','新增资产 ID 数组','已扫码项保持勾选并锁定，确认只追加新增 ID，再按业务状态校验。'],
+  date:['日期选择','底部年、月、日三列滚轮居中高亮，年或月变化时重算当月天数。','年月日字符串 YYYY-MM-DD','从闰年二月二十九日切到平年，日期不能超出二月末。']
+};
+for(const [key,[title,action,value,accept]] of Object.entries(pickerRules)){
+  deviceDoc(key,title,'为调用页面选择'+value+'，保留原页面输入及滚动位置。',[
+    ['打开',action,'根据调用字段读取当前值。'],
+    ['回填',key==='date'?'左侧取消丢弃临时选择，右侧确认才写入。':'点击确定才回填，返回丢弃临时选择。','只更新调用字段，原表单仍需单独保存。']
+  ],key==='asset'?'重复 ID 不得重复加入，已锁定项不参与取消全选。':key==='date'?'可选日期允许清空，必填日期缺失时阻止业务提交。':'必选字段无值时不得确定，选填字段允许清空。','输出为'+value+'。选择期间只维护临时状态，不直接写入台账。',accept+'再次打开后取消，原值保持。','picker');
+}
+const popupRules={
+ '登记盘点结果':['选择现场区域，完好状态为正常、损坏或无法判断。联网人工盘点、完好状态异常或现场区域不一致时须填现场说明。','人工盘点另须填识别依据。联网 confirm 按资产 ID 确认，待登记可用 discard 撤销识别。','成功后已盘增加一件，撤销识别后回到未盘。'],
+ '备注':['查看原备注，输入最多 50 字，允许清空。','联网按 counted、listed、unlisted 区分备注对象，保存只更新当前记录。','输入 50 字后保存再打开核对，清空保存后无旧内容。'],
+ '提交审核':['核对未盘数量，取消则继续盘点。','离线确认后任务进入待审核，返回审批中分组。','取消不改变数量，确认后不再提供登记操作。'],
+ '提交盘点任务':['联网先重读任务，核对未盘数及审批开关。待登记项须先确认或撤销，未盘项可随任务提交。','需审批提交后等待 PC 审批，驳回可补盘。免审批提交即完成子任务，整单按 PC 规则结案。','分别提交需审批和免审批任务，核对任务状态及 PC 结果。'],
+ '扫码盘点':['使用扫码枪或输入标签编码。','确认后匹配当前任务，重复码只反馈重复。','无效编码不能增加已盘数。'],
+ '操作':['查看相机扫码、登记未建账实物与暂存操作。','按所选动作进入对应业务，暂存不提交审批。','关闭菜单停留原会话且统计不变。'],
+ '编辑资产信息':['核对在册盘盈的名称、类型、部门、存放地和备注。','离线更新任务资产显示及处理标记，不写正式变更单。','确认后当前卡片展示修改值。'],
+ '新增入库':['核对不在册实物、入库仓库、数量及备注。','默认数量为 1，离线仅记录处理动作与备注，正式入库由 PC 处理。','保存后可核对操作记录，正式库存不增加。'],
+ '新增出库':['选择盘亏核销、报废或其他原因，备注选填。','离线仅记录动作及备注，正式出库由 PC 处理。','确认后核对处理标记，正式库存不减少。'],
+ '忽略':['核对差异对象，原因选填。','离线保存忽略标记和说明，不删除源资产。','取消后不写入标记，保存后可查看说明。'],
+ '版本信息':['查看当前版本及发布信息。','只读，关闭后返回设置。','版本与应用配置一致。'],
+ '系统更新':['展示检查中状态。','模拟检查结束后展示最新版本。','关闭后不改变当前登录身份。'],
+ '退出登录':['确认是否退出当前设备。','取消保留当前会话，确认后显示登录页。','确认退出后须重新登录才能办理。']
+};
+for(const [title,[review,action,accept]] of Object.entries(popupRules)){
+  const system=['版本信息','系统更新','退出登录'].includes(title);
+  deviceDoc('dialog-'+title,title,'在当前'+(system?'设置':'任务')+'上下文完成「'+title+'」。',[
+    ['核对',review,'保留来源页。'],['处理',action,'关闭 PRD 不触发业务操作。']
+  ],system?'版本检查只模拟交互，不进行安装。':'无权操作或任务状态变化时禁止覆盖已有结果。取消不得变更业务数据。',system?'使用应用版本与当前登录状态。':'以当前任务和选中记录为操作范围。离线演示处理结果与服务端台账隔离。',accept,system?'system':'task');
+}
+const deviceScope={
+  task:['被分派的盘点人','创建、发布、重新分派及整单审批','联网从 /api/mobile/tasks/{id} 读取任务，写入时 POST 到对应动作路径，携带 round、requestId 和业务参数，使用返回任务刷新。401 重新登录，409 重读任务，422 修正输入。'],
+  business:['资产经办人','跨校办理及已提交单据修改','联网 GET /api/mobile/business 取台账，POST 提交 op、form、items 和 requestId。成功后刷新台账，失败保留表单。离线写入本机存储，不自动上传。'],
+  list:['资产经办人','直接修改历史快照','联网 GET /api/mobile/business 读取当前学校业务台账，按单据 ID 关联变更明细。演示样例不作为真实入账依据。'],
+  picker:['当前表单填写人','创建字典项及业务提交','依赖调用页提供的字典或日期范围。确认通过本地回调返回值，取消不调用写入逻辑。'],
+  system:['设备使用人','账号授权管理与应用安装','离线仅提供演示能力。联网依赖服务可用性和身份校验，不在本端维护权限。']
+};
+function devicePrdHtml(d,expanded){
+  const [user,out,dependency]=deviceScope[d.scope];
+  const part=(i,t,v)=>'<section><h3>'+i+'. '+t+'</h3>'+v+'</section>';
+  const p=t=>'<p>'+E(t)+'</p>';
+  const rows=d.steps.map(([name,desc,note])=>[d.title,name,desc,/查看|选填|复核/.test(name)?'P1':'P0',note].map(E));
+  const summary=part(1,'背景与目标',p(d.goal))+part(2,'用户与使用场景',p(user+'进入「'+d.title+'」办理或核对当前业务。'))+
+    part(3,'需求范围','<b>In Scope</b>'+p(d.steps.map(r=>r[0]).join('、'))+'<b>Out of Scope</b>'+p(out));
+  if(!expanded)return summary;
+  return summary+part(4,'功能需求列表',p('【假设】P0 为主流程，P1 为辅助功能。')+'<div style="overflow:auto">'+PRD_T(['功能模块','功能点','需求描述','优先级（P0 / P1 / P2）','备注说明'],rows)+'</div>')+
+    part(5,'核心流程与交互说明','<ol>'+d.steps.map(([name,desc,note])=>'<li><b>'+E(name)+'</b>'+p(desc+note)+'</li>').join('')+'</ol>')+
+    part(6,'异常场景与边界条件',p(d.edge))+
+    part(7,'数据口径与埋点需求',p(d.data)+p('【假设】记录 device_page_view 与 device_action_result，页面标识为 '+d.key+'。按访问 ID 和操作序号去重，保留动作、结果和错误类型，排除凭据、姓名与原始编码。'))+
+    part(8,'风险、依赖与限制',p(dependency))+
+    part(9,'验收标准',p(d.accept)+p('打开及关闭说明后，来源页保留输入、选择与滚动位置。'));
+}
+function devicePrdButton(key){
+  return '<button type="button" class="prd-btn" data-device-prd="'+E(key)+'" aria-haspopup="dialog">PRD</button>';
+}
+function prdDialog(key){
+  const d=deviceDocs[key||current().name];
+  if(!d)return;
+  const panel=document.createElement('dialog');
+  panel.id='device-prd';
+  panel.setAttribute('aria-label',d.title+' PRD');
+  panel.innerHTML='<header><strong>'+E(d.title)+' · PRD</strong><button type="button" aria-label="关闭 PRD">关闭</button></header><article></article><button type="button" class="prd-more" data-action="prd-toggle"></button>';
+  const toggle=panel.querySelector('.prd-more');
+  function draw(expanded){
+    panel.querySelector('article').innerHTML=devicePrdHtml(d,expanded);
+    toggle.textContent=expanded?'收起完整规则':'展开完整规则（字段、流程、异常与验收）';
+    toggle.setAttribute('aria-expanded',String(expanded));
+  }
+  draw(false);
+  panel.querySelector('header button').onclick=()=>panel.close();
+  toggle.onclick=()=>draw(toggle.getAttribute('aria-expanded')!=='true');
+  panel.onclick=e=>{e.stopPropagation();if(e.target===panel)panel.close();};
+  panel.onclose=()=>panel.remove();
+  document.body.append(panel);
+  panel.showModal();
+}
+document.addEventListener('click',e=>{
+  const trigger=e.target.closest('[data-device-prd]');
+  if(!trigger)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  prdDialog(trigger.dataset.devicePrd);
+},true);
+function attachDialogPrd(){
+  const title=dialog.querySelector('h3');
+  if(!title||title.querySelector('[data-device-prd]'))return;
+  const key='dialog-'+title.textContent.trim();
+  if(deviceDocs[key])title.insertAdjacentHTML('beforeend',devicePrdButton(key));
+}
+
+/* business-end */
 render();
 })();
 </script>

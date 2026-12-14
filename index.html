@@ -528,6 +528,20 @@ body[data-page=device] button[data-action=reader],body[data-page=device] button[
 }
 .stocktake-basic-control textarea + output { inset-inline-end: 24px; }
 .stocktake-scope-filters { align-items: center; }
+.stocktake-scope-mode { margin-block-end: 12px; align-items: start; }
+.stocktake-scope-mode > span { padding-block-start: 8px; }
+.stocktake-scope-mode-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-width: 0; }
+.stocktake-scope-mode-options > label { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; cursor: pointer; }
+.stocktake-scope-mode-options input[type="radio"] {
+  appearance: auto;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
 .iv-picker-trigger {
   display: flex;
   justify-content: space-between;
@@ -4046,7 +4060,7 @@ var qrcode = function() {
       ['000008', '运动计时器', '体育器材', '闲置中', '体育器材室', 150],
       ['000009', '实验器材柜', '家具用具', '闲置中', '实验室', 900]
     ];
-    return { version: 1, school: '示范学校', assets: rows.map((r, i) => ({ id: 'asset-' + (i + 1), school: '示范学校', code: r[0], name: r[1], category: r[2], status: r[3], location: r[4], department: '资产管理部', admin: '张老师', user: ['已领用', '已借用'].includes(r[3]) ? '李老师' : '', useDepartment: ['已领用', '已借用'].includes(r[3]) ? '教学部' : '', value: r[5], revision: 1 })), transactions: [], tasks: [], history: [], requests: {}, events: [] };
+    return assignEpc({ version: 1, school: '示范学校', assets: rows.map((r, i) => ({ id: 'asset-' + (i + 1), school: '示范学校', code: r[0], name: r[1], category: r[2], status: r[3], location: r[4], department: '资产管理部', admin: '张老师', user: ['已领用', '已借用'].includes(r[3]) ? '李老师' : '', useDepartment: ['已领用', '已借用'].includes(r[3]) ? '教学部' : '', value: r[5], revision: 1 })), transactions: [], tasks: [], history: [], requests: {}, events: [] });
   }
   function migrateLabels(state) {
     const s = clone(state);
@@ -4059,12 +4073,27 @@ var qrcode = function() {
     for (const session of s.deviceSessions || []) session.active = false;
     for (const task of s.tasks) for (const session of task.sessions || []) session.active = false;
     if (s.printing?.jobs) s.printing = { templates: [], jobs: [], requests: {} };
+    return assignEpc(s);
+  }
+  function assignEpc(s) {
+    const seq = s.epcSequence ||= {};
+    for (const a of s.assets) {
+      const key = 'org:' + a.school;
+      seq[key] = Math.max(seq[key] || 10000, /^\d+$/.test(a.epc) ? Number(a.epc) : 0);
+    }
+    for (const a of s.assets) if (!a.epc) a.epc = String(++seq['org:' + a.school]);
     return s;
   }
-  function resolve(state, raw) {
+  function nextCode(s) {
+    let i = s.assets.filter(a=>a.school===s.school).length;
+    while (resolve(s,String(++i).padStart(6,'0')).kind !== 'unknown') {}
+    return String(i).padStart(6,'0');
+  }
+  function resolve(state, raw, source) {
     const code = text(raw);
     assert(code, '请输入或扫描标签标识');
-    const found = state.assets.filter(a => a.school === state.school && a.code === code);
+    const found = state.assets.filter(a => a.school === state.school && (a.code === code || (source === 'rfid' && (String(a.epc || '') === code || a.rfid === code || state.history.some(h=>h.school===state.school && h.field==='rfid' && h.old===code && h.assetId===a.id)))));
+    if (source==='rfid' && found.length && state.history.some(h=>h.school===state.school && h.old===code && h.assetId!==found[0].id)) return {kind:'ambiguous',message:'历史标签与 EPC 冲突，请核查'};
     if (found.length > 1) return { kind: 'ambiguous', message: '标识存在重复关联，请由管理员处理' };
     if (found.length === 1) return { kind: 'matched', asset: clone(found[0]) };
     if (state.history.some(h => h.school === state.school && h.old === code)) return { kind: 'expired', message: '标签编码已失效，请更换为有效标签' };
@@ -4086,30 +4115,44 @@ var qrcode = function() {
     asset.updatedAt = now();
     return s;
   }
-  function validateForm(op, form) {
+  function validateForm(op, form, device) {
     assert(names[op], '业务类型不正确');
     assert(text(form.date), '请填写业务日期');
     assert(!Number.isNaN(Date.parse(form.date)), '业务日期不正确');
     if (op !== 'out') {
       ['location', 'department'].forEach(k => assert(text(form[k]), '请填写存放地和部门'));
-      if (['consume', 'return', 'restore'].includes(op)) assert(text(form.admin), '请填写所属管理员');
+      if (['consume', 'return', 'restore'].includes(op) && !(device && op==='consume')) assert(text(form.admin), '请填写所属管理员');
     }
     if (['consume', 'borrow'].includes(op)) assert(text(form.user), '请填写领用人或借用人');
     if (form.expectedDate) assert(form.expectedDate >= form.date, '预计退还／归还日期不得早于业务日期');
     if (op === 'out') {
       assert(['报废', '报损', '出售', '盘亏', '调出', '捐赠', '退租', '其他'].includes(form.outType), '请选择出库类型');
       assert(['待出库', '已出库'].includes(form.outStatus), '请选择出库状态');
-      assert(text(form.operator), '请填写出库操作人');
+      if(!device)assert(text(form.operator), '请填写出库操作人');
     }
   }
-  function transact(state, op, items, form, requestId) {
+  function deviceTransact(state,op,items,input,requestId,actor) {
+    const form={...input};
+    if(op==='in'){
+      assert(items.length===1,'请逐件入库');
+      items=[{...items[0],code:nextCode(state)}];
+    }
+    if(op==='out'){
+      form.outStatus='已出库';
+      form.operator=text(form.operator);
+    }
+    if(op==='borrow')assert(text(form.expectedDate),'请填写预计归还日期');
+    form.handledBy=actor;
+    return transact(state,op,items,form,requestId,true);
+  }
+  function transact(state, op, items, form, requestId, device=false) {
     assert(text(requestId), '缺少请求标识');
     const signature = JSON.stringify({ op, items, form });
     if (state.requests[requestId]) {
       assert(state.requests[requestId].signature === signature, '请求标识已被其他业务使用');
       return { state: clone(state), transaction: clone(state.transactions.find(t => t.id === state.requests[requestId].id)), repeated: true };
     }
-    validateForm(op, form);
+    validateForm(op, form, device);
     assert(items.length > 0, '请先扫描或选择资产');
     const keys = items.map(i => op === 'in' ? text(i.code) : i.id);
     assert(new Set(keys).size === keys.length, '清单中存在重复资产');
@@ -4122,18 +4165,27 @@ var qrcode = function() {
         assert(Number.isFinite(Number(item.value)) && Number(item.value) >= 0, '资产价值须为非负金额');
         assert(resolve(s, code, 'barcode').kind === 'unknown', '编码 ' + code + ' 已存在或已失效，禁止重复入库');
         const a = { id: uid('asset'), school: s.school, code, name: text(item.name), category: text(item.category), value: Number(item.value), status: '闲置中', location: text(form.location), department: text(form.department), admin: text(form.admin), user: '', useDepartment: '', revision: 1 };
-        s.assets.push(a); changes.push({ before: null, after: clone(a) });
+        for (const key of ['brand','model','unit','serial','position','expires','source','purchaseDate','voucher','supplier','remark','images']) if (form[key]) a[key]=clone(form[key]);
+        s.assets.push(a); assignEpc(s); changes.push({ before: null, after: clone(a) });
       } else {
         const a = s.assets.find(a => a.id === item.id && a.school === s.school);
         assert(a, '资产不存在或无权限');
         assert(a.revision === item.revision, a.name + ' 已发生变化，请移除并重新扫描');
         assert(allowed[op].includes(a.status), a.name + ' 当前为' + a.status + '，不支持' + names[op]);
         const before = clone(a);
-        if (op === 'consume') { a.status = '已领用'; a.department = text(form.department); a.admin = text(form.admin); a.user = text(form.user); a.useDepartment = text(form.department); a.location = text(form.location); }
+        if(device && op!=='out')a.position=text(form.position);
+        if (op === 'consume') { a.status = '已领用'; if(!device){a.department = text(form.department); a.admin = text(form.admin);} a.user = text(form.user); a.useDepartment = text(form.department); a.location = text(form.location); }
         if (op === 'borrow') { a.status = '已借用'; a.user = text(form.user); a.useDepartment = text(form.department); a.location = text(form.location); }
         if (['return', 'restore'].includes(op)) { a.status = '闲置中'; a.department = text(form.department); a.admin = text(form.admin); a.location = text(form.location); a.user = ''; a.useDepartment = ''; }
         if (op === 'out') a.status = form.outStatus;
-        a.revision++; changes.push({ before, after: clone(a) });
+        a.revision++;
+        const change = { before, after: clone(a) };
+        if (op === 'out' && device && text(item.outAmount)) {
+          const amount = text(item.outAmount);
+          assert(/^\d+(?:\.\d{1,2})?$/.test(amount) && Number.isFinite(Number(amount)), '出库金额须为非负金额，最多两位小数');
+          change.outAmount = amount;
+        }
+        changes.push(change);
       }
     }
     const transaction = { id: uid('bill'), number: names[op] + '-' + String(s.transactions.length + 1).padStart(5, '0'), op, form: clone(form), changes, at: now(), status: op === 'out' ? form.outStatus : '已完成' };
@@ -4253,7 +4305,7 @@ var qrcode = function() {
     } else throw new Error('该复核结论无需生成业务单据');
     s.tasks.find(t => t.id === taskId).reviews[key].billId = billId; return s;
   }
-  return { names, allowed, clone, uid, now, seed, assetSummary, migrateLabels, validCode, resolve, changeLabel, transact, confirmOut, newTask, scope, startTask, collect, inventoryRows, submitTask, review, completeTask, cancelTask, handleDifference };
+  return { deviceTransact, assignEpc, nextCode, names, allowed, clone, uid, now, seed, assetSummary, migrateLabels, validCode, resolve, changeLabel, transact, confirmOut, newTask, scope, startTask, collect, inventoryRows, submitTask, review, completeTask, cancelTask, handleDifference };
 });
 </script>
   <script>(function (root, factory) {
@@ -5368,6 +5420,32 @@ var qrcode = function() {
     [['确认删除','重查单据已取消和操作权限，记录删除时间及删除人。']],
     [manage,'未取消单据不可删除。'],'盘点单和任务查询过滤已删除记录。原数据仍保留在状态里，相同单号不再分配。','删除后两个列表均查不到该单及其任务。');
 
+  const extraRules={
+    orders:['分派边界','仅 PC 创建并发布盘点单，设备端只显示当前账号获派的任务。'],
+    tasks:['跨端核对','设备端进入任务或刷新时读取最新状态。联网设备与 PC 均将审核通过但整单未确认的任务归入审批中。整单确认后显示已完成。'],
+    'create-1':['返回修改','返回基本信息时使用当前草稿，名称去除首尾空白后不得为空。'],
+    'create-2':['范围核对','以资产 ID 记录选中项，核对选中总数和分组后各任务范围，避免同名资产被合并。'],
+    'create-3':['跨端验证','发布成功后按盘点人核对分派结果。免审批单最后一项任务提交后触发整单结案。'],
+    'business-listed':['变更字段','变更日期默认当天，日期、存放地、所属部门必填。位置、学段、管理员、使用部门、使用人选填，备注限 200 字。'],
+    'business-unlisted':['入库字段','类型、名称、存放地、部门、入库日期必填。日期默认当天，标签编码最多 64 字，可带入上报值。备注限 200 字。普通 PC 入库另以“系统自动生成”展示标签编码和 EPC。'],
+    'business-shortage':['出库字段','出库日期必填且默认当天。操作人、类型盘亏、状态待出库只读。出库金额展示资产价值，备注最多 200 字。'],
+    gain:['来源核对','实物所在区域和说明选填，按存放地分派时预填分组地点。设备端上报名称必填，类型、地点和所属部门选填。'],
+    'submit-review':['跨端锁定','设备端提交后进入审批中，PC 指定审批人处理。通过后等待整单确认，驳回后按返回轮次补盘。'],
+    'submit-direct':['跨端核对','无需审批的已完成子任务只读，不能继续补录。核查未盘记录与后续盘亏明细。'],
+    'reject-task':['重新办理','设备端刷新后读取驳回原因。重新提交必须使用最新任务轮次，旧轮次请求不得覆盖新记录。'],
+    'iv-approve-order':['办结核对','将未盘待核实和盘亏纳入盘亏口径，按来源拆分两类盘盈。已关联待出库单仍属未处理。']
+  };
+  for(const [key,step] of Object.entries(extraRules)){
+    if(key.startsWith('business-'))docs[key].steps.unshift(step);
+    else docs[key].steps.push(step);
+  }
+  function contextFor(key){
+    if(/^(create-|pick-)/.test(key))return ['建单草稿','按学校读取可选资产和人员，发布时写入范围快照及分派关系。','返回上一步核对已填内容，发布前不得产生正式单号。'];
+    if(/^(results-|business-|result-ignore|iv-result)/.test(key))return ['结果 ID','按盘点单、子任务、结果 ID 关联业务记录。待出库不计入已处理。','刷新同一结果，已处理项不得重复生成关联单据。'];
+    if(key.startsWith('archive'))return ['历史任务 ID','仅读取迁移前的任务及资产快照。','查看历史数据前后当前台账数量一致。'];
+    if(/^(orders|order|review|cancel-order|delete-order|iv-approve-order)$/.test(key))return ['盘点单 ID','按学校和盘点单 ID 关联全部子任务。已删除记录从列表排除。','切换学校不得读取其他学校的盘点单和任务。'];
+    return ['子任务 ID','按盘点单、任务和轮次区分办理上下文，按资产 ID 区分同名资产。','已取消或已结案任务不能新增现场记录。'];
+  }
   const escape = value => String(value).replace(/[&<>"']/g, character =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
   const has = key => Object.hasOwn(docs,key);
@@ -5378,15 +5456,16 @@ var qrcode = function() {
   const supporting = new Set(['archive','archive-record','pick-reviewer','pick-assignee','pick-type','iv-note-form','iv-result-note-form']);
   const readActions = /^(查询|读取|查看|筛选|展示|定位|生成候选)/;
   function renderDocument(doc, shared) {
+    const [dimension,relation,check]=contextFor(doc.key);
     const flow = '<ol>' + doc.steps.map(([label,description]) =>
       '<li><strong>' + escape(label) + '</strong><p>' + escape(description) + '</p></li>').join('') + '</ol>';
     const table = '<div class="stocktake-prd-table"><table><thead><tr>' +
       ['功能模块','功能点','需求描述','优先级（P0 / P1 / P2）','备注说明'].map(value => '<th scope="col">' + value + '</th>').join('') +
       '</tr></thead><tbody>' + doc.steps.map(([label,description]) => '<tr>' +
-        [doc.title,label,description,supporting.has(doc.key) || readActions.test(label) ? 'P1' : 'P0','已实现'].map(value => '<td>' + escape(value) + '</td>').join('') +
+        [doc.title,label,description,supporting.has(doc.key) || readActions.test(label) ? 'P1' : 'P0',dimension].map(value => '<td>' + escape(value) + '</td>').join('') +
         '</tr>').join('') + '</tbody></table></div>';
     const storage = shared
-      ? '服务版 PC 使用 GET /api/pc/state 读取状态快照，保存时通过 POST 提交快照及版本。服务校验请求格式、学校和版本，版本冲突返回 409。业务规则主要在 PC 的业务函数中计算。'
+      ? '服务版 PC 使用 GET /api/pc/state 读取状态快照，保存时通过 POST 提交 state 与 revision，成功返回新 revision。服务校验请求格式、学校和版本，版本冲突返回 409 及最新快照，重新核对后再提交。业务规则主要在 PC 的业务函数中计算。'
       : '单机版从浏览器本地存储读取及保存数据。当前页面的业务函数计算状态并校验操作，存储不可用时使用页面内存。';
     return section(1,'背景与目标',paragraphs([doc.goal])) +
       section(2,'用户与使用场景',paragraphs([doc.users + '在「' + doc.title + '」场景使用本功能。'])) +
@@ -5395,10 +5474,10 @@ var qrcode = function() {
       section(4,'功能需求列表',paragraphs(['【假设】优先级仅用于阅读本文，P0 为主流程，P1 为查询及辅助操作。']) + table) +
       section(5,'核心流程与交互说明',flow) +
       section(6,'异常场景与边界条件',paragraphs(doc.edges)) +
-      section(7,'数据口径与埋点需求',paragraphs([doc.data,'该入口没有独立的产品埋点。涉及业务留痕时按当前操作保存记录。'])) +
+      section(7,'数据口径与埋点需求',paragraphs([doc.data,relation,'【假设】记录 stocktake_view 和 stocktake_action_result，页面标识为 '+doc.key+'。按访问 ID 和操作序号去重，记录'+dimension+'（生成后）、动作、结果及错误类型，排除姓名和备注正文。'])) +
       section(8,'风险、依赖与限制',paragraphs([storage,
         '本文记录原型现状，正式生产接口和权限校验尚未在本 PC 原型中实现。'])) +
-      section(9,'验收标准',paragraphs([doc.acceptance]));
+      section(9,'验收标准',paragraphs([doc.acceptance,check]));
   }
 
   root.StocktakePrd = {button};
@@ -5832,6 +5911,7 @@ var qrcode = function() {
     function newOrder() {
       draft = {
         info:{ name:'',note:'' }, filters:{}, filterInputs:{}, selected:new Set(),
+        scopeMode:'checked', scopeAssets:[],
         requiresApproval:true, reviewers:[],
         dimension:'all', assignees:new Map(), taskNames:new Map()
       };
@@ -5889,20 +5969,28 @@ var qrcode = function() {
       const candidates = S.scope(state());
       const values = key => [...new Set(candidates.map(asset => asset[key]).filter(Boolean))];
       const assets = scopeResults(), current = lists.page(scopePageKey,assets.length);
+      const manual = draft.scopeMode === 'checked';
       const rows = assets.slice(current.start,current.end).map((asset,index) => [
-        '<input type="checkbox" name="included" aria-label="纳入 ' + E(asset.name) + '" value="' + E(asset.id) + '"' +
-          (draft.selected.has(asset.id) ? ' checked' : '') + '>', current.start + index + 1,
+        ...(manual ? ['<input type="checkbox" name="included" aria-label="纳入 ' + E(asset.name) + '" value="' + E(asset.id) + '"' +
+          (draft.selected.has(asset.id) ? ' checked' : '') + '>'] : []), current.start + index + 1,
         E(asset.name),E(asset.code),E(asset.category),E(asset.department),E(asset.location),status(asset.status)]);
-      const selectAll = '<th scope="col"><input id="iv-scope-all" type="checkbox" aria-label="全选全部搜索结果" title="全选全部搜索结果（含其他页）"></th>';
-      return '<form id="iv-scope-search" class="original-filters stocktake-scope-filters">' +
+      const selectAll = manual ? '<th scope="col"><input id="iv-scope-all" type="checkbox" aria-label="全选全部搜索结果" title="全选全部搜索结果（含其他页）"></th>' : '';
+      const modeOptions = [['filtered','筛选添加资产'],['checked','勾选添加资产']];
+      return '<div class="field stocktake-scope-mode"><span id="iv-scope-mode-label">选择方式</span>' +
+        '<div class="stocktake-scope-mode-options" role="radiogroup" aria-labelledby="iv-scope-mode-label">' +
+        modeOptions.map(([value,label]) => '<label><input type="radio" name="scopeMode" id="iv-scope-mode-' + value +
+          '" value="' + value + '"' + (draft.scopeMode === value ? ' checked' : '') + '><span>' + label + '</span></label>').join('') +
+        '</div></div>' +
+        '<form id="iv-scope-search" class="original-filters stocktake-scope-filters">' +
         F('资产名称','assetname',filters.assetname || '', 'text') + F('标签编码','assetcode',filters.assetcode || '', 'text') +
         treeFilter('department','所属部门',values('department')) +
         treeFilter('location','存放地',values('location')) +
         pickerField('资产类型','iv-type-picker','',filters.category || []) +
         choices('status','资产状态',[['','全部'], ...S.scopeStatuses.map(value => [value,value])],filters.status || '') +
         '<div class="actions"><button type="submit" class="primary">搜索</button>' + B('iv-scope-reset','重置') + '</div></form>' +
-        '<form id="iv-scope"><div class="stocktake-scope-heading"><h3>应盘资产</h3><span class="muted">匹配 ' + assets.length + ' 项</span>' +
-        '<span id="iv-selected-count" aria-live="polite">已选择 ' + draft.selected.size + ' 项</span></div>' +
+        '<form id="iv-scope"><div class="stocktake-scope-heading"><h3>应盘资产</h3>' +
+        (manual ? '<span class="muted">匹配 ' + assets.length + ' 项</span><span id="iv-selected-count" aria-live="polite">已选择 ' +
+          draft.selected.size + ' 项</span>' : '<span aria-live="polite">将纳入 ' + assets.length + ' 项</span>') + '</div>' +
         table(['序号','资产名称','标签编码','资产类型','所属部门','存放地','资产状态'],rows,'当前范围没有可盘资产',selectAll) + '</form>' +
         lists.pagination(current,'应盘资产分页');
     }
@@ -5933,7 +6021,7 @@ var qrcode = function() {
     }
     function assignmentGroups() {
       const groups = new Map();
-      for (const asset of S.scope(state()).filter(item => draft.selected.has(item.id))) {
+      for (const asset of draft.scopeAssets) {
         const label = S.groupName(asset,draft.dimension);
         groups.set(label,(groups.get(label) || 0) + 1);
       }
@@ -5958,7 +6046,7 @@ var qrcode = function() {
           '" name="requiresApproval"' + (draft.requiresApproval ? ' checked' : '') + '>') +
         choices('dimension','分派方式',dimensionOptions,draft.dimension) + '</div>' +
         (draft.requiresApproval ? pickerField('审批人','iv-person-picker','',draft.reviewers,true) : '') +
-        '</div><p class="muted">已选 ' + draft.selected.size + ' 项资产，分为 ' + groups.size + ' 个子任务。</p>' +
+        '</div><p class="muted">已选 ' + draft.scopeAssets.length + ' 项资产，分为 ' + groups.size + ' 个子任务。</p>' +
         '<div class="stocktake-assignees">' + [...groups].map(([label,count]) =>
           '<section><p><strong>' + E(label) + '</strong><span>' + count + ' 项资产</span></p>' +
           field('任务名称',id => '<input id="' + id + '" type="text" name="taskName" data-task-name="' + E(label) +
@@ -6366,17 +6454,25 @@ var qrcode = function() {
       }
       if (form.id === 'iv-scope') {
         refreshSelection();
-        if (!draft.selected.size) throw Error('请至少勾选一项资产');
+        const manual = draft.scopeMode === 'checked';
+        const assets = manual ? S.scope(state()).filter(asset => draft.selected.has(asset.id)) : scopeResults();
+        if (!assets.length) throw Error(manual ? '请至少勾选一项资产' : '当前筛选无可盘资产，请调整筛选条件');
+        draft.scopeAssets = assets;
         return showCreateStep(3);
       }
       if (form.id === 'iv-assign') {
         if (!draft) return;
+        const currentAssets = new Map(S.scope(state()).map(asset => [asset.id,asset]));
+        if (draft.scopeAssets.some(asset => {
+          const current = currentAssets.get(asset.id);
+          return !current || S.groupName(current,draft.dimension) !== S.groupName(asset,draft.dimension);
+        })) throw Error('应盘资产或分组信息已变化，请返回盘点范围重新确认');
         const people = draft.assignees.get(draft.dimension);
         const assignments = new Map([...assignmentGroups().keys()].map(label => [label,people?.get(label) ?? defaultAssignees()]));
         const taskNames = draft.taskNames.get(draft.dimension);
         const result = S.create(state(),{ ...draft.info,requiresApproval:draft.requiresApproval,
           reviewers:draft.reviewers,dimension:draft.dimension,creator:H.currentOperatorName,taskNames },
-          [...draft.selected],assignments);
+          draft.scopeAssets.map(asset => asset.id),assignments);
         H.save(result.state);
         draft = null;
         return enter(result.order.id,'order');
@@ -6491,6 +6587,11 @@ var qrcode = function() {
     document.addEventListener('change', event => {
       const target = event.target, form = target.form;
       if (view !== 'create') return;
+      if (draft.step === 2 && target.name === 'scopeMode' && target.checked) {
+        draft.scopeMode = target.value;
+        H.render();
+        return document.getElementById(target.id)?.focus({preventScroll:true});
+      }
       if (target.name === 'iv-picker-choice' && picker) {
         if (!target.checked) picker.selected.delete(target.value);
         else if (!picker.limit || picker.selected.size < picker.limit) picker.selected.add(target.value);
@@ -6573,7 +6674,7 @@ var qrcode = function() {
     function assets(){
       const list=filterAssets(),f=H.assetsFilter,page=root.ListUI.page('asset-stock',list.length);
       const visible=list.slice(page.start,page.end);
-      return '<section class="card original-page"><div class="tabs"><button class="active" type="button">按资产查看</button></div><form id="assets-search" class="original-filters">'+F('资产名称','q',f.q,'text')+F('标签编码','code',f.code||'','text')+F('资产类型','category',f.category||'','',false,['',...H.categories])+F('状态','status',f.status,'',false,['','闲置中','已领用','已借用','维修中','待出库','已出库'])+F('存放地','location',f.location,'',false,['',...H.locations])+'<div class="actions"><button class="primary" type="submit">⌕ 搜索</button>'+B('reset-filter','↻ 重置')+'</div></form><div class="original-toolbar">'+B('open-in','＋ 资产入库','','primary')+B('batch-in','批量入库')+B('export-assets','⇩ 导出')+'<span class="toolbar-divider"></span>'+B('nav','标签管理','labels')+B('print','打印已选标签')+newTag+'</div>'+table(['<input type="checkbox" data-select-all aria-label="选择当前列表全部资产"'+(list.length&&list.every(a=>H.selected.has(a.id))?' checked':'')+'>','序号','资产名称','标签编码','状态','资产类型','使用身份','品牌','规格型号','单位','存放地','资产价值','序列号','更新时间','操作'],visible.map((a,i)=>tr([assetPrintCheckbox(a),page.start+i+1,B('detail',E(a.name),a.id,'link'),'<span class="mono">'+E(a.code)+'</span>',G(a.status),E(a.category),E(a.useIdentity||'教职工'),E(a.brand||'—'),E(a.model||'—'),E(a.unit||'台'),E(a.location),H.money(a.value),E(a.serial||'—'),E(a.updatedAt?new Date(a.updatedAt).toLocaleString('zh-CN',{hour12:false}):'—'),B('detail','详情',a.id,'link')+(['闲置中','已出库'].includes(a.status)?B('edit-asset','编辑',a.id,'link')+B('delete-asset','删除',a.id,'link'):'')+B('bind','标签',a.id,'link')+B('print-one','打印标签',a.id,'link')])),'assets-table original-stock-table')+'<div class="mobile-cards">'+visible.map((a,i)=>'<article class="asset-mobile">'+cardFields([['序号',page.start+i+1],['资产名称',E(a.name)],['标签编码',E(a.code)],['状态',G(a.status)],['资产类型',E(a.category)],['存放地',E(a.location)]])+'<div class="actions">'+assetPrintCheckbox(a)+B('detail','详情',a.id,'link')+B('bind','标签',a.id,'link')+B('print-one','打印标签',a.id,'link')+'</div></article>').join('')+'</div>'+('<div class="asset-stock-footer"><span class="muted">已选 '+H.selected.size+' 件；扫码与标签操作在原业务内办理</span>'+root.ListUI.pagination(page,'资产库存分页')+'</div>')+'</section>';
+      return '<section class="card original-page"><div class="tabs"><button class="active" type="button">按资产查看</button></div><form id="assets-search" class="original-filters">'+F('资产名称','q',f.q,'text')+F('标签编码','code',f.code||'','text')+F('资产类型','category',f.category||'','',false,['',...H.categories])+F('状态','status',f.status,'',false,['','闲置中','已领用','已借用','维修中','待出库','已出库'])+F('存放地','location',f.location,'',false,['',...H.locations])+'<div class="actions"><button class="primary" type="submit">⌕ 搜索</button>'+B('reset-filter','↻ 重置')+'</div></form><div class="original-toolbar">'+B('open-in','＋ 资产入库','','primary')+B('batch-in','批量入库')+B('export-assets','⇩ 导出')+'<span class="toolbar-divider"></span>'+B('nav','标签管理','labels')+B('print','打印已选标签')+newTag+'</div>'+table(['<input type="checkbox" data-select-all aria-label="选择当前列表全部资产"'+(list.length&&list.every(a=>H.selected.has(a.id))?' checked':'')+'>','序号','资产名称','标签编码','EPC标签','状态','资产类型','使用身份','品牌','规格型号','单位','存放地','资产价值','序列号','更新时间','操作'],visible.map((a,i)=>tr([assetPrintCheckbox(a),page.start+i+1,B('detail',E(a.name),a.id,'link'),'<span class="mono">'+E(a.code)+'</span>',E(a.epc),G(a.status),E(a.category),E(a.useIdentity||'教职工'),E(a.brand||'—'),E(a.model||'—'),E(a.unit||'台'),E(a.location),H.money(a.value),E(a.serial||'—'),E(a.updatedAt?new Date(a.updatedAt).toLocaleString('zh-CN',{hour12:false}):'—'),B('detail','详情',a.id,'link')+(['闲置中','已出库'].includes(a.status)?B('edit-asset','编辑',a.id,'link')+B('delete-asset','删除',a.id,'link'):'')+B('bind','标签',a.id,'link')+B('print-one','打印标签',a.id,'link')])),'assets-table original-stock-table')+'<div class="mobile-cards">'+visible.map((a,i)=>'<article class="asset-mobile">'+cardFields([['序号',page.start+i+1],['资产名称',E(a.name)],['标签编码',E(a.code)],['EPC标签',E(a.epc)],['状态',G(a.status)],['资产类型',E(a.category)],['存放地',E(a.location)]])+'<div class="actions">'+assetPrintCheckbox(a)+B('detail','详情',a.id,'link')+B('bind','标签',a.id,'link')+B('print-one','打印标签',a.id,'link')+'</div></article>').join('')+'</div>'+('<div class="asset-stock-footer"><span class="muted">已选 '+H.selected.size+' 件；扫码与标签操作在原业务内办理</span>'+root.ListUI.pagination(page,'资产库存分页')+'</div>')+'</section>';
     }
     function businessList(){
       const ops=H.page==='consume'?['consume','return']:H.page==='borrow'?['borrow','restore']:['out'];
@@ -6590,8 +6691,9 @@ var qrcode = function() {
     function inbound(){
       if(H.inboundTab==='records'){const list=H.state.transactions.filter(t=>t.op==='in');return '<section class="card original-page">'+inboundTabs()+table(['入库单号','资产数量','所属部门','存放地','入库日期','操作'],list.map(t=>tr([E(t.number),t.changes.length,E(t.form.department),E(t.form.location),E(t.form.date),B('bill-detail','详情',t.id,'link')])))+'</section>';}
       const a=H.cart[H.inboundIndex]||{},f=H.businessForm;
-      const basic=F('资产类型','itemCategory',a.category||'','',true,['',...H.categories])+F('标签编码','itemCode',a.code||'','text',true)+F('资产名称','itemName',a.name||'','text',true)+F('规格型号','itemModel',a.model||'','text')+F('品牌','itemBrand',a.brand||'','text')+F('单位','itemUnit',a.unit||'台','text')+F('价值','itemValue',a.value||0,'number')+F('序列号','itemSerial',a.serial||'','text');
-      return '<section class="card original-page">'+inboundTabs()+scanner()+'<form id="business-form" class="original-form inbound-form">'+title('基本信息','<span class="muted">当前编辑第 '+(H.inboundIndex+1)+' 件资产</span>')+'<div class="form-grid">'+basic+'</div>'+title('使用信息')+'<div class="form-grid">'+F('存放地','location',f.location,'',true,H.locations)+F('存放位置','position',f.position||'','text')+F('所属学段','stage',f.stage||'','',false,['','小学','初中','高中'])+F('所属部门','department',f.department,'text',true)+F('所属管理员','admin',f.admin,'text')+F('使用期限','expires',f.expires||'','date')+F('使用身份','useIdentity',f.useIdentity||'教职工','',false,['教职工','学生','公共使用'])+'</div>'+title('购入信息')+'<div class="form-grid">'+F('资产来源','source',f.source||'','text')+F('购入日期','purchaseDate',f.purchaseDate||'','date')+F('来源凭证号','voucher',f.voucher||'','text')+F('供应商','supplier',f.supplier||'','text')+F('入库日期','date',f.date,'date',true)+'</div>'+title('其他信息')+'<div class="form-grid"><div class="field full"><label for="business-remark">备注</label><textarea id="business-remark" name="remark" maxlength="200" rows="2">'+E(f.remark)+'</textarea></div></div>'+'<div class="field asset-image-field"><label for="asset-images">图片</label><div><span class="image-upload">＋ 上传图片<input id="asset-images" type="file" accept="image/png,image/jpeg" multiple aria-describedby="asset-image-note"></span><p id="asset-image-note" class="muted image-upload-note">PNG、JPG，单张不超过5MB，最多5张。'+E((f.attachments||[]).join('、'))+'</p></div></div>'+title('入库资产清单','<div class="actions">'+B('add-in-item','＋ 手工新增')+'<span class="muted">已添加 '+H.cart.length+' 件</span></div>')+table(['序号','资产名称','标签编码','类型','价值','操作'],H.cart.map((x,i)=>tr([i+1,E(x.name||'待补齐名称'),E(x.code),E(x.category||'待补齐分类'),H.money(x.value),B('edit-in-item',i===H.inboundIndex?'正在编辑':'编辑资料',String(i),'link')+(H.cart.length>1?B('remove-cart','移除',String(i),'link danger'):'')])),'selected-assets')+'<div class="footer-actions">'+B('reset-inbound','重置')+'<button type="submit" class="primary">保存入库</button></div></form></section>';
+      const generatedField=(label,id)=>'<div class="field"><label class="required" for="'+id+'">'+label+'</label><input id="'+id+'" type="text" placeholder="系统自动生成" readonly></div>';
+      const basic=F('资产类型','itemCategory',a.category||'','',true,['',...H.categories])+generatedField('标签编码','inbound-code')+generatedField('EPC标签','inbound-epc')+F('资产名称','itemName',a.name||'','text',true)+F('规格型号','itemModel',a.model||'','text')+F('品牌','itemBrand',a.brand||'','text')+F('单位','itemUnit',a.unit||'台','text')+F('价值','itemValue',a.value||0,'number')+F('序列号','itemSerial',a.serial||'','text');
+      return '<section class="card original-page">'+inboundTabs()+scanner()+'<form id="business-form" class="original-form inbound-form">'+title('基本信息','<span class="muted">当前编辑第 '+(H.inboundIndex+1)+' 件资产</span>')+'<div class="form-grid">'+basic+'</div>'+title('使用信息')+'<div class="form-grid">'+F('存放地','location',f.location,'',true,H.locations)+F('存放位置','position',f.position||'','text')+F('所属学段','stage',f.stage||'','',false,['','小学','初中','高中'])+F('所属部门','department',f.department,'text',true)+F('所属管理员','admin',f.admin,'text')+F('使用期限','expires',f.expires||'','date')+F('使用身份','useIdentity',f.useIdentity||'教职工','',false,['教职工','学生','公共使用'])+'</div>'+title('购入信息')+'<div class="form-grid">'+F('资产来源','source',f.source||'','text')+F('购入日期','purchaseDate',f.purchaseDate||'','date')+F('来源凭证号','voucher',f.voucher||'','text')+F('供应商','supplier',f.supplier||'','text')+F('入库日期','date',f.date,'date',true)+'</div>'+title('其他信息')+'<div class="form-grid"><div class="field full"><label for="business-remark">备注</label><textarea id="business-remark" name="remark" maxlength="200" rows="2">'+E(f.remark)+'</textarea></div></div>'+'<div class="field asset-image-field"><label for="asset-images">图片</label><div><span class="image-upload">＋ 上传图片<input id="asset-images" type="file" accept="image/png,image/jpeg" multiple aria-describedby="asset-image-note"></span><p id="asset-image-note" class="muted image-upload-note">PNG、JPG，单张不超过5MB，最多5张。'+E((f.attachments||[]).join('、'))+'</p></div></div>'+title('入库资产清单','<div class="actions">'+B('add-in-item','＋ 手工新增')+'<span class="muted">已添加 '+H.cart.length+' 件</span></div>')+table(['序号','资产名称','标签编码','类型','价值','操作'],H.cart.map((x,i)=>tr([i+1,E(x.name||'待补齐名称'),E(x.placeholder?'系统自动生成':x.code),E(x.category||'待补齐分类'),H.money(x.value),B('edit-in-item',i===H.inboundIndex?'正在编辑':'编辑资料',String(i),'link')+(H.cart.length>1?B('remove-cart','移除',String(i),'link danger'):'')])),'selected-assets')+'<div class="footer-actions">'+B('reset-inbound','重置')+'<button type="submit" class="primary">保存入库</button></div></form></section>';
     }
     function inboundTabs(){return '<div class="tabs">'+B('inbound-tab','资产入库','form',H.inboundTab==='form'?'active':'')+B('inbound-tab','入库记录','records',H.inboundTab==='records'?'active':'')+'</div>';}
     function picker(filters={}){const name=(filters.name||'').trim(),code=(filters.code||'').trim();const list=H.state.assets.filter(a=>D.allowed[H.op].includes(a.status)&&!H.cart.some(x=>x.id===a.id)&&(!name||a.name.includes(name))&&(!code||a.code.includes(code)));return '<form id="picker-search" class="toolbar">'+F('资产名称','name',name,'text')+F('标签编码','code',code,'text')+'<button class="primary" type="submit">搜索</button>'+B('reset-picker','重置')+'</form><form id="picker-form">'+table(['选择','资产名称','标签编码','状态','存放地'],list.map(a=>tr(['<input type="checkbox" name="assetId" value="'+a.id+'" aria-label="添加'+E(a.name)+'"'+'>',E(a.name),E(a.code),G(a.status),E(a.location)])))+'</form><p class="muted">仅展示符合本次'+D.names[H.op]+'状态的资产，与扫码采用相同校验。</p>';}
@@ -6742,7 +6844,7 @@ var qrcode = function() {
     s = I.confirmObservation(s, created.task.id, session.session.id, { assetId: projector.id, revision: projector.revision, condition: '正常', recordId: D.uid('check') }).state;
     s = I.closeSession(s, created.task.id, session.session.id);
     s = addAssignmentDemoAssets(s);
-    return S?.addDemoOrders(s, currentOperatorName) ?? s;
+    return D.assignEpc(S?.addDemoOrders(s, currentOperatorName) ?? s);
   }
   return { locations, currentOperatorName, defaultForm, demoState, addInventoryDemoAssets, addAssignmentDemoAssets };
 });
@@ -7480,7 +7582,7 @@ var qrcode = function() {
           }
         }
         return state.assets.filter(asset => asset.school === state.school && asset.code).map(asset => ({
-          id:asset.id, name:asset.name, code:asset.code, qr:asset.code, school:asset.school,
+          id:asset.id, name:asset.name, code:asset.code, epc:asset.epc, qr:asset.code, school:asset.school,
           category:asset.category,location:asset.location, department:asset.useDepartment || asset.department, user:asset.user,
           model:asset.model,brand:asset.brand,unit:asset.unit,admin:asset.admin,serial:asset.serial,
           purchaseDate:asset.purchaseDate || purchaseDates.get(asset.id)
@@ -7504,13 +7606,15 @@ var qrcode = function() {
       if (selected.length > 200) throw Error('单批最多打印 200 张，请减少选中记录');
       const preference = H.state().labelPrintSettings?.[type] || {};
       const preferred = findTemplate(type,preference.template);
-      draft = { kind:type, rows:selected, template:preferred?.id || presets[0].id, paper:preference.paper, copies:preference.copies };
+      draft = { kind:type, rows:selected, template:preferred?.id || presets[0].id, rfid:preference.rfid, paper:preference.paper, copies:preference.copies };
       configure();
     }
 
     function configure() {
       const { kind, rows:items } = draft;
-      H.modal('打印标签', '<form id="lp-setup" class="print-setup-form"><label class="label-setting-field">标签模板<select name="template">' +
+      H.modal('打印标签', '<form id="lp-setup" class="print-setup-form">'+
+        (kind==='asset'?'<label class="label-setting-field">打印方式<select name="rfid"><option value="surface">图文打印</option><option value="write" '+(draft.rfid?'selected':'')+'>RFID 打印与写入演示</option></select></label>':'')+
+        '<label class="label-setting-field">标签模板<select name="template">' +
         templates(kind).map(item => '<option value="' + E(item.id) + '"' + (draft.template === item.id ? ' selected' : '') + '>' + E(item.name) + '</option>').join('') +
         '</select></label><label class="label-setting-field">纸张方式<select name="paper"><option value="a4">A4 排版</option><option value="roll"' +
         (draft.paper === 'roll' ? ' selected' : '') + '>标签纸 · 一页一张</option></select></label>' +
@@ -7518,7 +7622,7 @@ var qrcode = function() {
         E(draft.copies || 1) + '" required></label><label class="label-setting-field">模板偏好<span><input type="checkbox" name="remember"' +
         (draft.remember ? ' checked' : '') + '> 保存为默认选项</span></label></form>' +
         '<details class="label-print-history"><summary>' + E(types[kind]) + ' · 已选 ' + items.length + ' 项</summary><ul class="label-selection-list">' +
-        items.map(item => '<li>' + E(item.code + ' · ' + item.name) + '</li>').join('') + '</ul></details>',
+        items.map(item => '<li>' + E(item.code + ' · ' + item.name + (item.epc?' · EPC '+item.epc:'')) + '</li>').join('') + '</ul></details>',
         B('close','取消') + '<button type="submit" form="lp-setup" class="primary">查看打印预览</button>');
     }
 
@@ -7547,16 +7651,17 @@ var qrcode = function() {
         '<div class="print-controls"><strong>共 ' + labels.length + ' 张</strong><span>' +
         (roll ? spec.width + ' × ' + spec.height + ' mm 标签纸' : 'A4 排版') +
         '</span><span>系统打印时请选择对应纸张并使用实际大小。</span></div>' +
+        (job.rfid?'<div class="print-controls"><b>RFID 芯片写入演示</b><span>图文使用标签编码，芯片使用 EPC</span></div><div class="print-controls" style="max-height:130px;overflow:auto;display:block">'+job.rows.map(r=>'<div>'+E(r.name)+'　'+E(r.code)+' → EPC '+E(r.epc)+(readOnly?'　模拟读回 '+E(r.actualRead):'')+'</div>').join('')+'</div>':'')+
         '<style media="print">@page{size:' + format + ';margin:0}</style>' +
         '<div class="prototype-print-preview" tabindex="0" role="region" aria-label="标签预览" style="--tag-width:' + spec.width +
         'mm;--tag-height:' + spec.height + 'mm;--tag-col:' + across + '">' + pages + '</div>',
         readOnly ? (H.isRecordPage() ? '' : B('lp-history','返回打印记录')) + B('close','关闭') : B('close','取消') +
-        B('lp-options','返回设置') + B('lp-print','打印或另存 PDF','','primary'),true);
+        B('lp-options','返回设置') + B('lp-print',job.rfid?'模拟打印并写入':'打印或另存 PDF','','primary'),true);
     }
 
     function records() {
       const current = visibleTasks().map(job => ({ at:job.at, type:types[job.kind], count:job.rows.length * job.copies,
-        name:job.layout?.name || preset(job.template)?.name || '标签打印', status:'已调起系统打印',
+        name:job.layout?.name || preset(job.template)?.name || '标签打印', status:job.rfid?'RFID 模拟读回一致':'已调起系统打印',
         operator:job.operator, terminal:job.terminal, button:B('lp-reopen','查看预览',job.id,'link') }));
       const legacy = (H.state().printing?.jobs || []).map(job => ({ at:job.at, name:'旧版标签任务', type:'旧版标签任务',
         count:job.rows.length,status:job.status }));
@@ -7728,14 +7833,21 @@ var qrcode = function() {
       if (name === 'lp-print') {
         const current = new Map(rows(draft.kind).map(row => [row.id,row.qr]));
         if (draft.rows.some(row => current.get(row.id) !== row.qr)) throw Error('有标签编码已变更，请关闭预览后重新选择');
+        if(draft.rfid){
+          for(const row of draft.rows){
+            const match=D.resolve(H.state(),row.epc,'rfid');
+            if(match.asset?.id!==row.id || match.asset.epc!==row.epc)throw Error('EPC 已变化或存在冲突，请重新核查');
+            row.actualRead=row.epc;
+          }
+        }
         const { remember, ...content } = draft;
         const job = { ...content,id:D.uid('label-batch'),at:D.now(),operator:H.operator,terminal:'浏览器' };
         H.save({ ...H.state(), labelPrintJobs:[job,...taskList()] });
-        window.print();
+        if(!job.rfid)window.print();
         draft = null;
         H.closeModal();
         H.refreshPrintList();
-        H.toast('已调起系统打印，请核对实际输出');
+        H.toast(job.rfid?'RFID 模拟写入完成，读回一致':'已调起系统打印，请核对实际输出');
       }
     }
 
@@ -7761,7 +7873,9 @@ var qrcode = function() {
           copies < 1 || copies > 20 || copies * draft.rows.length > 200) {
         throw Error('每项 1 至 20 份，单批最多打印 200 张');
       }
-      const settings = { template:data.template, paper:data.paper, copies };
+      const rfid=draft.kind==='asset' && data.rfid==='write';
+      if(rfid && copies!==1)throw Error('RFID 标签每件资产限一份');
+      const settings = { template:data.template, paper:data.paper, copies, rfid };
       if (data.remember) H.save({ ...H.state(), labelPrintSettings:{ ...H.state().labelPrintSettings,[draft.kind]:settings } });
       draft = { ...draft,...settings,layout:D.clone(layout),remember:Boolean(data.remember) };
       showPreview(draft);
@@ -8585,7 +8699,9 @@ var qrcode = function() {
         const withAssets = addInventoryDemoAssets(current ? s : D.migrateLabels(s));
         const withAssignmentAssets = addAssignmentDemoAssets(withAssets);
         const next = globalThis.Stocktake?.addDemoOrders(withAssignmentAssets, currentOperatorName) ?? withAssignmentAssets;
-        if (!current || next !== withAssets || (next.inventoryDemoAssetsAdded && !hadDemoAssets)) {
+        const missingEpc = next.assets.some(a=>!a.epc);
+        D.assignEpc(next);
+        if (missingEpc || !current || next !== withAssets || (next.inventoryDemoAssetsAdded && !hadDemoAssets)) {
           try { localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { memoryOnly = true; }
         }
         return next;
@@ -8595,6 +8711,7 @@ var qrcode = function() {
     const s = demoState(); try { if (!memoryOnly) localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { memoryOnly = true; } return s;
   }
   function save(s, { refreshOnConflict = true } = {}) {
+    D.assignEpc(s);
     if (shared) {
       // PC actions compose and commit synchronously. The revision prevents overwriting a device update.
       const request = new XMLHttpRequest();
@@ -8665,6 +8782,7 @@ var qrcode = function() {
     else render();
   }
   function render() {
+    D.assignEpc(state);
     document.body.dataset.page=page;
     views.render();
     globalThis.ListUI?.numberTables();
@@ -8706,7 +8824,7 @@ var qrcode = function() {
   function labelsPage() {
     const list = filteredLabels();
     const history = state.history.slice().reverse();
-    return head('标签管理', '条码、二维码和RFID共用标签编码', btn('lp-history', '打印记录') + btn('print-all', '批量打印标签', '', 'primary')) + '<section class="card"><form id="labels-search" class="toolbar">'+field('资产名称','name',labelsFilter.name,'text')+field('标签编码','code',labelsFilter.code,'text')+'<button class="primary" type="submit">搜索</button>'+btn('reset-labels','重置')+'</form><div class="table-wrap"><table><thead><tr><th>资产名称</th><th>标签编码</th><th>操作</th></tr></thead><tbody>'+list.map(a=>'<tr><td>'+esc(a.name)+'</td><td class="mono">'+esc(a.code)+'</td><td>'+btn('bind','更换标签编码',a.id,'link')+btn('print-one','打印标签',a.id,'link')+'</td></tr>').join('')+(list.length?'':empty('没有匹配的资产',3))+'</tbody></table></div></section><section class="card"><h2>标签编码变更记录</h2><div class="table-wrap"><table><thead><tr><th>资产</th><th>原编码</th><th>新编码</th><th>操作人</th><th>时间</th></tr></thead><tbody>'+history.map(h=>'<tr><td>'+esc(state.assets.find(a=>a.id===h.assetId)?.name)+'</td><td>'+esc(h.old)+'</td><td>'+esc(h.value)+'</td><td>'+esc(h.actor)+'</td><td>'+time(h.at)+'</td></tr>').join('')+(history.length?'':empty('暂无变更记录',5))+'</tbody></table></div></section>';
+    return head('标签管理', '条码与二维码使用标签编码，RFID 使用 EPC 标签', btn('lp-history', '打印记录') + btn('print-all', '批量打印标签', '', 'primary')) + '<section class="card"><form id="labels-search" class="toolbar">'+field('资产名称','name',labelsFilter.name,'text')+field('标签编码','code',labelsFilter.code,'text')+'<button class="primary" type="submit">搜索</button>'+btn('reset-labels','重置')+'</form><div class="table-wrap"><table><thead><tr><th>资产名称</th><th>标签编码</th><th>EPC标签</th><th>操作</th></tr></thead><tbody>'+list.map(a=>'<tr><td>'+esc(a.name)+'</td><td class="mono">'+esc(a.code)+'</td><td>'+esc(a.epc)+'</td><td>'+btn('bind','更换标签编码',a.id,'link')+btn('print-one','打印标签',a.id,'link')+'</td></tr>').join('')+(list.length?'':empty('没有匹配的资产',4))+'</tbody></table></div></section><section class="card"><h2>标签编码变更记录</h2><div class="table-wrap"><table><thead><tr><th>资产</th><th>原编码</th><th>新编码</th><th>操作人</th><th>时间</th></tr></thead><tbody>'+history.map(h=>'<tr><td>'+esc(state.assets.find(a=>a.id===h.assetId)?.name)+'</td><td>'+esc(h.old)+'</td><td>'+esc(h.value)+'</td><td>'+esc(h.actor)+'</td><td>'+time(h.at)+'</td></tr>').join('')+(history.length?'':empty('暂无变更记录',5))+'</tbody></table></div></section>';
   }
   function inventoryPage() { return inventoryUI.page(); }
   function recordsPage() {
@@ -8724,11 +8842,11 @@ var qrcode = function() {
   function confirm(title, description, action, id) { modal(title, '<p>' + description + '</p>', btn('close', '取消') + btn(action, '确认', id, 'primary')); }
   function detail(id) {
     const a = state.assets.find(a => a.id === id);
-    modal('资产详情', '<div class="details">' + [['资产名称', a.name], ['标签编码', a.code], ['当前状态', a.status], ['资产类型', a.category], ['所属部门', a.department], ['所属管理员', a.admin], ['使用人', a.user || '—'], ['使用部门', a.useDepartment || '—'], ['存放地', a.location], ['价值', '¥' + money(a.value)], ['品牌', a.brand || '—'], ['规格型号', a.model || '—'], ['单位', a.unit || '—'], ['序列号', a.serial || '—'], ['具体位置', a.position || '—'], ['所属学段', a.stage || '—'], ['供应商', a.supplier || '—'], ['购入日期', a.purchaseDate || '—']].map(([k, v]) => '<div><small>' + k + '</small><span>' + esc(v) + '</span></div>').join('') + '</div>');
+    modal('资产详情', '<div class="details">' + [['资产名称', a.name], ['标签编码', a.code], ['EPC标签', a.epc], ['当前状态', a.status], ['资产类型', a.category], ['所属部门', a.department], ['所属管理员', a.admin], ['使用人', a.user || '—'], ['使用部门', a.useDepartment || '—'], ['存放地', a.location], ['价值', '¥' + money(a.value)], ['品牌', a.brand || '—'], ['规格型号', a.model || '—'], ['单位', a.unit || '—'], ['序列号', a.serial || '—'], ['具体位置', a.position || '—'], ['所属学段', a.stage || '—'], ['供应商', a.supplier || '—'], ['购入日期', a.purchaseDate || '—']].map(([k, v]) => '<div><small>' + k + '</small><span>' + esc(v) + '</span></div>').join('') + '</div>');
   }
   function binding(id) {
     const asset = state.assets.find(a => a.id === id);
-    modal('更换标签编码', '<p>'+esc(asset.name)+' · 当前标签编码 <strong class="mono">'+esc(asset.code)+'</strong></p><form id="binding-form" data-id="'+esc(id)+'" data-revision="'+asset.revision+'">'+field('新标签编码','value','','text',true)+'<label class="iv-check"><input type="checkbox" name="acknowledged" required>确认旧编码失效，更换后重新打印条码、重新写入RFID。</label></form>',btn('close','取消')+'<button type="submit" form="binding-form" class="primary">确认更换</button>');
+    modal('更换标签编码', '<p>'+esc(asset.name)+' · 当前标签编码 <strong class="mono">'+esc(asset.code)+'</strong></p><form id="binding-form" data-id="'+esc(id)+'" data-revision="'+asset.revision+'">'+field('新标签编码','value','','text',true)+'<label class="iv-check"><input type="checkbox" name="acknowledged" required>确认旧编码失效，更换后请重新打印条码及二维码，EPC 标签保持不变。</label></form>',btn('close','取消')+'<button type="submit" form="binding-form" class="primary">确认更换</button>');
   }
 
   function billDetail(id) {
@@ -8736,7 +8854,7 @@ var qrcode = function() {
     modal('业务单据详情', '<div class="task-info">' + badge(t.status) + '<span>' + esc(t.number) + '</span><span>' + time(t.at) + '</span></div><div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>资产名称</th><th>标签编码</th><th>办理前状态</th><th>办理后状态</th><th>办理后存放地</th></tr></thead><tbody>' + t.changes.map(c => '<tr><td>' + esc(c.after.name) + '</td><td class="mono">' + esc(c.after.code) + '</td><td>' + badge(c.before?.status || '未建账') + '</td><td>' + badge(c.after.status) + '</td><td>' + esc(c.after.location) + '</td></tr>').join('') + '</tbody></table></div><p class="muted">业务日期：' + esc(t.form.date) + '</p>', null, true);
   }
   function rfidDemo() {
-    const values = isInventoryContext() ? ['000001', '000001', '000002', 'DEMO-NEW'] : op === 'in' ? ['000010', '000011', '000010'] : state.assets.filter(a => D.allowed[op].includes(a.status) ).slice(0, 2).map(a => a.code);
+    const values = isInventoryContext() ? ['10001', '10001', '10002', 'DEMO-NEW'] : op === 'in' ? ['000010', '000011', '000010'] : state.assets.filter(a => a.school===state.school && D.allowed[op].includes(a.status)).slice(0, 2).map(a => a.epc);
     modal('RFID批量读取演示', '<div class="notice">此入口模拟设备返回多项标签标识，用于评审批量识别、重复读取及异常处理。未连接真实RFID设备。</div><form id="rfid-demo-form"><div class="field" style="margin-top:18px"><label for="rfid-batch">模拟读取标识，一行一项</label><textarea id="rfid-batch" name="values" rows="6" required class="mono">' + esc(values.join('\n')) + '</textarea></div></form>', btn('close', '取消') + '<button form="rfid-demo-form" type="submit" class="primary">读取并识别</button>');
   }
   function taskScan(values, source, location) { inventoryUI.scan(values, source, location); }
@@ -8768,7 +8886,7 @@ var qrcode = function() {
   }
   document.addEventListener('input', e => {
     if (e.target.closest('#business-form') && e.target.name) {
-      const k={itemCategory:'category',itemCode:'code',itemName:'name',itemModel:'model',itemBrand:'brand',itemUnit:'unit',itemValue:'value',itemSerial:'serial'}[e.target.name];
+      const k={itemCategory:'category',itemName:'name',itemModel:'model',itemBrand:'brand',itemUnit:'unit',itemValue:'value',itemSerial:'serial'}[e.target.name];
       if(k&&cart[inboundIndex]){cart[inboundIndex][k]=e.target.value;syncInRow();}
       else businessForm[e.target.name]=e.target.value;
     }
@@ -8776,7 +8894,7 @@ var qrcode = function() {
   });
   document.addEventListener('change', e => {
     if (e.target.closest('#business-form') && e.target.name && e.target.name.startsWith('item')) {
-      const k={itemCategory:'category',itemCode:'code',itemName:'name',itemModel:'model',itemBrand:'brand',itemUnit:'unit',itemValue:'value',itemSerial:'serial'}[e.target.name];
+      const k={itemCategory:'category',itemName:'name',itemModel:'model',itemBrand:'brand',itemUnit:'unit',itemValue:'value',itemSerial:'serial'}[e.target.name];
       if(k&&cart[inboundIndex]){cart[inboundIndex][k]=e.target.value;syncInRow();}
       return;
     }
@@ -8892,7 +9010,7 @@ var qrcode = function() {
   });
 
   function newInItem(){let n=10;while(state.assets.some(a=>a.code===String(n).padStart(6,'0'))||cart.some(a=>a.code===String(n).padStart(6,'0')))n++;return {code:String(n).padStart(6,'0'),name:'',category:'',value:0,unit:'台',placeholder:true};}
-  function syncInRow(){if(page!=='inbound'&&!(page==='device'&&op==='in'))return;const a=cart[inboundIndex],row=document.querySelectorAll('.inbound-form .selected-assets tbody tr')[inboundIndex];if(a&&row){const values=[inboundIndex+1,a.name||'待补齐名称',a.code,a.category||'待补齐分类',money(a.value)];values.forEach((value,i)=>{if(row.cells[i])row.cells[i].textContent=value;});}}
+  function syncInRow(){if(page!=='inbound'&&!(page==='device'&&op==='in'))return;const a=cart[inboundIndex],row=document.querySelectorAll('.inbound-form .selected-assets tbody tr')[inboundIndex];if(a&&row){const values=[inboundIndex+1,a.name||'待补齐名称',a.placeholder?'系统自动生成':a.code,a.category||'待补齐分类',money(a.value)];values.forEach((value,i)=>{if(row.cells[i])row.cells[i].textContent=value;});}}
   function openBusiness(kind){op=kind;businessOpen=true;cart=[];logs=[];businessForm=defaultForm();readerActive=false;render();}
   function showPicker(filters={}){modal('添加'+D.names[op]+'资产',views.picker(filters),btn('close','取消')+'<button type="submit" form="picker-form" class="primary">确认添加</button>',true);}
   function assetEditFields(asset, defaultUnit = '') {
