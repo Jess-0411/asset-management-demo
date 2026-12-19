@@ -342,13 +342,14 @@ a.set-row{text-decoration:none}
 .set-hero h2{margin:0;font-size:15px;font-weight:700;color:#1f2b36;line-height:1.35}
 .set-hero p{margin:5px 0 0;font-size:12px;color:#8a97a4}
 .set-group{background:#fff;border:1px solid #edf1f4;border-radius:14px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,60,90,.04)}
-.set-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-bottom:1px solid #f0f3f6;background:#fff;padding:0 15px;font-size:15px;color:#1f2b36;text-align:left;cursor:pointer;font-family:inherit}
+.set-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-bottom:1px solid #f0f3f6;background:#fff;padding:0 15px;font-size:15px;color:#1f2b36;text-align:left;cursor:default;font-family:inherit}
 .set-row:last-child{border-bottom:0}
 .set-row .set-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .set-row .set-val{font-size:13px;color:#8a97a4;white-space:nowrap}
 .set-row .arw{flex:none;color:#c8d1d9;display:grid;place-items:center}
 .set-row.danger{justify-content:center;color:#e35a50;font-weight:600}
-.set-row:active{background:#fafcfb}
+:is(button,a).set-row{cursor:pointer}
+:is(button,a).set-row:active{background:#fafcfb}
 .upd-wait{display:flex;align-items:center;justify-content:center;gap:8px;color:#8a97a4;font-size:13px}
 .upd-wait i{width:15px;height:15px;border:2px solid #d8eef9;border-top-color:#2f9fe0;border-radius:50%;display:block;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1059,7 +1060,7 @@ const peopleList=[{name:'王老师',dept:'教务处',role:'盘点人'},{name:'�
   {name:'李老师',dept:'实验中心',role:'盘点人'},{name:'刘老师',dept:'图书馆',role:'盘点人'},
   {name:'陈老师',dept:'教务处',role:'审核人'},{name:'赵老师',dept:'实验中心',role:'盘点人'}];
 const DEVICE={name:'一加壹 手持资产管理终端'};
-const APP={ver:'V1.0.0',build:'20261201',date:'2026-12-01',code:'PDA-0001'};
+const APP={ver:'V1.0.0',date:'2026-12-01',code:'PDA-0001'};
 const ASSET_GROUPS=[['默认',null],['按存放地','location'],['按所属部门','department'],['按管理员','admin'],['按资产分类','category'],['按使用部门','useDepartment'],['按领用/借用人','user']];
 const state={stack:[{name:'login'}],taskFilter:'进行中',taskSearch:'',assetTab:'未盘',assetGroup:'默认',assetSearch:'',groupPick:'',feedback:'',pendingId:'',pendingOp:'',selOpen:false,pendingTaskId:'',prdDetail:false,
   scanSession:null,suspectLoss:null,
@@ -1184,7 +1185,7 @@ function settingPage(){
   return '<div class="set-hero"><span class="sh-logo">'+ic('setting',24)+'</span><div><h2>'+E(DEVICE.name)+'</h2><p>设备编号 '+E(APP.code)+'</p></div></div>'+
   '<div class="set-group">'+
     '<div class="set-row"><span class="set-label">当前学校</span><span class="set-val">'+E(deviceSchoolName(state.orgName))+'</span></div>'+
-    '<button type="button" class="set-row" data-action="version-info"><span class="set-label">当前版本</span><span class="set-val">'+E(APP.ver)+'</span><span class="arw">'+ic('chev',16)+'</span></button>'+
+    '<div class="set-row"><span class="set-label">当前版本</span><span class="set-val">'+E(APP.ver)+'</span></div>'+
     '<button type="button" class="set-row" data-action="check-update"><span class="set-label">更新系统</span><span class="set-val">已是最新版本</span><span class="arw">'+ic('chev',16)+'</span></button>'+
   '</div>'+
   '<div class="set-group"><button type="button" class="set-row danger" data-action="logout"><span class="set-label">退出登录</span></button></div>';
@@ -1531,18 +1532,6 @@ document.addEventListener('click',e=>{
   if(a==='reserved'){toastMsg(el.dataset.label+' 将在后续版本开放');return;}
   if(a==='tasks'){state.taskSearch='';state.taskFilter='进行中';go('tasks');return;}
   if(a==='setting'){go('setting');return;}
-  if(a==='version-info'){
-    openDialog('<h3>版本信息</h3>'+
-      '<div class="info-grid" style="text-align:left;margin-bottom:14px">'+
-        '<div><span>当前版本</span><b>'+E(APP.ver)+'</b></div>'+
-        '<div><span>构建编号</span><b>'+E(APP.build)+'</b></div>'+
-        '<div><span>设备编号</span><b>'+E(APP.code)+'</b></div>'+
-        '<div><span>发布日期</span><b>'+E(APP.date)+'</b></div>'+
-        '<div style="grid-column:1/-1;border-bottom:0"><span>更新内容</span>支持不在册资产上报、资产备注；盘盈拆分为在册 / 不在册</div>'+
-      '</div>'+
-      '<div class="dialog-btns"><button type="button" class="btn primary" data-action="close-dialog">关闭</button></div>');
-    return;
-  }
   if(a==='check-update'){
     openDialog('<h3>系统更新</h3><div class="upd-wait" style="margin:2px 0 18px"><i></i>正在检查更新…</div>'+
       '<div class="dialog-btns"><button type="button" class="btn gray">请稍候</button></div>');
@@ -2932,11 +2921,12 @@ deviceDoc('home','首页','按当前学校身份发起业务。',[
  ['进入设置','查看当前学校、设备版本或退出登录。','返回时回到首页。'],
  ['办理盘点','仅进入已分派任务。所有设备端账号均无创建或发布入口。','PC 负责建单和分派。']
 ],'加载失败提示重试。','学校名称与业务数据使用同一登录身份。主校更名保留原有台账、盘点记录和历史单据，两校数据相互隔离。','首页只展示盘点、入库、出库、设置四个业务入口。分别登录两校，核对选择页、首页和设置页的校名一致，切换回主校仍能查看原有记录。右上角无“设备端”按钮。','system');
-deviceDoc('setting','设置','管理当前设备的版本与登录状态。',[
+deviceDoc('setting','设置','核对登录学校和设备版本。“当前版本”只读展示版本号，点击“更新系统”可检查更新。',[
  ['核对学校','查看当前登录学校，校名与首页一致。主校显示为“福州市附属第二小学”。','联网原型通过设置页的 PC 端入口打开对应学校的盘点页面。'],
- ['查看版本','进入版本信息或检查更新，关闭后返回设置。','版本信息取原型配置。'],
+ ['当前版本','左侧显示“当前版本”，右侧显示设备版本号，与“当前学校”同为只读信息行。','整行无箭头、无按压反馈。点击不弹窗、不跳转、不触发更新检查，键盘导航跳过此行。'],
+ ['更新系统','点击“更新系统”打开“系统更新”弹窗。检查完成后展示检查结果、版本号及发布日期。','点击“我知道了”关闭弹窗，返回设置页。'],
  ['退出','打开确认框，取消保留身份，确认返回登录页。','不修改单据。']
-],'检查更新仅模拟等待和反馈，不安装应用。','版本、发布日期和登录态相互独立。','打开版本信息再关闭，取消退出后仍可返回首页。','system');
+],'检查更新仅模拟等待和反馈，不安装应用。','版本号与发布日期取自设备配置。查看当前版本不产生更新检查事件。','点击“当前版本”的标题、版本号和空白区域均停留在设置页。使用 Tab 键跳过只读行，触发“更新系统”后可查看检查结果。关闭后登录状态不变。','system');
 for(const [op,[from,to,rule]] of Object.entries(deviceFlows)){
   const label=D.names[op],status=from+' → '+to;
   if(op==='in'){
@@ -3072,12 +3062,11 @@ const popupRules={
  '新增入库':['核对不在册实物、入库仓库、数量及备注。','默认数量为 1，离线仅记录处理动作与备注，正式入库由 PC 处理。','保存后可核对操作记录，正式库存不增加。'],
  '新增出库':['选择盘亏核销、报废或其他原因，备注选填。','离线仅记录动作及备注，正式出库由 PC 处理。','确认后核对处理标记，正式库存不减少。'],
  '忽略':['核对差异对象，原因选填。','离线保存忽略标记和说明，不删除源资产。','取消后不写入标记，保存后可查看说明。'],
- '版本信息':['查看当前版本及发布信息。','只读，关闭后返回设置。','版本与应用配置一致。'],
- '系统更新':['展示检查中状态。','模拟检查结束后展示最新版本。','关闭后不改变当前登录身份。'],
+ '系统更新':['点击设置页的“更新系统”，展示“正在检查更新”。','模拟检查结束后展示最新版本号及发布日期。','版本号与设置页“当前版本”一致，关闭后不改变当前登录身份。'],
  '退出登录':['确认是否退出当前设备。','取消保留当前会话，确认后显示登录页。','确认退出后须重新登录才能办理。']
 };
 for(const [title,[review,action,accept]] of Object.entries(popupRules)){
-  const system=['版本信息','系统更新','退出登录'].includes(title);
+  const system=['系统更新','退出登录'].includes(title);
   deviceDoc('dialog-'+title,title,'在当前'+(system?'设置':'任务')+'上下文完成「'+title+'」。',[
     ['核对',review,'保留来源页。'],['处理',action,'关闭 PRD 不触发业务操作。']
   ],system?'版本检查只模拟交互，不进行安装。':'无权操作或任务状态变化时禁止覆盖已有结果。取消不得变更业务数据。',system?'使用应用版本与当前登录状态。':'以当前任务和选中记录为操作范围。离线演示处理结果与服务端台账隔离。',accept,system?'system':'task');
