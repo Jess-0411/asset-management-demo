@@ -21,7 +21,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .topbar{flex:none;min-height:62px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px 12px;background:linear-gradient(128deg,#2dcc8d,#0e9d6b);color:#fff;position:relative;z-index:9}
 .topbar h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px;max-width:58%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar .back{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:rgba(255,255,255,.16);border-radius:12px;color:#fff;display:grid;place-items:center;cursor:pointer}
-.topbar .ver{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.8}
 .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 28px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
@@ -35,11 +34,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .hl{display:inline-block;background:#f4fae6;border:1px solid #e1edc4;color:#7f9a37;border-radius:6px;padding:3px 8px;font-size:11px}
 .note-box{background:#f6f9f7;border:1px dashed #d6e4dc;border-radius:12px;padding:12px;font-size:12px;color:var(--sub);line-height:1.7}
 /* home */
-.summary-card{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 10px;margin-bottom:14px}
-.summary-card .sc-item{text-align:center;position:relative}
-.summary-card .sc-item+.sc-item:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
-.summary-card b{display:block;font-size:27px;font-weight:800;color:var(--ink);line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.3px}
-.summary-card span{display:block;font-size:12px;color:var(--muted);margin-top:7px}
+.home-page{min-height:100%;display:flex;flex-direction:column}
+.home-school{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:auto;padding:24px 12px 2px;font-size:14px;line-height:1.6;letter-spacing:.5px;color:var(--sub);text-align:center;overflow-wrap:anywhere}
+.home-school:before,.home-school:after{content:'';width:28px;height:1px;background:#c8dcd4;flex:none}
+a.set-row{text-decoration:none}
+.topbar:has(.home-title){justify-content:space-between;gap:6px;padding-inline:14px}
+.topbar .home-title{max-width:none;font-size:clamp(14px,4.9vw,19px);white-space:normal;text-align:left;line-height:1.4}
+.topbar .home-title+.top-acts{position:static;transform:none;flex:none;white-space:nowrap}
 .module-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow);margin-bottom:14px}
 .module{min-height:150px;border:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;position:relative;padding:12px}
 .module:nth-child(odd){border-right:1px solid var(--line)}
@@ -87,6 +88,10 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;margin-bottom:4px}
 .tabs::-webkit-scrollbar{display:none}
 .tabitem{flex:none;border:0;background:none;padding:10px 6px 12px;font-size:12px;color:var(--muted);position:relative;cursor:pointer;white-space:nowrap}
+@media(max-width:365px){
+  .tabs{gap:1px;justify-content:space-between}
+  .tabitem{padding-inline:2px}
+}
 .tabitem.active{color:var(--green-deep);font-weight:700}
 .tabitem.active:after{content:"";position:absolute;left:6px;right:6px;bottom:-1px;height:3px;border-radius:3px;background:var(--green-deep)}
 .asset{border-bottom:1px solid var(--line);padding:12px 0;position:relative}
@@ -159,6 +164,9 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .dasset .kv b{color:var(--ink);font-weight:600}
 .dasset .da-img{width:78px;height:66px;border-radius:8px;background:#f1f4f6;display:grid;place-items:center;color:#c7d0d8;flex:none}
 .dasset .da-ops{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.dasset .da-note{flex-wrap:nowrap;align-items:baseline;line-height:1.6;font-size:12.5px;color:var(--sub)}
+.da-note .btn{flex:none}
+.da-note-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .dasset .deal-line{color:#0c8d61}
 .dasset .deal-line b{color:#0c8d61}
 .dasset .btn.sm{min-height:30px;padding:5px 9px;font-size:12px}
@@ -180,13 +188,26 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .sess-stats div{flex:1;background:rgba(255,255,255,.16);border-radius:10px;padding:9px 4px;text-align:center}
 .sess-stats b{display:block;font-size:20px}
 .sess-stats span{font-size:11px;opacity:.9}
-.scan-box{display:flex;gap:8px;margin-bottom:12px}
-.scan-box input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;outline:none;min-width:0}
-.btn.scan-go{background:var(--green);border-color:var(--green);color:#fff;padding:0 16px}
-.srec{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srec .sr-heading,.srec .sr-meta,.dasset .kv,.dasset .da-head h4{min-width:0;overflow-wrap:anywhere}
+.btn.gain-edit{border-color:#bce8d7;color:var(--green-deep);background:#f1fbf7;white-space:nowrap}
+.srec .btn.gain-edit{flex:none;min-height:32px}
+.srec .sr-heading{grid-row:1;grid-column:2;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.srec .sr-heading h4{margin:0}
+.srec .sr-meta{grid-column:2/-1;display:flex;align-items:baseline;gap:2px 9px;flex-wrap:wrap;line-height:1.5}
+.srec .sr-meta span{color:var(--sub);font-variant-numeric:tabular-nums}
+.srec .sr-meta time{white-space:nowrap}
+.srec{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:1px 9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.sess-hero+.card h3{margin-bottom:6px}
+.scroll:has(.scan-actions){padding-bottom:0}
+.scan-actions{display:grid;gap:10px;padding:6px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+@media(max-height:790px){
+  .scan-actions{position:sticky;bottom:0;grid-template-columns:1fr 1fr;background:var(--bg);padding-top:10px}
+  .scroll:has(.scan-actions){scroll-padding-bottom:64px}
+}
 .srec:last-child{border-bottom:0}
-.srec .sr-ico{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:16px}
-.srec .sr-main{flex:1;min-width:0}
+.srec .sr-ico{grid-row:1;grid-column:1;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:16px}
+.srec .sr-main{display:contents}
+.srec>.btn,.srec>.sr-tag{grid-row:1;grid-column:3}
 .srec h4{margin:0 0 3px;font-size:14px;font-weight:700}
 .srec p{margin:0;font-size:12px;color:var(--muted)}
 .srec .sr-tag{font-size:11px;padding:3px 8px;border-radius:8px;white-space:nowrap;font-weight:700}
@@ -248,8 +269,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fafcfb;border-radius:10px;padding:9px 10px;font-size:13px;color:var(--ink);outline:none;min-height:40px}
 .field textarea{min-height:68px;resize:none}
 /* 备注弹窗计数 */
+#dialog:has(#note-form) h3{position:relative;margin-bottom:16px}
+#dialog:has(#note-form) h3 .prd-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--sub)}
+#note-form .field{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin-bottom:14px}
+#note-form label{padding-top:10px}
 .cnt-wrap{position:relative}
-.cnt-wrap textarea{padding-bottom:24px}
+.cnt-wrap textarea{display:block;min-height:126px;line-height:1.55;font-family:inherit;padding-bottom:26px;overflow-wrap:anywhere}
+.cnt-wrap textarea:focus{border-color:var(--green)}
 .cnt{position:absolute;right:11px;bottom:9px;font-size:11px;color:#9aa5b1;pointer-events:none;letter-spacing:.2px}
 /* 选择行（点击进入子页面） */
 .pick-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1px solid var(--line);background:#fafcfb;border-radius:10px;padding:9px 10px;min-height:40px;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
@@ -288,18 +314,29 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .lg-logo{width:96px;height:96px;margin-bottom:18px;filter:drop-shadow(0 8px 16px rgba(18,168,116,.18))}
 .lg-title{margin:0 0 30px;font-size:21px;font-weight:800;color:#1b2228;letter-spacing:.4px;text-align:center}
 .lg-foot{margin-top:auto;padding:0 0 30px;font-size:11.5px;color:#b3bec7;letter-spacing:.4px;text-align:center}
-.lg-field{position:relative;width:100%;margin-bottom:16px}
-.lg-field input{width:100%;height:48px;border:0;border-radius:6px;background:#e9eff9;padding:0 44px 0 14px;font-size:15px;color:#1b2228;outline:none;font-family:inherit}
+.lg-field{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:8px;font-size:15px;width:100%;margin-bottom:16px}
+.lg-field input{width:100%;height:48px;border:0;border-radius:8px;background:var(--bg);padding:0 12px;font-size:15px;color:var(--ink);font-family:inherit}
+.lg-field input:focus{outline:2px solid var(--green)}
+#lg-pwd{padding-right:44px}
 .lg-field input::placeholder{color:#9aa5b1}
 .lg-field .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:#9db0c6;display:grid;place-items:center;cursor:pointer}
 .lg-forgot{width:100%;text-align:right;font-size:13px;color:#9aa5b1;background:none;border:0;padding:0 0 38px;cursor:pointer;font-family:inherit}
 .lg-btn{width:100%;height:50px;border:0;border-radius:6px;background:#2ec08d;color:#fff;font-size:17px;font-weight:600;cursor:pointer;font-family:inherit}
 .lg-btn:active{background:#26ab7d}
-.lg-agree{display:flex;gap:8px;align-items:flex-start;margin-top:20px;font-size:12px;color:#8b95a1;line-height:1.7;text-align:left;width:100%}
-.lg-check{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid #c9d4df;background:#fff;margin-top:2px;cursor:pointer;padding:0;display:grid;place-items:center}
-.lg-check.on{background:#2ec08d;border-color:#2ec08d;color:#fff}
-.lg-agree .lk{color:#2ec08d;text-decoration:none;cursor:pointer}
-.lg-tip{width:100%;text-align:center;margin-top:22px;font-size:12px;color:#b3bcc6}
+.lg-school{width:100%;margin:auto 0;text-align:center;padding-bottom:12vh}
+.lg-school h2{font-size:18px;letter-spacing:.5px;margin:0 0 26px}
+.school-strip{display:flex;align-items:flex-start;justify-content:center;position:relative;overflow:hidden;margin:0 -18px 34px;touch-action:pan-y}
+.school-option,.school-step,.school-return{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.school-option{flex:none;width:32%;min-width:0;padding:4px;text-wrap:balance;overflow-wrap:anywhere;line-height:1.5;font-size:13px;color:#798680}
+.school-option svg{display:block;width:clamp(48px,16vw,62px);height:auto;margin:0 auto 5px;border-radius:50%;background:#f1f4f5;color:#b6c3ca}
+.school-option[aria-pressed=false] svg{margin-block:calc(40px - clamp(24px,8vw,31px)) calc(45px - clamp(24px,8vw,31px))}
+.school-option[aria-pressed=true]{font-size:16px;color:var(--ink);font-weight:600}
+.school-option[aria-pressed=true] svg{width:80px;height:80px;margin:0 auto 5px;color:white;background:linear-gradient(140deg,#24d98c,#129b89)}
+.school-step{width:36px;height:44px;padding:0;position:absolute;top:22px;display:grid;place-items:center;color:var(--green-deep)}
+.school-step svg{border-radius:50%;width:23px;height:23px;background:var(--bg);padding:3px}
+.school-step.prev{left:-4px}
+.school-step.next{right:-4px}
+.school-return{display:block;width:100%;height:46px;margin-top:6px;font-size:14px;color:#75857f}
 /* 设置 */
 .set-hero{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #edf1f4;border-radius:14px;padding:16px 15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,60,90,.04)}.set-hero .sh-logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(145deg,#54e0c8,#12a897);display:grid;place-items:center;color:#fff;flex:none}
 .set-hero h2{margin:0;font-size:15px;font-weight:700;color:#1f2b36;line-height:1.35}
@@ -326,13 +363,22 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 #device-prd .prd-t{min-width:570px;font-size:13px}
 #device-prd .prd-t td:nth-child(3){width:34%}
 #device-prd .prd-t td:last-child{width:25%}
+#device-prd .gain-prd-examples .prd-t{min-width:0;table-layout:fixed;margin:8px 0}
+#device-prd .gain-prd-examples .prd-t :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:6px}
+#device-prd .gain-prd-examples .prd-t :is(th,td):first-child{width:42%}
+#device-prd .gain-prd-examples .prd-t :is(th,td):last-child{width:58%}
+#device-prd .out-prd-rules .prd-t{min-width:0;table-layout:fixed}
+#device-prd .out-prd-rules .prd-t :is(th,td):first-child{width:42%;white-space:normal}
+#device-prd .out-prd-rules .prd-t :is(th,td):last-child{width:5em;text-align:center;white-space:normal}
 #screen .choicePage header .prd-btn{left:auto;right:8px;top:50%;transform:translateY(-50%);height:26px;width:42px}
 #screen .login>.prd-btn{position:absolute;right:14px;top:16px}
 #dialog h3 .prd-btn{margin-left:10px}
 #screen .dateSheet header .prd-btn{font-size:12px;align-self:center}
 
 .top-acts{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;z-index:2}
-.top-acts .ver{position:static;transform:none;right:auto;top:auto}
+.topbar:has(.capsule){display:grid;grid-template-columns:minmax(40px,1fr) auto minmax(115px,1fr);gap:7px;padding-inline:12px}
+.topbar:has(.capsule) h1{grid-column:2;max-width:none;font-size:clamp(16px,4.8vw,19px)}
+.topbar:has(.capsule) .top-acts{position:static;grid-column:3;justify-self:end;transform:none}
 .top-acts .capsule{position:static;transform:none;right:auto;top:auto}
 .prd-btn{height:20px;padding:0 6px;border-radius:5px;border:1px solid #e8edf0;background:#fff;color:#b6c0c8;font-size:9px;font-weight:700;letter-spacing:.7px;line-height:1;cursor:pointer;font-family:inherit;display:grid;place-items:center;opacity:.85}
 .prd-btn:hover{color:#4f8a6f;border-color:#cbe0d5;opacity:1}
@@ -404,6 +450,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .wizard-foot .btn{flex:1}
 .toast{position:absolute;left:50%;bottom:32px;transform:translate(-50%,16px);background:rgba(28,44,39,.94);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;z-index:60;opacity:0;pointer-events:none;transition:.2s;max-width:84%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.screen:has(.dbottom,.sess-hero) .toast{width:max-content;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 .screen.picking .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 @media(max-width:520px){
   body{padding:0;display:block;background:var(--bg)}
@@ -413,13 +460,41 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   .scroll{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 }
 </style>
-<style id="business">.module-grid{gap:10px;background:none;border:none;box-shadow:none;overflow:visible}
-.module-grid .module:nth-child(n){border:1px solid #e6eeeb;border-radius:16px;box-shadow:0 3px 9px #15453305;min-height:clamp(98px,15.5vh,139px);gap:7px;padding:10px}
+<style id="business">.screen.reset-mode{background:#fff}
+.reset-mode .topbar.light{border:0;min-height:48px;padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px}
+.reset-mode .topbar h1{color:#151515;font-size:18px;letter-spacing:0}
+.reset-mode .topbar .back{left:4px;width:44px;height:44px;color:#343434}
+.reset-mode .scroll{padding:0 5% calc(28px + env(safe-area-inset-bottom,0px))}
+.reset-form{display:flex;flex-direction:column;min-height:100%;padding-top:12px;color:#333}
+.reset-line{display:grid;grid-template-columns:4em minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid #dedede;font-size:15px}
+.reset-line+.reset-line{margin-top:20px}
+.reset-line:focus-within{border-color:var(--green)}
+.reset-line label{font-weight:500}
+.reset-line input{min-width:0;width:100%;height:46px;padding:0;background:transparent;color:inherit;border:0;outline:0;font:inherit;font-size:16px}
+.reset-line input::placeholder{color:#8a8a8a;font-size:15px}
+.reset-line button{height:44px;border:0;padding:0;background:transparent;font:inherit;color:#0da875;cursor:pointer}
+.reset-line .reset-eye{width:40px;display:grid;place-items:center;color:#b8c0bf}
+.reset-line input[type=text]+.reset-eye{color:var(--green-deep)}
+.reset-line .send-code:disabled{cursor:default;color:#889491}
+.reset-help,.reset-error{font-size:13px;line-height:1.65;margin:12px 0;color:#77827e}
+.reset-error{color:#c23c38;margin:0 0 16px}
+.reset-help:empty,.reset-error:empty{display:none}
+.reset-confirm{margin-top:auto;width:100%;height:46px;flex:none;border:none;border-radius:5px;font-weight:600;font-family:inherit;font-size:17px;color:#fff;background:var(--green);cursor:pointer}
+.reset-confirm:disabled{background:#ccc;cursor:default}
+.reset-mode .toast{width:max-content;bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+.login-mode .toast{width:max-content;top:calc(30px + env(safe-area-inset-top,0px));bottom:auto}
+@media(max-width:360px){
+  .reset-line{font-size:14px;gap:6px}
+  .reset-line input::placeholder{font-size:14px}
+  .reset-line .send-code{font-size:13px}
+}
+.module-grid{gap:12px;background:none;border:none;box-shadow:none;overflow:visible}
+.module-grid .module:nth-child(n){border:1px solid #e6eeeb;border-radius:16px;box-shadow:var(--shadow);min-height:clamp(112px,min(44vw,22vh),184px);gap:10px;padding:12px}
 .module-grid .module:active{transform:scale(.97);background:#effbf6}
 .module-grid .module:focus-visible{outline:2px solid var(--green)}
-.module-grid .m-icon{display:block;width:clamp(44px,6.7vh,56px);aspect-ratio:1}
+.module-grid .m-icon{display:block;width:clamp(46px,min(17vw,9vh),68px);aspect-ratio:1}
 .m-icon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #12346313)}
-.module-grid .module span.label{font-size:15px;font-weight:600;color:#243932}
+.module-grid .module span.label{font-size:16px;font-weight:600;color:#243932}
 .bz{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
 .bzCard{background:white;padding:15px;border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px}
 .bzCard h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
@@ -485,7 +560,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 .cpSummary,.cpTotal{width:100%;font-size:14px}
 .cpTotal,.cpTotal button{display:flex;align-items:center;gap:7px;justify-content:space-between}
 .cp-asset .cpSearch{margin:0;padding:8px 16px 12px}
-.top-acts [data-shared-return]{color:inherit;font-size:12px;text-decoration:none;padding:4px}
 .cp-asset .cpBody{padding:15px 16px}
 .cpBody .cpAsset{position:relative;display:flex;text-align:left;align-items:flex-start;gap:14px;background:white;box-shadow:0 3px 9px #36484a08;padding:18px 14px 17px 16px;border-radius:12px;margin-bottom:14px;width:100%;font-size:14px}
 .cpInfo{display:grid;flex:1;min-width:0;gap:6px}
@@ -563,6 +637,24 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
 @media(prefers-reduced-motion:reduce){.bzBeam:after{animation:none;top:50%}}
 .bzTabs button:disabled,.bzFooter button:disabled{opacity:.5}
 #bzResult{scroll-margin-top:58px}
+/* Outbound reads arrive directly from the device trigger. */
+.outList h3{margin-bottom:0}
+.outList .assetSummary>.btn+div{grid-template-columns:5.5em minmax(0,1fr) auto;align-items:start;padding-right:43px}
+.outList .outState{padding:2px 6px;border-radius:6px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--green-soft);color:var(--green-deep)}
+.outList .outState[data-status="已领用"]{background:#eaf2ff;color:#2c61a4}
+.outList .outState[data-status="已借用"]{background:#f2edff;color:#6750a6}
+.outList .outAdd{margin-left:auto;min-height:38px;display:inline-flex;align-items:center;gap:3px;padding:0 9px;border:0;border-radius:10px;background:var(--green-soft);color:var(--green-deep);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.outAdd span{font-size:19px;line-height:1}
+.outList .bzActions{border-top:1px solid var(--line);margin-top:10px;padding:8px 0}
+.outList .bzActions .btn{height:32px;padding:0 10px}
+.outList #bzCounts{font-size:clamp(12px,3.8vw,14px);line-height:1.7;font-variant-numeric:tabular-nums}
+.outErrors{background:#fff6ec;border-radius:10px;color:#994914;font-size:13px;margin:0 0 10px}
+.outErrors summary{cursor:pointer;padding:12px;display:flex;align-items:center;font-weight:600;list-style:none}
+.outErrors summary::-webkit-details-marker{display:none}
+.outErrors summary:before{content:'!';border:1.5px solid;border-radius:50%;width:14px;height:14px;line-height:14px;text-align:center;margin-right:7px}
+.outErrors summary:after{content:'';margin-left:auto;width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg)}
+.outErrors[open] summary:after{transform:rotate(225deg)}
+.outErrors .bzError{padding:9px 0;margin:0 12px;line-height:1.55;border-radius:0;background:none;border-top:1px solid #f4decc}
 </style>
 </head>
 <body>
@@ -572,7 +664,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
     <main class="scroll" id="app"></main>
     <div class="mask" id="mask"></div>
     <div class="dialog" id="dialog"></div>
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status"></div>
   </div>
 </div>
 <script id="domain">(function (root, factory) {
@@ -588,6 +680,14 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   function assert(test, message) { if (!test) throw new Error(message); }
   function text(value) { return String(value == null ? '' : value).trim(); }
   function validCode(code) { return /^[\x21-\x7e]{1,64}$/.test(code); }
+  // The scan is immutable. Only the initial text and the editor capacity depend on it.
+  function scannedGainNote(gain) {
+    if (!gain?.raw || !['rfid', 'barcode'].includes(gain.source)) return '';
+    return (gain.source === 'rfid' ? 'EPC编码：' : '标签编码：') + gain.raw;
+  }
+  function stocktakeNoteLimit(gain) {
+    return 50 + scannedGainNote(gain).length;
+  }
   function assetSummary(state) {
     const assets = state.assets.filter(asset => asset.school === state.school);
     const active = assets.filter(asset => asset.status !== '已出库');
@@ -622,16 +722,24 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
   }
   function assignEpc(s) {
     const seq = s.epcSequence ||= {};
+    const used = new Map();
     for (const a of s.assets) {
       const key = 'org:' + a.school;
-      seq[key] = Math.max(seq[key] || 10000, /^\d+$/.test(a.epc) ? Number(a.epc) : 0);
+      // Preserve external EPCs verbatim. Padded and long chip identifiers are not counters.
+      seq[key] = Math.max(seq[key] || 10000, /^[1-9]\d{0,14}$/.test(a.epc) ? Number(a.epc) : 0);
+      if (!used.has(key)) used.set(key, new Set());
+      used.get(key).add(a.code).add(a.rfid).add(a.epc);
     }
-    for (const a of s.assets) if (!a.epc) a.epc = String(++seq['org:' + a.school]);
+    for (const entry of s.history || []) used.get('org:' + entry.school)?.add(entry.old);
+    for (const a of s.assets) if (!a.epc) {
+      const key = 'org:' + a.school;
+      do { a.epc = String(++seq[key]); } while (used.get(key).has(a.epc));
+    }
     return s;
   }
   function nextCode(s) {
     let i = s.assets.filter(a=>a.school===s.school).length;
-    while (resolve(s,String(++i).padStart(6,'0')).kind !== 'unknown') {}
+    while (resolve(s,String(++i).padStart(6,'0'),'rfid').kind !== 'unknown') {}
     return String(i).padStart(6,'0');
   }
   function resolve(state, raw, source) {
@@ -708,8 +816,13 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
         assert(validCode(code), '标签编码须为1至64位可打印ASCII字符');
         assert(text(item.name) && text(item.category), '每件入库资产须填写名称和分类');
         assert(Number.isFinite(Number(item.value)) && Number(item.value) >= 0, '资产价值须为非负金额');
-        assert(resolve(s, code, 'barcode').kind === 'unknown', '编码 ' + code + ' 已存在或已失效，禁止重复入库');
+        assert(resolve(s, code, 'rfid').kind === 'unknown', '编码 ' + code + ' 已存在或已失效，禁止重复入库');
         const a = { id: uid('asset'), school: s.school, code, name: text(item.name), category: text(item.category), value: Number(item.value), status: '闲置中', location: text(form.location), department: text(form.department), admin: text(form.admin), user: '', useDepartment: '', revision: 1 };
+        if (!device && item.epc) {
+          const epc = text(item.epc);
+          assert(validCode(epc) && epc !== code && resolve(s,epc,'rfid').kind === 'unknown', 'EPC 标签无效、已占用或已失效，禁止重复入库');
+          a.epc = epc;
+        }
         for (const key of ['brand','model','unit','serial','position','expires','source','purchaseDate','voucher','supplier','remark','images']) if (form[key]) a[key]=clone(form[key]);
         s.assets.push(a); assignEpc(s); changes.push({ before: null, after: clone(a) });
       } else {
@@ -850,7 +963,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Micros
     } else throw new Error('该复核结论无需生成业务单据');
     s.tasks.find(t => t.id === taskId).reviews[key].billId = billId; return s;
   }
-  return { deviceTransact, assignEpc, nextCode, names, allowed, clone, uid, now, seed, assetSummary, migrateLabels, validCode, resolve, changeLabel, transact, confirmOut, newTask, scope, startTask, collect, inventoryRows, submitTask, review, completeTask, cancelTask, handleDifference };
+  return { deviceTransact, assignEpc, nextCode, names, allowed, clone, uid, now, seed, assetSummary, migrateLabels, validCode, scannedGainNote, stocktakeNoteLimit, resolve, changeLabel, transact, confirmOut, newTask, scope, startTask, collect, inventoryRows, submitTask, review, completeTask, cancelTask, handleDifference };
 });
 </script>
 <script>
@@ -932,7 +1045,7 @@ const refreshCounts=t=>{
   t.gainIn=t.assets.filter(a=>a.status==='盘盈'&&a.gainType==='在册').length;
   t.gainOut=t.assets.filter(a=>a.status==='盘盈'&&a.gainType!=='在册').length;
   t.lossN=t.assets.filter(a=>a.status==='盘亏').length;
-  t.expected=t.assets.length;
+  t.expected=t.assignedCount??(t.assets.length-t.gainN);
 };
 tasks.forEach(refreshCounts);
 
@@ -951,11 +1064,54 @@ const ASSET_GROUPS=[['默认',null],['按存放地','location'],['按所属部�
 const state={stack:[{name:'login'}],taskFilter:'进行中',taskSearch:'',assetTab:'未盘',assetGroup:'默认',assetSearch:'',groupPick:'',feedback:'',pendingId:'',pendingOp:'',selOpen:false,pendingTaskId:'',prdDetail:false,
   scanSession:null,suspectLoss:null,
   gainDraft:{name:'',category:'',location:'',department:''},pkSel:'',deptParent:'',deptQuery:'',
-  login:{account:'14066330081',pwd:'12345678',agree:false,showPwd:false}};
+  login:{account:'14066330081',pwd:'12345678',showPwd:false,schools:[],schoolIndex:0}};
+const offlineSchools=[{id:'main',name:'示范学校'},{id:'qishan',name:'烟台市芝罘区奇山小学'}];
+// Keep ledger keys and X-Asset-School unchanged for existing sessions and saved stocktakes.
+function deviceSchoolName(name){
+  return name===offlineSchools[0].name?'福州市附属第二小学':name;
+}
+const mainSchoolSeed=JSON.stringify({tasks,pool});
+function enterOfflineSchool(school){
+  state.orgName=school.name;
+  state.schoolId=school.id;
+  const seed=JSON.parse(mainSchoolSeed);
+  if(school.id==='qishan'){
+    seed.tasks=[{...seed.tasks[0],id:'qishan-1',name:'奇山小学教学设备盘点',order:'PD-QS-001',owner:'王老师',assets:makeAssets('qs',8,0,9101,0,0)}];
+    seed.pool=[];
+  }
+  tasks.splice(0,tasks.length,...seed.tasks);
+  tasks.forEach(refreshCounts);
+  pool.splice(0,pool.length,...seed.pool);
+  ledger=offlineLedger();
+  const saved=restoreOfflineGains();
+  finishLogin();
+  if(!saved)toastMsg('旧记录转换未保存，请释放存储空间后重新登录');
+}
+function finishLogin(){
+  Object.assign(state.login,{pwd:'',showPwd:false,schools:[],schoolIndex:0});
+  toast.classList.remove('show');
+  reset('home');
+}
+function leaveSchool(){
+  closeDialog();
+  ledger=draft=undefined;
+  Object.assign(state.login,{pwd:'',showPwd:false,schools:[],schoolIndex:0});
+  Object.assign(state,{orgName:'',schoolId:'',assetTab:'未盘',feedback:'',assetSearch:'',assetGroup:'默认',groupPick:'',pendingId:'',pendingTaskId:'',pendingOp:'',selOpen:false,
+    scanSession:null,suspectLoss:null,gainDraft:{name:'',category:'',location:'',department:''}});
+  tasks.length=pool.length=0;
+  reset('login');
+}
 const current=()=>state.stack[state.stack.length-1];
 const getTask=id=>tasks.find(t=>t.id===id);
 function go(name,data){state.stack.push({name,data:data||{}});state.assetTab='未盘';state.feedback='';render();app.scrollTop=0;}
-function back(){if(state.stack.length>1){state.stack.pop();state.assetTab='未盘';render();}}
+function back(){
+  if(state.stack.length<=1)return;
+  const prev=state.stack.pop();
+  if(prev.name==='start')state.scanSession=null;
+  state.assetTab=prev.data?.previousTab||'未盘';
+  render();
+  if(prev.data?.previousScroll!=null)app.scrollTop=prev.data.previousScroll;
+}
 function reset(name){state.stack=[{name}];render();app.scrollTop=0;}
 function toastMsg(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>toast.classList.remove('show'),2200);}
 function openDialog(html){dialog.innerHTML=html;attachDialogPrd();mask.classList.add('open');dialog.classList.add('open');}
@@ -968,18 +1124,37 @@ function renderHeader(){
   if(p.name==='login'){topbar.style.display='none';topbar.innerHTML='';return;}
   topbar.style.display='';
   const light=['tasks','task','start','gainreport','pickcat','pickloc','pickdept','setting'].indexOf(p.name)>=0;
-  topbar.classList.toggle('light',p.name==='setting');
-  const titles={home:'资产管理系统',tasks:'盘点任务',task:'盘点任务详情',report:'盘点报告',start:'开始盘点',
-    gainreport:'不在册资产上报',pickcat:'选择资产类型',pickloc:'选择存放地',pickdept:'选择部门',people:'选择人员',setting:'设置'};
+  topbar.classList.toggle('light',['setting','forgot','setPassword'].includes(p.name));
+  const titles={forgot:'忘记密码',setPassword:'设置密码',home:DEVICE.name,tasks:'盘点任务',task:'盘点任务详情',report:'盘点报告',start:'开始盘点',
+    gainreport:state.gainDraft.gainId?'完善信息':'不在册资产上报',pickcat:'选择资产类型',pickloc:'选择存放地',pickdept:'选择部门',people:'选择人员',setting:'设置'};
   const title=titles[p.name]||'资产盘点';
   const right='<div class="top-acts"><button type="button" class="prd-btn" data-action="prd" title="产品开发规则">PRD</button>'+
-    (p.name==='home'?'<span class="ver">设备端</span>':light?'<div class="capsule"><i data-action="capsule">•••</i><i data-action="capsule">◎</i></div>':'')+
+    (light?'<div class="capsule"><i data-action="capsule">•••</i><i data-action="capsule">◎</i></div>':'')+
     '</div>';
-  topbar.innerHTML=(p.name==='home'?'':'<button class="back" data-action="back">'+ic('arrow',20)+'</button>')+
-    '<h1>'+E(title)+'</h1>'+right;
+  topbar.innerHTML=(p.name==='home'?'':'<button class="back" data-action="back" aria-label="返回">'+ic('arrow',20)+'</button>')+
+    (p.name==='home'?'<h1 class="home-title">':'<h1>')+E(title)+'</h1>'+right;
+}
+function chooseLoginSchool(schools){
+  Object.assign(state.login,{schools,schoolIndex:0,showPwd:false});
+  toast.classList.remove('show');
+  reset('login');
+}
+function schoolPage(){
+  const {schools,schoolIndex}=state.login;
+  const options=schools.map(({id,name},i)=>{
+    const symbol=id==='main'?'<path d="M43 18 20 30v48l23-12zM53 18l23 12v48L53 66z"/>':
+      '<path d="M10 39 48 20l38 19-38 19zM24 51l24 12 24-12v14c-15 11-33 11-48 0zM80 46l4-2v20h-4z"/>';
+    return '<button type="button" class="school-option" data-action="select-school" data-school-id="'+E(id)+'" aria-pressed="'+(i===schoolIndex)+'" style="transform:translateX('+((schools.length-1)/2-schoolIndex)*100+'%)">'+
+      '<svg viewBox="0 0 96 96" aria-hidden="true" fill="currentColor">'+symbol+'</svg>'+E(deviceSchoolName(name))+'</button>';
+  }).join('');
+  const step=(n,c,label)=>'<button type="button" class="school-step '+c+'" aria-label="'+label+'" data-action="school-step" data-step="'+n+'">'+ic(n<0?'arrow':'chev',18)+'</button>';
+  return '<div class="login">'+devicePrdButton('login')+'<form class="lg-school" id="school-form"><h2>选择学校</h2>'+
+    '<div class="school-strip">'+options+(schoolIndex>0?step(-1,'prev','上一所学校'):'')+(schoolIndex<schools.length-1?step(1,'next','下一所学校'):'')+'</div>'+
+    '<button type="submit" class="lg-btn">登录</button><button type="button" class="school-return" data-action="school-return">返回</button></form></div>';
 }
 function loginPage(){
   const s=state.login;
+  if(s.schools.length)return schoolPage();
   const eye=s.showPwd
     ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 19.5 19.5 4.5"/></svg>'
     : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
@@ -991,28 +1166,24 @@ function loginPage(){
     '</svg>'+
     '<h2 class="lg-title">'+DEVICE.name+'</h2>'+
     '<form id="login-form" style="width:100%">'+
-      '<div class="lg-field"><input id="lg-account" value="'+E(s.account)+'" placeholder="请输入手机号" inputmode="numeric" autocomplete="username"></div>'+
-      '<div class="lg-field"><input id="lg-pwd" type="'+(s.showPwd?'text':'password')+'" value="'+E(s.pwd)+'" placeholder="请输入密码" autocomplete="current-password">'+
-        '<button type="button" class="eye" data-action="toggle-pwd">'+eye+'</button></div>'+
-      '<button type="button" class="lg-forgot" data-action="forgot-pwd">忘记密码</button>'+
+      (deviceRequest?'':'<div class="lg-field"><label for="lg-account">手机号</label><input id="lg-account" value="'+E(s.account)+'" placeholder="请输入手机号" inputmode="numeric" autocomplete="username"></div>')+
+      '<div class="lg-field"><label for="lg-pwd">'+(deviceRequest?'登录码':'密码')+'</label><input id="lg-pwd" type="'+(s.showPwd?'text':'password')+'" value="'+E(s.pwd)+'" placeholder="'+(deviceRequest?'请输入演示登录码':'请输入密码')+'" autocomplete="current-password">'+
+        '<button type="button" class="eye" aria-label="'+(s.showPwd?'隐藏':'显示')+(deviceRequest?'登录码':'密码')+'" data-action="toggle-pwd">'+eye+'</button></div>'+
+      (deviceRequest?'':'<button type="button" class="lg-forgot" data-action="forgot-pwd">忘记密码</button>')+
       '<button type="submit" class="lg-btn">登录</button>'+
-      '<div class="lg-agree">'+
-        '<button type="button" class="lg-check'+(s.agree?' on':'')+'" data-action="toggle-agree">'+(s.agree?'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':'')+'</button>'+
-        '<div>我已认真阅读，理解并同意<span class="lk" data-action="agreement">《一加壹教育用户协议》《一加壹隐私政策》</span></div>'+
-      '</div>'+
     '</form>'+
     '<div class="lg-foot">设备编号 '+APP.code+' · 版本 '+APP.ver+'</div>'+
   '</div>';
 }
 function homePage(){
-  const mods=[['scan','资产盘点','','tasks'],['in','资产入库','','in'],['out','资产出库','','out'],['lend','资产领用','','consume'],['back','资产退还','','return'],['borrow','资产借用','','borrow'],['restore','资产归还','','restore'],['setting','系统设置','','setting']];
-  const summary=deviceRequest?[459,'133998.00']:localSummary();
-  return '<section class="summary-card"><div class="sc-item"><b>'+summary[0]+'</b><span>资产总数量</span></div><div class="sc-item"><b>'+summary[1]+'</b><span>资产总价值</span></div></section>'+
-  '<div class="module-grid">'+mods.map(([ico,label,tag,act])=>'<button class="module '+(act==='reserved'?'off':'')+'" '+(D.names[act]?'data-biz="open" data-id="'+act+'"':'data-action="'+act+'"')+' data-label="'+label+'"><span class="m-icon '+ico+'">'+homeIcon(ico)+'</span><span class="label">'+label+'</span>'+(tag?'<span class="soon">'+tag+'</span>':'')+'</button>').join('')+'</div>';
+  const mods=[['scan','资产盘点','tasks'],['in','资产入库','in'],['out','资产出库','out'],['setting','系统设置','setting']];
+  return '<div class="home-page"><div class="module-grid">'+mods.map(([ico,label,act])=>'<button class="module" '+(D.names[act]?'data-biz="open" data-id="'+act+'"':'data-action="'+act+'"')+' data-label="'+label+'"><span class="m-icon '+ico+'">'+homeIcon(ico)+'</span><span class="label">'+label+'</span></button>').join('')+'</div>'+
+    '<footer class="home-school">'+E(deviceSchoolName(state.orgName))+'</footer></div>';
 }
 function settingPage(){
   return '<div class="set-hero"><span class="sh-logo">'+ic('setting',24)+'</span><div><h2>'+E(DEVICE.name)+'</h2><p>设备编号 '+E(APP.code)+'</p></div></div>'+
   '<div class="set-group">'+
+    '<div class="set-row"><span class="set-label">当前学校</span><span class="set-val">'+E(deviceSchoolName(state.orgName))+'</span></div>'+
     '<button type="button" class="set-row" data-action="version-info"><span class="set-label">当前版本</span><span class="set-val">'+E(APP.ver)+'</span><span class="arw">'+ic('chev',16)+'</span></button>'+
     '<button type="button" class="set-row" data-action="check-update"><span class="set-label">更新系统</span><span class="set-val">已是最新版本</span><span class="arw">'+ic('chev',16)+'</span></button>'+
   '</div>'+
@@ -1052,18 +1223,31 @@ function opKeyOf(a){
   return '正常';
 }
 function assetCard(a,mode,readonly){
-  const dept=a.department||'--';
+  const unlisted=a.status==='盘盈'&&a.gainType==='不在册';
+  const row=(title,value)=>{
+    const display=unlisted&&['--','—','-'].includes(value)?'':value;
+    return '<div class="kv">'+title+'：<b>'+E(display||(unlisted?'':'--'))+'</b></div>';
+  };
   const isGain=a.status==='盘盈',isLoss=a.status==='盘亏';
   const stBadge=isGain?'<span class="badge warn">盘盈-'+E(a.gainType||'不在册')+'</span>'
     :isLoss?'<span class="badge red">盘亏</span>':'';
   const dealLine=a.deal?'<div class="kv deal-line">处理结果：<b>'+E(a.deal.op)+(a.deal.note?' · '+E(a.deal.note):'')+'</b></div>':'';
-  const noteLine=a.note&&a.note.trim()?'<div class="kv">备注：<b>'+E(a.note)+'</b></div>':'';
+  const note=assetNoteText(a);
   const canNote=!readonly&&(isGain||isLoss||a.status==='已盘');
-  const noteBtn=canNote?'<div class="da-ops"><button class="btn sm" data-action="asset-note" data-id="'+a.id+'">备注</button></div>':'';
-  return '<div class="dasset"><div class="da-main"><div class="da-head"><h4>'+E(a.name)+'</h4>'+stBadge+'</div>'+
-    '<div class="kv">资产编码：<b>'+E(a.code)+'</b></div><div class="kv">资产类型：<b>'+E(a.category)+'</b></div>'+
-    '<div class="kv">所属部门：<b>'+E(dept)+'</b></div><div class="kv">存放地：<b>'+E(a.location)+'</b></div>'+
-    dealLine+noteLine+noteBtn+'</div></div>';
+  const noteButton=canNote?'<button class="btn sm" data-action="asset-note" data-id="'+E(a.id)+'">备注</button>':'';
+  let noteLine='';
+  if(unlisted&&(note||canNote)){
+    noteLine='<div class="da-ops da-note">'+(noteButton||'<span>备注</span>')+
+      '<span class="da-note-text">'+E(note)+'</span></div>';
+  }else{
+    if(note)noteLine='<div class="kv">备注：<b>'+E(note)+'</b></div>';
+    if(canNote)noteLine+='<div class="da-ops">'+noteButton+'</div>';
+  }
+  const title=a.name||'未命名资产';
+  return '<div class="dasset"><div class="da-main"><div class="da-head"><h4>'+E(title)+'</h4>'+stBadge+'</div>'+
+    row('标签编码',taskLabelCode(a))+row('资产类型',a.category)+
+    row('所属部门',a.department)+row('存放地',a.location)+
+    dealLine+noteLine+'</div></div>';
 }
 const isDealt=a=>!!(a.deal&&a.deal.op&&a.deal.op!=='备注');
 const GAIN_TABS={'盘盈-在册':'在册','盘盈-不在册':'不在册'};
@@ -1079,9 +1263,10 @@ function taskPage(){
   const isGainTab=!!GAIN_TABS[state.assetTab];
   let rows='';
   if(isGainTab){
-    let list=t.assets.filter(a=>a.status==='盘盈'&&a.gainType===GAIN_TABS[state.assetTab]);
-    if(kw)list=list.filter(a=>a.code.toLowerCase().includes(kw)||a.name.toLowerCase().includes(kw));
-    rows=list.length?list.map(a=>assetCard(a,state.assetTab,readonly)).join(''):'<div class="empty">暂无'+(kw?'匹配':'')+state.assetTab+'资产</div>';
+    const list=state.assetTab==='盘盈-不在册'?unlistedCards(t):t.assets.filter(a=>a.status==='盘盈'&&a.gainType==='在册');
+    const matches=a=>!kw||[a.code,a.epc,a.raw,a.name].some(v=>String(v||'').toLowerCase().includes(kw));
+    rows=list.filter(matches).map(a=>assetCard(a,state.assetTab,readonly)).join('');
+    if(!rows)rows='<div class="empty">暂无'+(kw?'匹配':'')+state.assetTab+'资产</div>';
   }else if(state.assetTab==='盘亏'){
     let list=t.assets.filter(a=>a.status==='盘亏');
     if(kw)list=list.filter(a=>a.code.toLowerCase().includes(kw)||a.name.toLowerCase().includes(kw));
@@ -1109,36 +1294,41 @@ function taskPage(){
   '<section class="card" style="padding:12px 14px">'+
     '<div class="tabs">'+tabs.map(([k,n])=>'<button class="tabitem '+(state.assetTab===k?'active':'')+'" data-action="asset-tab" data-tab="'+k+'">'+k+'('+n+')</button>').join('')+'</div>'+
     '<div class="dgroup">'+filterSel+
-      '<div class="search">'+ic('search',16)+'<input id="asset-search" placeholder="请搜索资产编码或名称" value="'+E(state.assetSearch)+'"></div></div>'+
+      '<div class="search">'+ic('search',16)+'<input id="asset-search" placeholder="请搜索标签编码或名称" value="'+E(state.assetSearch)+'"></div></div>'+
     rows+'</section>'+
   (state.feedback?'<div class="feedback '+(state.feedback.warn?'warn':'')+'">'+E(state.feedback.text)+'</div>':'')+
   (editable?'<div class="dbottom"><button class="btn primary" data-action="start-inventory">开始盘点</button><button class="side" data-action="submit-review">提交</button></div>':
     (t.status==='待审核'?'<div class="feedback"><button class="btn sm" data-action="mock-approve">模拟审批通过</button></div>':''));
 }
 function reportPage(){
+  const t=getTask(current().data.id);
+  if(!t)return '<div class="empty">暂无盘点数据</div>';
+  const percent=t.expected?Math.round(100*t.counted/t.expected):0;
   return '<section class="card"><div class="success"><div class="s-ico">'+ic('chart',32)+'</div><h2>盘点完成情况</h2></div>'+
-    '<div class="info-grid"><div><span>应盘</span><b>76 件</b></div><div><span>已盘</span><b>65 件</b></div><div><span>未盘</span><b>11 件</b></div><div><span>盘盈 / 盘亏</span><b>2 / 1 件</b></div></div><div class="progress"><i style="width:86%"></i></div></section>';
+    '<div class="info-grid"><div><span>应盘</span><b>'+t.expected+' 件</b></div><div><span>已盘</span><b>'+t.counted+' 件</b></div><div><span>未盘</span><b>'+t.pending+' 件</b></div><div><span>盘盈 / 盘亏</span><b>'+t.gainN+' / '+t.lossN+' 件</b></div></div><div class="progress"><i style="width:'+percent+'%"></i></div></section>';
 }
 function startPage(){
   const t=getTask(current().data.id),s=state.scanSession;
   refreshCounts(t);
   const recs=s.records;
-  const cnt={normal:0,repeat:0,gain:0};recs.forEach(r=>cnt[r.type]++);
+  const cnt={normal:0,repeat:0,gain:0};
+  recs.forEach(r=>cnt[r.type]++);
   const tagMap={normal:['已盘','tag-normal','ic-normal','✓'],repeat:['重复盘点','tag-repeat','ic-repeat','↻'],gain:['盘盈','tag-gain','ic-gain','+']};
-  const recHtml=recs.length?recs.map((r,i)=>{
-    const [txt,tc,icn,glyph]=tagMap[r.type];
-    return '<div class="srec"><div class="sr-ico '+icn+'">'+glyph+'</div><div class="sr-main"><h4>'+E(r.name)+'</h4><p>'+E(r.code)+' · '+E(r.time)+'</p></div><span class="sr-tag '+tc+'">'+txt+'</span></div>';
-  }).join(''):'<div class="sess-empty">本次尚未识别到资产<br>请扫描标签编码或 EPC开始盘点</div>';
-  return '<section class="sess-hero"><h2>开始盘点</h2><p>'+E(t.name)+' · '+E(t.group)+'</p>'+
+  const gains=new Map(unlistedCards(t).map(a=>[a.id,a]));
+  const recHtml=recs.length?recs.map(r=>{
+    const [txt,tc,icn,glyph]=tagMap[r.type],item=gains.get(r.gainId);
+    const canEdit=r.type==='gain'&&item?.raw&&taskEditable(t);
+    const badge='<span class="sr-tag '+tc+'">'+txt+'</span>';
+    return '<div class="srec"><div class="sr-ico '+icn+'">'+glyph+'</div><div class="sr-main">'+
+      '<div class="sr-heading"><h4>'+E(item?.name||r.name||'不在册资产')+'</h4>'+(canEdit?badge:'')+'</div>'+
+      '<p class="sr-meta">'+(r.code&&!r.gainId?'<span>'+E(r.code)+'</span>':'')+'<time>'+E(r.time)+'</time></p></div>'+
+      (canEdit?gainAction(item.id):badge)+'</div>';
+  }).join(''):'<div class="sess-empty">本次尚未识别到资产<br>请扫描标签编码或 EPC 开始盘点</div>';
+  return '<section class="sess-hero"><h2>开始盘点</h2><p>'+E(t.name)+(t.group&&!t.name.endsWith(t.group)?' · '+E(t.group):'')+'</p>'+
     '<div class="sess-stats"><div><b>'+recs.length+'</b><span>本次识别</span></div><div><b>'+cnt.normal+'</b><span>正常已盘</span></div><div><b>'+cnt.repeat+'</b><span>重复盘点</span></div><div><b>'+cnt.gain+'</b><span>盘盈</span></div></div></section>'+
-  '<section class="card"><div class="scan-box"><label for="scan-input" style="align-self:center">标签</label><input id="scan-input" placeholder="扫描标签编码或 EPC" value="'+E(state.scanInput||'')+'"><button class="btn scan-go" data-action="do-start-scan">识别</button></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">'+
-      '<button class="btn sm" data-action="quick-scan" data-code="ZC-2026-1208">模拟扫未盘</button>'+
-      '<button class="btn sm" data-action="quick-scan" data-code="ZC-2026-1201">模拟扫已盘</button>'+
-      '<button class="btn sm" data-action="quick-scan" data-code="NEW-0001">模拟扫盘盈</button></div></section>'+
-  '<section class="card"><h3 style="margin-top:0">识别记录（'+recs.length+'）</h3>'+recHtml+'</section>'+
-  '<div style="padding:6px 0 4px"><button class="btn block" data-action="gain-report">不在册资产上报</button></div>'+
-  '<div style="padding:6px 0 10px"><button class="btn primary block" data-action="finish-start">完成盘点</button></div>';
+  '<section class="card"><h3>识别记录（'+recs.length+'）</h3>'+recHtml+'</section>'+
+  '<div class="scan-actions"><button class="btn block" data-action="gain-report">不在册资产上报</button>'+
+  '<button class="btn primary block" data-action="finish-start">完成盘点</button></div>';
 }
 /* 不在册上报：资产类型 / 存放地 / 所属部门 均通过子页面选择 */
 const GAIN_CATS=[
@@ -1166,11 +1356,13 @@ function pickField(k){
 function gainReportPage(){
   const t=getTask(current().data.id);
   if(!t)return '<div class="empty">任务不存在</div>';
-  return '<section class="card"><h3 style="margin-top:0">登记现场发现的未建账实物</h3>'+
+  const editing=!!state.gainDraft.gainId;
+  return '<section class="card"><h3 style="margin-top:0">'+(editing?'盘盈资产信息':'登记现场发现的未建账实物')+'</h3>'+
     '<form id="gain-report-form">'+
-    '<div class="field"><label>资产名称 <i style="color:#d94a3d;font-style:normal">*</i></label><input id="gain-name" placeholder="请输入资产名称（必填）" value="'+E(gainVal('name'))+'" autofocus></div>'+
+    '<div class="field"><label for="gain-name">资产名称 '+(editing?'<span style="font-weight:400;color:var(--muted)">（选填）</span>':'<i style="color:#d94a3d;font-style:normal">*</i>')+
+      '</label><input id="gain-name" placeholder="'+(editing?'请输入资产名称':'请输入资产名称（必填）')+'" value="'+E(gainVal('name'))+'" autofocus></div>'+
     pickField('category')+pickField('location')+pickField('department')+
-    '<div class="dialog-btns"><button type="button" class="btn" data-action="back">取消</button><button type="submit" class="btn primary">提交上报</button></div>'+
+    '<div class="dialog-btns"><button type="button" class="btn" data-action="back">取消</button><button type="submit" class="btn primary">'+(editing?'保存':'提交上报')+'</button></div>'+
     '</form></section>';
 }
 /* 子页面：选择资产类型（树形） */
@@ -1199,7 +1391,7 @@ function suspectPage(){
     const tag=dealt?'<span class="sl-tag found">已处置</span>':'<span class="sl-tag wait">待处置</span>';
     const ops=(ASSET_OPS[opKeyOf(a)]||[]).map(op=>'<button class="btn sm'+(op==='新增入库'||op==='编辑资产信息'?' primary':'')+'" data-action="asset-op" data-op="'+op+'" data-id="'+a.id+'">'+op+'</button>').join('');
     return '<div class="sl-card"><div class="sl-head"><h4>'+E(a.name)+'</h4>'+tag+'</div>'+
-      '<div class="sl-meta">盘盈-'+E(a.gainType||'不在册')+' · '+E(a.location)+' · '+E(a.code)+'</div>'+
+      '<div class="sl-meta">盘盈-'+E(a.gainType||'不在册')+' · '+E(a.location)+' · '+E(taskLabelCode(a))+'</div>'+
       (dealt?'<div class="kv deal-line">处理结果：<b>'+E(a.deal.op)+'</b></div>':'')+
       '<div class="sl-ops">'+ops+'</div></div>';
   }).join(''):'<div class="empty">本次盘点未发现盘盈资产</div>';
@@ -1219,7 +1411,13 @@ function render(){
   const scr=document.getElementById('screen');
   if(scr)scr.classList.toggle('picking',isPick);
   if(scr)scr.classList.toggle('login-mode',nm==='login');
+  if(scr)scr.classList.toggle('reset-mode',nm==='forgot'||nm==='setPassword');
   app.innerHTML=(pages[nm]||homePage)();
+  passwordReset.mount(nm);
+  if(nm==='task'){
+    const active=app.querySelector('.tabitem.active');
+    if(active)active.parentNode.scrollLeft=Math.max(0,active.getBoundingClientRect().right-active.parentNode.getBoundingClientRect().right);
+  }
   afterBiz();
 }
 
@@ -1235,13 +1433,14 @@ function registerDialog(id){
     '<div class="dialog-btns"><button type="button" class="btn" data-action="close-dialog">取消</button><button type="submit" class="btn primary">保存结果</button></div></form>');
 }
 function noteDialog(id){
-  const t=getTask(current().data.id),a=t?t.assets.find(x=>x.id===id):null;if(!a)return;
+  const t=getTask(current().data.id),a=t?.assets.find(x=>x.id===id);
+  if(!a||!taskEditable(t))return;
   state.pendingId=id;
-  const v=a.note||'';
+  const v=assetNoteText(a),limit=assetNoteLimit(a);
   openDialog('<h3>备注</h3>'+
-    '<form id="note-form"><div class="field" style="margin-bottom:14px"><div class="cnt-wrap">'+
-    '<textarea id="note-input" name="note" maxlength="50" placeholder="请填写备注">'+E(v)+'</textarea>'+
-    '<span class="cnt" id="note-cnt">'+v.length+'/50</span></div></div>'+
+    '<form id="note-form"><div class="field"><label for="note-input">备注内容</label><div class="cnt-wrap">'+
+    '<textarea id="note-input" name="note" maxlength="'+limit+'" placeholder="请填写备注" aria-describedby="note-cnt">'+E(v)+'</textarea>'+
+    '<span class="cnt" id="note-cnt">'+v.length+'/'+limit+'</span></div></div>'+
     '<div class="dialog-btns"><button type="button" class="btn" data-action="close-dialog">取消</button><button type="submit" class="btn primary">保存</button></div></form>');
 }
 function assetOpDialog(id,op){
@@ -1273,7 +1472,7 @@ function assetOpDialog(id,op){
     body='<div class="field"><label>备注内容（最多 50 字）</label><textarea name="note" maxlength="50" placeholder="请填写现场说明">'+E(a.note||'')+'</textarea></div>';
   }
   const tip=(op==='备注'||!tips[op])?'':'<div class="op-tip">'+E(tips[op])+'</div>';
-  openDialog('<h3>'+E(op)+'</h3><p>'+E(a.name)+' · '+E(a.code)+'</p>'+tip+
+  openDialog('<h3>'+E(op)+'</h3><p>'+E(a.name)+' · '+E(taskLabelCode(a))+'</p>'+tip+
     '<form id="asset-op-form">'+body+'<div class="dialog-btns"><button type="button" class="btn" data-action="close-dialog">取消</button><button type="submit" class="btn primary">保存</button></div></form>');
 }
 function submitGuard(t){
@@ -1321,36 +1520,14 @@ function scanCode(code){
   else{state.feedback={warn:true,text:'未在当前盘点范围识别到 '+v+'，可登记为未建账实物。'};}
   render();
 }
-function startScan(code){
-  const t=getTask(current().data.id),s=state.scanSession;
-  const v=inventoryCode(code);if(v===null)return;
-  if(!v){toastMsg('请先扫描或输入标签编码');return;}
-  if(!s){toastMsg('盘点会话已结束');return;}
-  const now=new Date();const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  const asset=t.assets.find(x=>x.code.toUpperCase()===v);
-  if(asset&&(asset.status==='未盘'||asset.status==='待登记')){
-    asset.status='已盘';asset.condition='正常';refreshCounts(t);
-    s.records.unshift({type:'normal',name:asset.name,code:asset.code,time});
-    toastMsg('识别成功：'+asset.name+'（已盘）');
-  }else if(asset&&asset.status==='已盘'){
-    s.records.unshift({type:'repeat',name:asset.name,code:asset.code,time});
-    toastMsg('重复盘点：'+asset.name+'（已盘，不重复计数）');
-  }else if(asset&&(asset.status==='盘盈'||asset.status==='盘亏')){
-    toastMsg('该资产当前为「'+asset.status+'」，无需在开始盘点中识别');
-  }else{
-    const newA={id:t.id+'-s'+(t.assets.length+1),code:v,name:'未建账实物 '+v.slice(-4),location:['教学楼A栋 301','教学楼A栋 302','实验楼 201','图书馆 一层'][s.records.length%4],
-      category:'默认分类',department:'教务处',admin:'张老师',useDepartment:'教务处',user:'--',status:'盘盈',gainType:'不在册',condition:'正常',source:'条码',note:'',deal:null};
-    t.assets.push(newA);refreshCounts(t);
-    s.records.unshift({type:'gain',name:newA.name,code:newA.code,time});
-    toastMsg('识别为盘盈：'+newA.name+'，已记录待提交');
-  }
-  state.scanInput='';render();
-  const inp=document.getElementById('scan-input');if(inp)inp.focus();
-}
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-action]');if(!el)return;
   const a=el.dataset.action;
-  if(a==='back'){back();return;}
+  if(a==='back'){
+    if(['forgot','setPassword'].includes(current().name))passwordReset.leave();
+    else back();
+    return;
+  }
   if(a==='reserved'){toastMsg(el.dataset.label+' 将在后续版本开放');return;}
   if(a==='tasks'){state.taskSearch='';state.taskFilter='进行中';go('tasks');return;}
   if(a==='setting'){go('setting');return;}
@@ -1384,12 +1561,9 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='do-logout'){
-    closeDialog();
-    state.login.pwd='';state.login.showPwd=false;state.login.agree=false;
-    state.stack=[{name:'login'}];state.assetTab='未盘';state.feedback='';state.scanSession=null;
-    render();app.scrollTop=0;toastMsg('已退出登录');return;
+    leaveSchool();toastMsg('已退出登录');return;
   }
-  if(a==='report'){go('report');return;}
+  if(a==='report'){go('report',{id:current().data.id});return;}
   if(a==='capsule'){toastMsg('更多操作将在后续版本开放');return;}
   if(a==='prd'){prdDialog();return;}
   if(a==='task'){go('task',{id:el.dataset.id});return;}
@@ -1398,16 +1572,8 @@ document.addEventListener('click',e=>{
   if(a==='asset-tab'){state.assetTab=el.dataset.tab;state.selOpen=false;state.feedback='';render();return;}
   if(a==='mock-scan'){scanCode(el.dataset.code);return;}
   if(a==='scan'){scanDialog();return;}
-  if(a==='start-inventory'){
-    const t=getTask(current().data.id);
-    state.scanSession={taskId:t.id,records:[]};state.scanInput='';go('start',{id:t.id});return;
-  }
-  if(a==='gain-report'){
-    const t=getTask(current().data.id);
-    state.gainDraft={name:'',category:'',location:'',department:''};
-    state.pkSel='';state.deptParent='';state.deptQuery='';
-    go('gainreport',{id:t.id});return;
-  }
+  if(a==='start-inventory'){beginStocktake(getTask(current().data.id));return;}
+  if(a==='gain-report'){openGainReport(el.dataset.gainId);return;}
   if(a==='open-pick'){
     const k=el.dataset.kind;
     chooseRecord(k,gainVal(k),value=>{
@@ -1416,15 +1582,13 @@ document.addEventListener('click',e=>{
     },{optional:true,gain:true,rows:deviceRequest?[]:pool});
     return;
   }
-  if(a==='do-start-scan'){const inp=document.getElementById('scan-input');startScan(inp?inp.value:'');return;}
-  if(a==='quick-scan'){startScan(el.dataset.code);return;}
   if(a==='finish-start'){
     const s=state.scanSession,t=s?getTask(s.taskId):null;
     if(!s||!t){state.stack=[{name:'home'}];render();return;}
     state.scanSession=null;
-    state.stack=[{name:'task',data:{id:t.id}}];state.assetTab='未盘';
-    state.feedback={text:'本次盘点完成，共识别 '+s.records.length+' 项资产，结果已同步到任务详情。'};
-    render();toastMsg('盘点完成，已返回任务详情');
+    state.stack.pop();state.assetSearch='';state.assetTab=s.reported?'盘盈-不在册':'未盘';
+    state.feedback={text:'本次已完成 '+s.records.length+' 次识别，结果已同步到任务详情。'};
+    render();app.scrollTop=0;
     return;
   }
   if(a==='suspect-op'){
@@ -1453,11 +1617,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='ops'){opsDialog();return;}
   if(a==='camera'){closeDialog();toastMsg('演示环境：请使用扫码枪或手动输入标签编码');return;}
-  if(a==='gain'){
-    const t=getTask(current().data.id);
-    t.assets.push({id:t.id+'-g'+(t.assets.length+1),code:'—',name:'未命名实物',location:t.group,category:'默认分类',user:'--',status:'盘盈',gainType:'不在册',condition:'正常',source:'人工盘点',note:''});
-    refreshCounts(t);closeDialog();state.assetTab='盘盈-不在册';render();toastMsg('已新增一条盘盈记录，请核实');return;
-  }
+  if(a==='gain'){closeDialog();openGainReport();return;}
   if(a==='register'){registerDialog(el.dataset.id);return;}
   if(a==='asset-op'){assetOpDialog(el.dataset.id,el.dataset.op);return;}
   if(a==='asset-note'){noteDialog(el.dataset.id);return;}
@@ -1478,35 +1638,67 @@ document.addEventListener('click',e=>{
   }
   if(a==='close-dialog'){closeDialog();return;}
   if(a==='toggle-pwd'){state.login.showPwd=!state.login.showPwd;render();return;}
-  if(a==='toggle-agree'){state.login.agree=!state.login.agree;render();return;}
-  if(a==='forgot-pwd'){toastMsg('演示环境：请联系管理员重置密码');return;}
-  if(a==='agreement'){toastMsg('演示环境：协议全文暂未接入');return;}
+  if(a==='select-school'||a==='school-step'){
+    const s=state.login;
+    const index=a==='school-step'?s.schoolIndex+Number(el.dataset.step):s.schools.findIndex(school=>school.id===el.dataset.schoolId);
+    if(s.schools[index]){
+      s.schoolIndex=index;
+      render();
+      app.querySelector('.school-option[aria-pressed=true]')?.focus({preventScroll:true});
+    }
+    return;
+  }
+  if(a==='school-return'){chooseLoginSchool([]);return;}
+  if(a==='forgot-pwd'){passwordReset.begin();return;}
   if(state.selOpen&&!el.closest('.sel')){state.selOpen=false;render();}
 });
 mask.addEventListener('click',closeDialog);
 document.addEventListener('input',e=>{
   if(e.target.id==='task-search'){state.taskSearch=e.target.value;render();const s=document.getElementById('task-search');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}}
   if(e.target.id==='asset-search'){state.assetSearch=e.target.value;const pos=e.target.selectionStart;render();const s=document.getElementById('asset-search');if(s){s.focus();s.setSelectionRange(pos,pos);}}
-  if(e.target.id==='scan-input'){state.scanInput=e.target.value;}
   if(e.target.id==='gain-name'){state.gainDraft.name=e.target.value;}
   if(e.target.id==='lg-account'){state.login.account=e.target.value;}
   if(e.target.id==='lg-pwd'){state.login.pwd=e.target.value;}
   if(e.target.id==='note-input'){
     const c=document.getElementById('note-cnt');
-    if(c)c.textContent=e.target.value.length+'/50';
+    if(c)c.textContent=e.target.value.length+'/'+e.target.maxLength;
   }
 });
 
-document.addEventListener('submit',e=>{
+let schoolSwipe;
+app.addEventListener('pointerdown',e=>{
+  schoolSwipe=e.target.closest('.school-strip')?e.clientX:null;
+});
+app.addEventListener('pointerup',e=>{
+  if(schoolSwipe==null||!e.target.closest('.school-strip'))return;
+  const delta=e.clientX-schoolSwipe;
+  schoolSwipe=null;
+  if(Math.abs(delta)>30)app.querySelector('.school-step.'+(delta>0?'prev':'next'))?.click();
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='school-form'){
+    e.preventDefault();
+    const s=state.login;
+    enterOfflineSchool(s.schools[s.schoolIndex]);
+    return;
+  }
   if(e.target.id==='login-form'){
     e.preventDefault();
     const s=state.login,acc=(s.account||'').trim();
     if(!acc){toastMsg('请输入手机号');return;}
     if(!/^\d{6,}$/.test(acc)){toastMsg('请输入正确的手机号');return;}
     if(!(s.pwd||'').trim()){toastMsg('请输入密码');return;}
-    if(!s.agree){toastMsg('请先阅读并同意用户协议');return;}
-    state.stack=[{name:'home'}];
-    render();toastMsg('登录成功，欢迎回来');return;
+    const form=e.target;
+    if(form.inert)return;
+    form.inert=true;
+    try{
+      if(!await passwordReset.accepts(acc,s.pwd)){toastMsg('密码错误，请重新输入');return;}
+    }catch{toastMsg('密码校验失败，请重试');return;}
+    finally{form.inert=false;}
+    if(!form.isConnected)return;
+    if(acc==='14066330081')chooseLoginSchool(offlineSchools);
+    else enterOfflineSchool(offlineSchools[0]);
+    return;
   }
   if(e.target.id==='scan-form'){
     e.preventDefault();closeDialog();scanCode(e.target.code.value);return;
@@ -1517,29 +1709,11 @@ document.addEventListener('submit',e=>{
     if(a){a.status='已盘';a.condition=e.target.condition.value;a.location=e.target.location.value;a.note=e.target.note.value;refreshCounts(t);}
     closeDialog();state.feedback='';render();toastMsg('盘点结果已保存');return;
   }
-  if(e.target.id==='gain-report-form'){
-    e.preventDefault();
-    const t=getTask(current().data.id);
-    const name=(state.gainDraft.name||'').trim();
-    const pick=k=>{const v=(state.gainDraft[k]||'').trim();return v||'--';};
-    if(!name){toastMsg('请填写资产名称（必填）');return;}
-    if(t){
-      const seq=t.assets.filter(a=>a.status==='盘盈').length+1;
-      t.assets.push({id:t.id+'-gr'+Date.now(),code:'NEW-'+String(seq).padStart(4,'0'),name:name,
-        category:pick('category'),location:pick('location'),
-        department:pick('department'),useDepartment:pick('department'),
-        admin:'--',user:'--',status:'盘盈',gainType:'不在册',condition:'正常',source:'人工上报',note:''});
-      refreshCounts(t);
-    }
-    const i=state.stack.findIndex(s=>s.name==='task');
-    state.stack=i>=0?state.stack.slice(0,i+1):[{name:'task',data:{id:t.id}}];
-    state.assetTab='盘盈-不在册';
-    render();toastMsg('已上报：'+name+'，已加入盘盈-不在册');return;
-  }
+  if(e.target.id==='gain-report-form'){e.preventDefault();reportOfflineGain();return;}
   if(e.target.id==='note-form'){
     e.preventDefault();
-    const t=getTask(current().data.id),a=t?t.assets.find(x=>x.id===state.pendingId):null;
-    if(a)a.note=(e.target.elements['note'].value||'').trim();
+    const t=getTask(current().data.id);
+    if(!saveOfflineNote(t,state.pendingId,e.target.elements.note.value))return;
     closeDialog();render();toastMsg('备注已保存');return;
   }
   if(e.target.id==='asset-op-form'){
@@ -1561,9 +1735,11 @@ document.addEventListener('submit',e=>{
 });
 /* business-start */
 let deviceRequest, refreshDevice, ledger, draft, busyBiz=false;
-const D=window.AssetDomain, storeKey='handheld-ledger-v2';
+const D=window.AssetDomain;
+// Keep the original school's storage key so existing offline ledgers survive upgrades.
+function storeKey(){return 'handheld-ledger-v2'+(state.schoolId==='main'?'':':'+state.schoolId);}
 function offlineLedger(){
-  const raw=localStorage.getItem(storeKey);
+  const raw=localStorage.getItem(storeKey());
   if(raw){
     const saved=D.assignEpc(JSON.parse(raw));
     for(const a of saved.assets){
@@ -1573,9 +1749,16 @@ function offlineLedger(){
     return saved;
   }
   let s=D.seed();
+  if(state.schoolId==='qishan'){
+    s.school=state.orgName;
+    s.assets=[];
+    s.epcSequence={};
+  }
+  // The second school's fresh ledger has task assets only, without the default inventory rows.
+  const initialStatuses=state.schoolId==='qishan'?['闲置中','已领用','已借用','维修中']:[];
   for(const a of [...pool,...tasks.flatMap(t=>t.assets)]){
     if(s.assets.some(b=>b.code===a.code)||a.status==='盘盈')continue;
-    s.assets.push({...a,revision:1,school:s.school,status:'闲置中',value:0});
+    s.assets.push({...a,revision:1,school:s.school,status:initialStatuses[s.assets.length]||'闲置中',value:0});
   }
   D.assignEpc(s);
   // Only seed a brand-new standalone demo. Existing and connected ledgers stay intact.
@@ -1591,13 +1774,8 @@ function offlineLedger(){
     s=D.deviceTransact(s,op,items,form,'sample-'+op,'资产管理员').state;
     s.transactions[0].at=form.date+'T01:00:00Z';
   }
-  localStorage.setItem(storeKey,JSON.stringify(s));
+  localStorage.setItem(storeKey(),JSON.stringify(s));
   return s;
-}
-function localSummary(){
-  ledger=offlineLedger();
-  const summary=D.assetSummary(ledger);
-  return [summary.quantity,summary.value.toFixed(2)];
 }
 function inventoryCode(raw){
   const code=String(raw||'').trim().toUpperCase();
@@ -1608,6 +1786,7 @@ function inventoryCode(raw){
 }
 // Build read-only examples separately so existing caches and shared stock stay untouched.
 function exampleBills(school){
+  if(school===offlineSchools[1].name)return [];
   const groups=[
     [['学生课桌','学生椅'],'办公家具',320,'张老师','一年级组','一年级（2）班','报损'],
     [['激光打印机'],'办公设备',1650,'刘老师','总务处','行政楼 205','报废'],
@@ -1650,10 +1829,25 @@ async function loadBiz(){
   ledger=deviceRequest?await deviceRequest('business'):offlineLedger();
   ledger.transactions.push(...exampleBills(ledger.school));
 }
+function previewOutbound(){
+  // Use the current school's real rows, including revisions, so edits and submission work normally.
+  const assets=ledger.assets.filter(a=>a.school===ledger.school&&a.code);
+  const available=assets.filter(a=>D.allowed.out.includes(a.status));
+  const byStatus=status=>assets.find(a=>a.status===status);
+  const examples=new Set(D.allowed.out.map(byStatus).filter(Boolean));
+  for(const asset of available){
+    if(examples.size>=3)break;
+    examples.add(asset);
+  }
+  for(const asset of [...examples,available[0],byStatus('维修中'),byStatus('已出库')]){
+    if(asset)recordReading(asset.code,'barcode');
+  }
+}
 function startBiz(op){
-  draft={op,items:[],bad:[],badIds:new Set(),repeat:0,active:false,mode:0,images:[],
+  draft={op,readerId:op==='out'?D.uid('out-reader'):null,items:[],bad:[],badIds:new Set(),repeat:0,active:false,mode:0,images:[],
     fields:{date:['in','out'].includes(op)?new Date().toLocaleDateString('sv-SE'):'',code:D.nextCode(ledger),
       epc:String(ledger.epcSequence['org:'+ledger.school]+1),operator:''}};
+  if(op==='out'&&!deviceRequest&&!window.assetScannerConnected)previewOutbound();
   go('biz');
 }
 const caption={date:'业务日期',code:'标签编码',epc:'EPC标签',category:'资产类型',name:'资产名称',model:'规格型号',brand:'品牌',unit:'单位',value:'价值',serial:'序列号',location:'存放地',position:'存放位置',department:'所属部门',admin:'所属管理员',expires:'使用期限',source:'资产来源',purchaseDate:'购入日期',voucher:'来源凭证号',supplier:'供应商',remark:'备注',operator:'经办人',outType:'出库类型',outStatus:'出库状态',user:'使用人',expectedDate:'预计归还日期'};
@@ -1708,7 +1902,8 @@ function bizForm(){
     '<input hidden id="bzImage" type="file" accept="image/png,image/jpeg" multiple aria-label="选择图片">'+
     '<small>支持 PNG、JPG，单张不超过 5 MB，最多 5 张。</small></section>':
     '<section class="bzCard">'+businessFields(op).map(args=>entry(...args)).join('')+'</section>'+
-    section(act+'资产清单','<div class="bzTabs">'+['RFID','条形码','二维码','手动选择'].map((n,i)=>bizButton('mode',n,false,i)).join('')+'</div><div id="bzScan"></div><div id="bzResult"></div>');
+    (op==='out'?'<section class="bzCard outList"><h3>出库资产清单<button type="button" class="outAdd" data-biz="manual"><span aria-hidden="true">＋</span>手动添加</button></h3><div id="bzResult"></div></section>':
+    section(act+'资产清单','<div class="bzTabs">'+['RFID','条形码','二维码','手动选择'].map((n,i)=>bizButton('mode',n,false,i)).join('')+'</div><div id="bzScan"></div><div id="bzResult"></div>'));
   return '<form class="bz" id="bzForm">'+html+'<div class="bzFooter"><button class="btn primary">'+(op==='in'?'确认入库':'确认'+act)+'</button></div></form>';
 }
 function displayValue(value){
@@ -1722,7 +1917,8 @@ function assetLine(a,change=null){
     const source=change.before||a;
     fields.push(['存放地',source.location],['存放位置',source.position],['资产状态',a.status],['出库金额',change.outAmount]);
   }
-  const rows=fields.map(([label,value])=>'<div><span>'+label+'：</span><span>'+displayValue(value)+'</span></div>').join('');
+  const status=!change&&draft.op==='out'?'<b class="outState" data-status="'+E(a.status)+'">'+E(a.status)+'</b>':'';
+  const rows=fields.map(([label,value],index)=>'<div><span>'+label+'：</span><span>'+displayValue(value)+'</span>'+(index===0?status:'')+'</div>').join('');
   const amount=!change&&draft.op==='out'?'<label class="bzRow"><span>出库金额</span><input type="text" inputmode="decimal" '+(draft.active?'readonly ':'')+'data-amount="'+E(a.id)+'" placeholder="请输入出库金额" value="'+E(a.outAmount??'')+'"></label>':'';
   return '<article class="assetSummary">'+action+rows+amount+'</article>';
 }
@@ -1733,7 +1929,7 @@ function stopReading(){
 }
 function showCounts(){
   const target=document.getElementById('bzCounts');
-  if(target)target.textContent='已识别 '+draft.items.length+'　重复 '+draft.repeat+'　异常 '+draft.bad.length;
+  if(target)target.textContent=(draft.op==='out'?'已添加 ':'已识别 ')+draft.items.length+'　重复 '+draft.repeat+'　异常 '+draft.bad.length;
 }
 function drawScan(){
   const panel=document.getElementById('bzScan');
@@ -1768,14 +1964,26 @@ function beginReading(){
 function drawResults(){
   const {items,active,mode}=draft;
   const status=active?'<div class="bzReading"><span class="bzBeam"></span>'+['RFID 批量','条形码连续','二维码连续'][mode]+'识别中</div>':'';
-  document.getElementById('bzResult').innerHTML=status+
+  const result=document.getElementById('bzResult');
+  const expanded=result.querySelector('details')?.open&&draft.bad.length;
+  const errors=draft.op==='out'?
+    '<details class="outErrors" hidden '+(expanded?'open':'')+'><summary>异常记录<span id="outErrorCount"></span></summary><div id="bzErrors"></div></details>':
+    '<div id="bzErrors"></div>';
+  result.innerHTML=status+
     '<div class="bzActions"><b role="status" id="bzCounts"></b>'+(active?'':bizButton('clear','清空'))+'</div>'+
-    '<div id="bzErrors"></div><div id="bzAssets"></div>'+
+    errors+'<div id="bzAssets"></div>'+
     (!active&&!items.length?'<p class="cpEmpty">暂无数据！</p>':'');
   appendReadings(0,0);
 }
 function appendReadings(itemStart,badStart){
   showCounts();
+  if(draft.op==='out'){
+    const result=document.getElementById('bzResult');
+    if(draft.items.length)result.querySelector('.cpEmpty')?.remove();
+    const details=result.querySelector('.outErrors');
+    details.hidden=!draft.bad.length;
+    details.querySelector('#outErrorCount').textContent='（'+draft.bad.length+'）';
+  }
   document.getElementById('bzErrors').insertAdjacentHTML('beforeend',draft.bad.slice(badStart).map(x=>'<p class="bzError">'+E(x)+'</p>').join(''));
   document.getElementById('bzAssets').insertAdjacentHTML('beforeend',draft.items.slice(itemStart).map(a=>assetLine(a)).join(''));
 }
@@ -1788,11 +1996,26 @@ function collectBiz(raw){
   if(!draft.active)return;
   const codes=raw.trim().split(/[，,\s]+/).filter(Boolean);
   if(!codes.length)return;
+  resolveReadings(codes,draft.mode?'barcode':'rfid');
+}
+function canReceiveOutbound(){
+  return current().name==='biz'&&draft?.op==='out'&&!!draft.readerId&&!busyBiz&&
+    !document.hidden&&!app.inert&&!dialog.classList.contains('open')&&!document.querySelector('dialog[open]');
+}
+function receiveOutboundTags(values,source){
+  if(!canReceiveOutbound())return;
+  const codes=values.filter(v=>typeof v==='string').map(v=>v.trim()).filter(Boolean);
+  if(codes.length)resolveReadings(codes,source);
+}
+function recordReading(code,source){
+  const r=D.resolve(ledger,code,source);
+  if(r.asset)addAsset(r.asset);
+  else if(draft.badIds.has('raw:'+code))draft.repeat++;
+  else{draft.badIds.add('raw:'+code);draft.bad.push(code+' · '+r.message);}
+}
+function resolveReadings(codes,source){
   const itemStart=draft.items.length,badStart=draft.bad.length;
-  for(const code of codes){
-    const r=D.resolve(ledger,code,draft.mode?'barcode':'rfid');
-    if(r.asset)addAsset(r.asset);else if(draft.badIds.has('raw:'+code))draft.repeat++;else{draft.badIds.add('raw:'+code);draft.bad.push(code+' · '+r.message);};
-  }
+  for(const code of codes)recordReading(code,source);
   appendReadings(itemStart,badStart);
 }
 function bills(){
@@ -1833,8 +2056,9 @@ Object.assign(pages,{biz:bizForm,bizList,bizDetail});
 function afterBiz(){
   if(current().name!=='biz')stopReading();
   if(current().name==='biz'){
-    drawScan();
-    if(draft.op==='in')drawPhotos();
+    if(draft.op==='out')drawResults();
+    else if(draft.op==='in')drawPhotos();
+    else drawScan();
   }
   document.querySelector('.billAdd')?.remove();
   if(current().name==='bizList'){
@@ -1860,16 +2084,13 @@ async function handleBiz(event){
       if(k==='detail')go('bizDetail',{id});
       else{await loadBiz();const top=draft.scroll;startBiz(draft.op);draft.scroll=top;}
     }
-    if(k==='mode'){
-
-      if(id==='3'){
-        drawScan();
-        chooseRecord('asset',null,ids=>{
-          ledger.assets.filter(a=>ids.includes(a.id)).forEach(addAsset);drawResults();
-        });
-      }
-      else{draft.mode=Number(id);drawScan();}
-    }
+    if(k==='manual'||(k==='mode'&&id==='3')){
+      chooseRecord('asset',null,ids=>{
+        const selected=new Set(ids);
+        ledger.assets.filter(a=>selected.has(a.id)).forEach(addAsset);
+        drawResults();
+      });
+    }else if(k==='mode'){draft.mode=Number(id);drawScan();}
     if(k==='upload')document.getElementById('bzImage').click();
     if(k==='removePhoto'){draft.images.splice(Number(id),1);drawPhotos();}
     if(k==='toggle')beginReading();
@@ -1892,7 +2113,6 @@ document.addEventListener('input',e=>{
 
 });
 document.addEventListener('keydown',e=>{
-  if(e.target.id==='scan-input'&&e.key==='Enter'){e.preventDefault();startScan(e.target.value);return;}
   if(!draft?.active||!window.assetScannerConnected||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'){
     e.preventDefault();
@@ -1949,7 +2169,7 @@ document.addEventListener('submit',async e=>{
     }else{
       const s=offlineLedger();
       const r=D.deviceTransact(s,op,items,form,D.uid('submit'),'资产管理员');
-      localStorage.setItem(storeKey,JSON.stringify(r.state));
+      localStorage.setItem(storeKey(),JSON.stringify(r.state));
       ledger=r.state;
       ledger.transactions.push(...exampleBills(ledger.school));
       for(const {after} of r.transaction.changes){
@@ -2083,6 +2303,163 @@ function homeIcon(key){
   return '<svg aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="home-'+key+'" x2=".55" y2="1"><stop stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient></defs>'+icons[key]+'</svg>';
 }
 
+// Phone/password prototype only. Connected demo login codes are issued by the server.
+const passwordReset=(()=>{
+  const phonePattern=/^1[3-9]\d{9}$/;
+  const codePattern=/^\d{6}$/;
+  const passwords=new Map();
+  let challenge,timer,verified=false,saving=false;
+
+  const confirm='<button class="reset-confirm" type="submit" disabled>确认</button>';
+  pages.forgot=()=>'<form id="forgot-form" class="reset-form" novalidate>'+
+    '<div class="reset-line"><label for="reset-phone">手机号</label>'+
+    '<input id="reset-phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号" value="'+E(challenge?.phone||'')+'"></div>'+
+    '<div class="reset-line"><label for="reset-code">验证码</label>'+
+    '<input id="reset-code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="请输入验证码">'+
+    '<button type="button" class="send-code">获取验证码</button></div>'+
+    '<p class="reset-help" role="status"></p>'+confirm+'</form>';
+
+  function eye(open){
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+
+      (open?'<path d="M2 12Q12 0 22 12Q12 24 2 12Z"/><circle cx="12" cy="12" r="3"/>':
+        '<path d="M3 9Q12 18 21 9M5.6 11.2l-1.8 2.1M9.5 13.3l-.6 2.5M14.5 13.3l.6 2.5M18.4 11.2l1.8 2.1"/>')+'</svg>';
+  }
+  function passwordLine(id,label,placeholder){
+    return '<div class="reset-line"><label for="'+id+'">'+label+'</label>'+
+      '<input type="password" autocomplete="new-password" id="'+id+'" aria-describedby="password-rule" placeholder="'+placeholder+'">'+
+      '<button type="button" class="reset-eye" aria-label="显示'+label+'" aria-controls="'+id+'">'+eye(false)+'</button></div>';
+  }
+  pages.setPassword=()=>'<form id="set-password-form" class="reset-form" novalidate>'+
+    passwordLine('new-password','新密码','请输入新密码')+
+    passwordLine('repeat-password','确认密码','请再次输入密码')+
+    '<p class="reset-help" id="password-rule">密码长度为 8–20 个字符，须包含英文字母、数字和特殊字符，不能含空格。</p>'+
+    '<p class="reset-error" role="alert"></p>'+confirm+'</form>';
+
+  function begin(){
+    clearInterval(timer);
+    challenge=null;
+    verified=false;
+    state.login.showPwd=false;
+    go('forgot');
+  }
+  function leave(){
+    if(saving)return;
+    verified=false;
+    clearInterval(timer);
+    if(current().name==='forgot')challenge=null;
+    back();
+  }
+  function bindVerification(form){
+    const phone=form.querySelector('#reset-phone'),code=form.querySelector('#reset-code');
+    const send=form.querySelector('.send-code'),hint=form.querySelector('.reset-help');
+    const submit=form.querySelector('.reset-confirm');
+    function update(){
+      const now=Date.now();
+      const cooldown=challenge?Math.max(0,Math.ceil((challenge.sent+60000-now)/1000)):0;
+      const active=challenge&&now<challenge.sent+300000;
+      send.disabled=cooldown>0;
+      send.textContent=cooldown?cooldown+' 秒后重发':challenge?'重新获取':'获取验证码';
+      submit.disabled=!(active&&phone.value===challenge.phone&&codePattern.test(code.value));
+      if(!active)clearInterval(timer);
+      const message=!challenge?(code.value?'请先获取验证码。':''):active?'演示验证码 '+challenge.code+'，5 分钟内有效。原型不发送短信。':'验证码已过期，请重新获取。';
+      if(hint.textContent!==message)hint.textContent=message;
+    }
+    phone.oninput=()=>{
+      if(challenge&&phone.value!==challenge.phone){challenge=null;code.value='';}
+      update();
+    };
+    code.oninput=update;
+    send.onclick=()=>{
+      if(!phonePattern.test(phone.value)){toastMsg('请输入正确的 11 位手机号');phone.focus();return;}
+      let next;
+      do{next=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');}
+      while(next===challenge?.code);
+      challenge={phone:phone.value,code:next,sent:Date.now()};
+      code.value='';
+      clearInterval(timer);
+      timer=setInterval(update,1000);
+      update();
+      code.focus();
+    };
+    form.onsubmit=event=>{
+      event.preventDefault();
+      update();
+      if(submit.disabled)return;
+      if(code.value!==challenge.code){toastMsg('验证码错误，请重新输入');code.select();return;}
+      clearInterval(timer);
+      verified=true;
+      toast.classList.remove('show');
+      go('setPassword');
+    };
+    update();
+  }
+
+  // Retain only a salted verifier for the lifetime of this offline preview.
+  async function derive(password,salt){
+    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,256);
+    return new Uint8Array(bits);
+  }
+  async function accepts(phone,password){
+    const record=passwords.get(phone);
+    if(!record)return true;
+    const candidate=await derive(password,record.salt);
+    return candidate.every((value,i)=>value===record.verifier[i]);
+  }
+  function bindPasswords(form){
+    const first=form.querySelector('#new-password'),second=form.querySelector('#repeat-password');
+    const submit=form.querySelector('.reset-confirm'),error=form.querySelector('.reset-error');
+    for(const button of form.querySelectorAll('.reset-eye')){
+      const input=button.previousElementSibling;
+      button.onclick=()=>{
+        const open=input.type==='password';
+        input.type=open?'text':'password';
+        button.innerHTML=eye(open);
+        button.setAttribute('aria-label',(open?'隐藏':'显示')+input.labels[0].textContent);
+      };
+    }
+    function update(){
+      const password=first.value,length=Array.from(password).length;
+      const valid=length>=8&&length<=20&&/[a-z]/i.test(password)&&/\d/.test(password)&&
+        /[^\p{L}\p{N}\s]/u.test(password)&&!/\s/.test(password);
+      submit.disabled=saving||!valid||password!==second.value;
+      error.textContent=password&&!valid&&(length>=8||second.value)?'密码不符合要求，请检查后重试。':
+        second.value&&password!==second.value?'两次输入的密码不一致。':'';
+    }
+    form.oninput=update;
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      update();
+      if(submit.disabled||!verified||!challenge)return;
+      if(Date.now()>=challenge.sent+300000){leave();toastMsg('验证码已过期，请重新获取');return;}
+      saving=true;
+      form.inert=true;
+      submit.disabled=true;
+      try{
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const verifier=await derive(first.value,salt);
+        passwords.set(challenge.phone,{salt,verifier});
+        Object.assign(state.login,{account:challenge.phone,pwd:'',showPwd:false,schools:[],schoolIndex:0});
+        challenge=null;
+        verified=false;
+        reset('login');
+        toastMsg('密码设置成功，请重新登录');
+      }catch{
+        toastMsg('密码设置失败，请重试');
+      }finally{
+        saving=false;
+        form.inert=false;
+        if(form.isConnected)update();
+      }
+    };
+  }
+  function mount(page){
+    if(page==='forgot')bindVerification(app.querySelector('#forgot-form'));
+    if(page==='setPassword')bindPasswords(app.querySelector('#set-password-form'));
+  }
+  return {begin,leave,mount,accepts};
+})();
+
 // A full screen child view keeps the calling form and its scroll position intact.
 const choiceTitles={category:'类型选择',location:'地点选择',department:'部门选择',person:'人员选择',asset:'选择资产'};
 const peopleSeed=peopleList.map(p=>({...p}));
@@ -2095,7 +2472,7 @@ function chooseRecord(kind,initial,confirm,settings={}){
   if(screen.querySelector('.choicePage'))return;
   const page=document.createElement('section');
   const isAsset=kind==='asset',isPerson=kind==='person',org=isPerson||kind==='department';
-  const school=ledger?.school||state.orgName||'本校';
+  const school=deviceSchoolName(ledger?.school||state.orgName||'本校');
   const assets=settings.rows||ledger?.assets||pool;
   const selection=new Set(isAsset?draft.items.map(a=>a.id):initial?[initial]:[]);
   const locked=new Set(isAsset?selection:[]);
@@ -2221,6 +2598,298 @@ document.addEventListener('click',e=>{
   },settings);
 });
 
+// A scan saves the gain on the task. Session records only reference it by ID.
+function gainCacheKey(){
+  return 'handheld-gains-v1:'+state.orgName;
+}
+function assetNoteText(asset){
+  // An explicitly cleared note must stay empty, even on a repeat read or after reload.
+  if(asset.noteEdited||asset.note?.trim())return asset.note||'';
+  return asset.gainType==='不在册'?D.scannedGainNote(asset):'';
+}
+function assetNoteLimit(asset){
+  return D.stocktakeNoteLimit(asset.gainType==='不在册'?asset:null);
+}
+function taskLabelCode(asset){
+  return asset.gainType==='不在册'&&asset.raw?'':asset.code;
+}
+function scannedGain(t,id){
+  return id&&t.assets.find(a=>a.id===id&&a.gainType==='不在册'&&a.raw);
+}
+// Keep the alias on a view copy. Editing, exporting and receiving stock use the original name.
+function unlistedCards(t){
+  const scanned=[],other=[];
+  for(const asset of t.assets){
+    if(asset.status!=='盘盈'||asset.gainType!=='不在册')continue;
+    const name=asset.name?.trim();
+    if(asset.raw||!name){
+      scanned.push({...asset,name:name||'不在册资产'+(scanned.length+1)});
+    }else other.push(asset);
+  }
+  return scanned.concat(other.reverse());
+}
+function gainInOrder(t,raw){
+  return tasks.some(other=>other.order===t.order&&other.assets.some(a=>a.code===raw||a.epc===raw));
+}
+function unlistedGain(item){
+  return {name:'',category:'',location:'',department:'',note:'',...item,
+    status:'盘盈',gainType:'不在册',localGain:true};
+}
+function restoreOfflineGains(){
+  const saved=JSON.parse(localStorage.getItem(gainCacheKey())||'{}');
+  const pending=[];
+  for(const t of tasks){
+    const cache=saved[t.id];
+    for(const item of cache?.reported||[]){
+      if(!t.assets.some(a=>a.id===item.id))t.assets.push(item);
+    }
+    refreshCounts(t);
+    if(!taskEditable(t)||!cache?.pending?.length)continue;
+    for(const item of cache.pending)pending.push({t,item});
+    cache.pending=[];
+  }
+  if(!pending.length)return true;
+  // Restore the first valid read of each code. Never add historical reads to a live session.
+  pending.sort((a,b)=>String(a.item?.at).localeCompare(String(b.item?.at)));
+  const originalLengths=new Map(tasks.map(t=>[t,t.assets.length]));
+  for(const {t,item} of pending){
+    const {raw,source}=item||{};
+    if(!['rfid','barcode'].includes(source)||typeof raw!=='string'||!D.validCode(raw)||
+       D.resolve(ledger,raw,'rfid').kind!=='unknown'||gainInOrder(t,raw)||
+       (item.id&&t.assets.some(a=>a.id===item.id))){
+      (saved[t.id].legacyGainReads||=[]).push(item);
+      continue;
+    }
+    t.assets.push(unlistedGain({...item,id:item.id||D.uid('gain'),code:source==='barcode'?raw:'',epc:source==='rfid'?raw:''}));
+  }
+  try{saveOfflineGains(saved);}
+  catch{
+    for(const [t,length] of originalLengths)t.assets.length=length;
+    return false;
+  }
+  tasks.forEach(refreshCounts);
+  return true;
+}
+function saveOfflineGains(saved=JSON.parse(localStorage.getItem(gainCacheKey())||'{}')){
+  for(const t of tasks){
+    if(taskEditable(t))saved[t.id]={...saved[t.id],reported:t.assets.filter(a=>a.localGain)};
+  }
+  localStorage.setItem(gainCacheKey(),JSON.stringify(saved));
+}
+function gainAction(id){
+  return '<button type="button" class="btn sm gain-edit" data-action="gain-report" data-gain-id="'+E(id)+'">完善信息</button>';
+}
+function openGainReport(gainId){
+  const task=getTask(current().data.id);
+  if(!task||!taskEditable(task))return toastMsg('当前任务不可编辑');
+  const item=scannedGain(task,gainId);
+  if(gainId&&!item)return toastMsg('记录已变化，请刷新任务');
+  state.gainDraft={name:item?.name||'',category:item?.category||'',location:item?.location||'',department:item?.department||''};
+  if(item)state.gainDraft.gainId=item.id;
+  state.pkSel=state.deptParent=state.deptQuery='';
+  go('gainreport',{id:task.id,previousTab:state.assetTab,previousScroll:app.scrollTop});
+}
+function afterGainReport(){
+  const {gainId}=state.gainDraft;
+  const previous=state.stack.pop();
+  if(state.scanSession)state.scanSession.reported=true;
+  if(current().name==='task')state.assetTab='盘盈-不在册';
+  render();
+  app.scrollTop=previous.data.previousScroll||0;
+  toastMsg(gainId?'已保存':'已上报');
+}
+function persistOfflineGain(t,item,existing){
+  const index=existing?t.assets.indexOf(existing):t.assets.length;
+  t.assets[index]=item;
+  try{saveOfflineGains();}
+  catch{
+    if(existing)t.assets[index]=existing;else t.assets.pop();
+    toastMsg('本机保存失败，请释放存储空间后重试');
+    return false;
+  }
+  refreshCounts(t);
+  return true;
+}
+function saveOfflineNote(t,id,value){
+  const asset=t?.assets.find(a=>a.id===id);
+  if(!asset||!taskEditable(t))return toastMsg('当前记录不可编辑');
+  const limit=assetNoteLimit(asset);
+  if(value.length>limit)return toastMsg('备注不能超过 '+limit+' 个字符');
+  const note=value.trim();
+  if(asset.localGain||asset.raw){
+    const updated={...asset,note,localGain:true};
+    if(asset.gainType==='不在册'&&asset.raw)updated.noteEdited=true;
+    return persistOfflineGain(t,updated,asset);
+  }
+  asset.note=note;
+  return true;
+}
+function reportOfflineGain(){
+  const t=getTask(current().data.id),form=state.gainDraft;
+  if(!t||!taskEditable(t))return toastMsg('当前任务不可编辑');
+  const name=form.name.trim(),item=scannedGain(t,form.gainId);
+  if(form.gainId&&!item)return toastMsg('记录已变化，请刷新任务');
+  if(!item&&!name)return toastMsg('请填写资产名称（必填）');
+  if(item&&D.resolve(offlineLedger(),item.raw,'rfid').kind!=='unknown')return toastMsg('编码已被占用或失效，请核对实物');
+  const original=item||unlistedGain({id:D.uid('gain'),source:'manual',code:'',epc:'',at:D.now(),actor:state.login.account});
+  const gain={...original,localGain:true,name,category:form.category,location:form.location,department:form.department};
+  if(persistOfflineGain(t,gain,item))afterGainReport();
+}
+function recordUnknown(session,item){
+  session.reported=true;
+  session.records.unshift({type:'gain',gainId:item.id,time:nowStamp().slice(-8)});
+}
+function startScan(raw,source){
+  const t=getTask(current().data.id),s=state.scanSession;
+  if(!s||!t||!taskEditable(t)||s.taskId!==t.id)return;
+  const reported=t.assets.find(a=>a.gainType==='不在册'&&a.raw===raw);
+  if(reported){
+    s.records.unshift({type:'repeat',gainId:reported.id,time:nowStamp().slice(-8)});
+    return render();
+  }
+  const book=offlineLedger();
+  const match=D.resolve(book,raw,source);
+  if(!['matched','unknown'].includes(match.kind))return toastMsg(match.message);
+  const asset=t.assets.find(a=>a.code===(match.asset?.code||raw)||a.epc===raw);
+  const time=nowStamp().slice(-8);
+  if(asset){
+    const repeat=!['未盘','待登记'].includes(asset.status);
+    if(!repeat){asset.status='已盘';asset.condition='正常';refreshCounts(t);}
+    s.records.unshift({type:repeat?'repeat':'normal',name:asset.name||'未命名资产',code:raw,time});
+  }else if(match.asset){
+    if(['待出库','已出库'].includes(match.asset.status))return toastMsg('资产已出库或待出库');
+    if(tasks.some(other=>other!==t&&other.assets.some(a=>a.code===match.asset.code)))return toastMsg('该资产属于其他盘点任务');
+    if(!persistOfflineGain(t,{...match.asset,source,status:'盘盈',gainType:'在册',localGain:true}))return;
+    s.records.unshift({type:'gain',name:match.asset.name,code:raw,time});
+  }else if(gainInOrder(t,raw)){
+    s.records.unshift({type:'repeat',name:'不在册资产',time});
+  }else{
+    if(source==='barcode'&&D.resolve(book,raw,'rfid').kind!=='unknown')return toastMsg('编码已被占用，请核对实物');
+    const item=unlistedGain({id:D.uid('gain'),source,raw,actor:state.login.account,at:D.now(),
+      code:source==='barcode'?raw:'',epc:source==='rfid'?raw:''});
+    if(!persistOfflineGain(t,item))return;
+    recordUnknown(s,item);
+  }
+  render();
+}
+// Replay the same examples on every offline visit. Only user edits persist these sample gains.
+function previewStocktake(t,session){
+  const counted=t.assets.filter(a=>a.status==='已盘');
+  const normal=counted.find(a=>a.condition==='正常')||t.assets.find(a=>a.status==='未盘')||counted[0];
+  if(normal?.status==='未盘')Object.assign(normal,{status:'已盘',condition:'正常'});
+  const repeat=counted.find(a=>a!==normal)||normal;
+  const listed=t.assets.find(a=>a.status==='盘盈'&&a.gainType==='在册');
+  const time=nowStamp().slice(-8);
+  for(const [type,asset] of [['normal',normal],['repeat',repeat],['gain',listed]]){
+    if(asset)session.records.push({type,name:asset.name,code:asset.code,time});
+  }
+  const suffix=t.id.replace(/\D/g,'').padStart(3,'0');
+  const labels=[['barcode','BC20261214'+suffix],['rfid','E28011902000700100000'+suffix]];
+  for(const [source,raw] of labels){
+    let item=t.assets.find(a=>a.gainType==='不在册'&&a.raw===raw);
+    if(!item){
+      if(gainInOrder(t,raw)||D.resolve(ledger,raw,'rfid').kind!=='unknown')continue;
+      item=unlistedGain({id:D.uid('sample-gain'),source,raw,at:D.now(),actor:state.login.account,
+        code:source==='barcode'?raw:'',epc:source==='rfid'?raw:''});
+      item.localGain=false;
+      t.assets.push(item);
+    }
+    session.reported=true;
+    session.records.push({type:'gain',gainId:item.id,time});
+  }
+  refreshCounts(t);
+}
+function beginStocktake(t){
+  if(!t||!taskEditable(t))return;
+  state.scanSession={id:D.uid('reader'),taskId:t.id,round:t.round,records:[],buffer:''};
+  if(!deviceRequest&&!window.assetScannerConnected)previewStocktake(t,state.scanSession);
+  go('start',{id:t.id});
+}
+function canReceiveTag(){
+  return current().name==='start'&&state.scanSession&&!document.hidden&&!dialog.classList.contains('open')&&!app.inert&&!document.querySelector('dialog[open]');
+}
+function receiveStocktakeTag(value,source){
+  if(!canReceiveTag())return;
+  const raw=String(value??'').trim();
+  if(!D.validCode(raw))return toastMsg('标签编码无效');
+  if(!source){
+    const known=(deviceRequest?getTask(current().data.id).assets:offlineLedger().assets);
+    source=known.some(a=>String(a.epc||'')===raw)&&!known.some(a=>a.code===raw)?'rfid':'barcode';
+  }
+  if(['barcode','rfid'].includes(source))startScan(raw,source);
+}
+// Match the reader contract of the original mobile service, including session expiry.
+function readerSource(source){
+  if(source==='epc')return 'rfid';
+  if(source==='qr'||source==='qrcode')return 'barcode';
+  return source;
+}
+function readDeviceBatch(values,source,sessionId){
+  const s=state.scanSession;
+  const outbound=canReceiveOutbound();
+  const valid=outbound?draft.readerId===sessionId:
+    canReceiveTag()&&s.id===sessionId&&s.round===getTask(s.taskId)?.round;
+  if(!valid)throw Error('采集会话已失效，请重新开始');
+  source=readerSource(source);
+  if(!['barcode','rfid'].includes(source)||!Array.isArray(values)||!values.length||
+     !values.every(v=>typeof v==='string'&&D.validCode(v)))throw Error('请核对识别来源及标签编码');
+  if(outbound){receiveOutboundTags(values,source);return Promise.resolve();}
+  for(const value of values)receiveStocktakeTag(value,source);
+  return s.completion||Promise.resolve();
+}
+window.AssetReader={
+  feed(values,sessionId=window.AssetDevice.session()?.id){return readDeviceBatch(values,'rfid',sessionId);}
+};
+window.AssetDevice={
+  session(){
+    if(canReceiveOutbound())return {id:draft.readerId,op:'out'};
+    if(!canReceiveTag())return null;
+    const {id,taskId,round}=state.scanSession;
+    return {id,taskId,round};
+  },
+  receive({records,source,sessionId}){
+    return readDeviceBatch(records?.map(r=>r.value),source,sessionId);
+  }
+};
+// Native bridge: dispatch asset-scan with {source:'rfid'|'barcode', code} or {source, codes:[...]}.
+window.addEventListener('asset-scan',event=>{
+  const {source,code,codes,sessionId}=event.detail||{};
+  if(sessionId!=null&&sessionId!==window.AssetDevice.session()?.id)return;
+  const values=Array.isArray(codes)?codes:[code];
+  const kind=readerSource(source);
+  if(canReceiveOutbound()){
+    if(kind==null||kind==='rfid'||kind==='barcode')receiveOutboundTags(values,kind||'rfid');
+    return;
+  }
+  for(const value of values)receiveStocktakeTag(value,kind);
+});
+// Keyboard-wedge readers send a code and Enter. EPC:/RFID: prefixes identify unknown EPCs.
+document.addEventListener('keydown',event=>{
+  if(event.ctrlKey||event.altKey||event.metaKey||event.isComposing)return;
+  const outbound=canReceiveOutbound();
+  if(!outbound&&!canReceiveTag())return;
+  const session=outbound?draft:state.scanSession;
+  // Plain keyboard output is indistinguishable from typing in an editor; use the native callback there.
+  if(outbound&&(event.target.isContentEditable||event.target.matches?.('input,textarea,select'))){
+    session.buffer='';
+    if(event.key==='Enter'&&event.target.matches?.('[data-amount]'))event.preventDefault();
+    return;
+  }
+  if(event.key==='Enter'&&session.buffer){
+    event.preventDefault();
+    const value=session.buffer;
+    session.buffer='';
+    const prefix=/^(epc|rfid|barcode):/i.exec(value);
+    const code=value.slice(prefix?.[0].length||0);
+    const source=prefix?(prefix[1].toLowerCase()==='barcode'?'barcode':'rfid'):undefined;
+    if(outbound)receiveOutboundTags([code],source||'rfid');
+    else receiveStocktakeTag(code,source);
+  }else if(event.key.length===1&&event.key!==' '){
+    event.preventDefault();
+    session.buffer=((session.buffer||'')+event.key).slice(0,74);
+  }
+});
+
 // Device page contracts. Render separately so the underlying form stays mounted.
 const deviceDocs = {};
 function deviceDoc(key,title,goal,steps,edge,data,accept,scope='task'){
@@ -2235,15 +2904,36 @@ const deviceFlows={
   restore:['已借用','闲置中','清空借用人与使用部门，写入归还后的存放地、管理部门和管理员。']
 };
 deviceDoc('login','登录','识别本次办理身份并加载所属学校数据。',[
- ['离线登录','填写至少六位数字的账号和非空密码，勾选协议。','眼睛按钮切换密码可见性。忘记密码提示联系管理员，协议全文暂未接入。'],
- ['联网登录','输入服务端生成的演示登录码，成功后加载首页。','POST /api/mobile/login 提交 code。']
-],'缺少凭据、未勾选离线协议或登录码无效时停留本页。','离线表单仅做本地校验。联网按返回会话确定身份，不记录凭据。','分别输入空值和有效凭据，前者提示，后者进入首页。','system');
-deviceDoc('home','首页','按身份查看资产概览并发起业务。',[
- ['查看概览','读取资产数量与价值，联网刷新 dashboard。','按当前学校展示，演示数据与真实台账隔离。'],
- ['进入业务','入库直达新增。出库、领用、退还、借用、归还先进入各自列表。','返回时回到原入口。'],
+ ['离线登录','填写手机号和密码。演示账号至少为六位数字，密码不能为空。','预填账号 14066330081 关联福州市附属第二小学和烟台市芝罘区奇山小学，其余演示账号关联主校福州市附属第二小学。'],
+ ['忘记密码','从手机号和密码登录页点击“忘记密码”，验证手机号后设置新密码。','设置成功后返回登录页，回填已验证的手机号，密码框为空。'],
+ ['联网登录','输入服务端生成的演示登录码。联网登录页不显示“忘记密码”。','POST /api/mobile/login 提交 code。多校账号选定学校后再次提交 code 与 schoolId。'],
+ ['选择学校','单校账号直接登录。多校账号每次验证后均展示学校选择页。','点击校徽、左右箭头或滑动切换。点击登录进入所选学校，点击返回重新填写凭据。']
+],'缺少凭据、重设后的密码不匹配或联网登录码无效时停留本页。',
+  '离线业务数据按学校分开存储。新密码仅对当前页面会话内的对应手机号生效。联网按会话确定身份和学校，登录码不写入本机存储。',
+  '多校账号重设密码后，用旧密码登录失败，用新密码进入学校选择页。退出重登后仍需选校。单校账号登录后直接进入首页。联网演示登录码不受影响。','system');
+deviceDoc('forgot','忘记密码','通过页面展示的演示验证码核对手机号，验证通过后进入设置密码页。',[
+ ['填写手机号','从登录页进入时，手机号和验证码均为空。填写 11 位中国大陆手机号，首位为 1，第二位为 3 至 9。','手机号格式错误时无法获取验证码。'],
+ ['获取验证码','点击“获取验证码”后，页面显示 6 位数字验证码并开始 60 秒倒计时。','倒计时结束后可重新获取。原型不发送短信。'],
+ ['验证手机号','输入与当前手机号匹配的最新有效验证码，验证通过后进入“设置密码”。','修改手机号或重新获取验证码后，旧码立即失效。']
+],'未获取、输入错误或验证码过期时提示原因并停留本页。倒计时期间不能重复获取验证码。',
+  '验证码自生成起 5 分钟内有效。重发倒计时结束不影响原码有效期。埋点不记录手机号、验证码或密码。',
+  '手机号格式错误时无法获取验证码。获取后满 60 秒可重发，重发后旧码无效。生成满 5 分钟的验证码无法通过验证。有效期内输入正确验证码可继续。','recovery');
+deviceDoc('setPassword','设置密码','为已验证的手机号设置本次页面会话使用的新密码。',[
+ ['输入新密码','密码长度为 8 至 20 个字符，必须同时包含英文字母、数字和特殊字符，不能含空白字符。','再次输入新密码，两次输入须完全一致。'],
+ ['切换显隐','两行密码默认隐藏，各自的显隐按钮仅切换当前行。','切换时保留两行输入值。'],
+ ['返回验证','返回“忘记密码”页时保留手机号并清空两行密码。','重新验证手机号后才能再次进入“设置密码”。'],
+ ['确认设置','校验通过后提示设置成功并返回登录页。','回填已验证的手机号，密码框为空，用户需用新密码登录。']
+],'未通过手机号验证不得设置密码。密码不符合规则或两次输入不一致时提示原因，保留原登录凭据。',
+  '仅更新当前页面会话内该手机号的演示密码。刷新或关闭页面后失效。埋点不记录手机号、验证码或密码。',
+  '其余条件满足时，8 位和 20 位密码均可提交，7 位、21 位、含空白或缺少任一必需字符类型的密码均不可提交。核对两行显隐互不影响、返回后须重新验证、设置成功后旧密码无法登录。','recovery');
+deviceDoc('home','首页','按当前学校身份发起业务。',[
+ ['核对学校','首页底部居中显示当前登录学校的全称。主校显示为“福州市附属第二小学”。','重新登录并选择其他学校后同步更新校名。右上角保留 PRD 入口。'],
+ ['进入业务','入库直达新增，出库进入单据列表。','领用、退还、借用、归还入口隐藏。'],
+ ['进入设置','查看当前学校、设备版本或退出登录。','返回时回到首页。'],
  ['办理盘点','仅进入已分派任务。所有设备端账号均无创建或发布入口。','PC 负责建单和分派。']
-],'加载失败提示重试，不将失败解释为零资产。','数量含本校全部资产，价值剔除已出库资产并保留两位小数。联网取 dashboard 的 summary，离线使用本地台账。','逐一点击六个业务入口，确认仅入库跳过列表。切换账号核对分派任务。','system');
+],'加载失败提示重试。','学校名称与业务数据使用同一登录身份。主校更名保留原有台账、盘点记录和历史单据，两校数据相互隔离。','首页只展示盘点、入库、出库、设置四个业务入口。分别登录两校，核对选择页、首页和设置页的校名一致，切换回主校仍能查看原有记录。右上角无“设备端”按钮。','system');
 deviceDoc('setting','设置','管理当前设备的版本与登录状态。',[
+ ['核对学校','查看当前登录学校，校名与首页一致。主校显示为“福州市附属第二小学”。','联网原型通过设置页的 PC 端入口打开对应学校的盘点页面。'],
  ['查看版本','进入版本信息或检查更新，关闭后返回设置。','版本信息取原型配置。'],
  ['退出','打开确认框，取消保留身份，确认返回登录页。','不修改单据。']
 ],'检查更新仅模拟等待和反馈，不安装应用。','版本、发布日期和登录态相互独立。','打开版本信息再关闭，取消退出后仍可返回首页。','system');
@@ -2267,7 +2957,7 @@ for(const [op,[from,to,rule]] of Object.entries(deviceFlows)){
   deviceDoc('bizList-'+op,'资产'+label+' · 单据列表','核对本校'+label+'历史并进入办理。',[
     ['读取卡片','按创建时间倒序展示单据号、状态、'+label+'日期、资产名称、'+summary+'。','缺失字段显示横线。'],
     ['查看详情','按单据 ID 打开'+label+'详情，返回恢复列表位置。','不按名称匹配。'],
-    ['新增','点击右下角新增，重新读取台账后进入'+label+'表单。','保留当前业务类型。']
+    ['新增','点击右下角新增，重新读取台账后进入'+label+'表单。',op==='out'?'静态原型未接入读头时，进入新单即显示本校多种状态的出库示例。':'保留当前业务类型。']
   ],'无数据展示暂无'+label+'单据并保留新增入口。演示单据用于原型展示。','筛选 op='+op+' 且全部变更资产属于当前学校。一个单据含多项资产时只展示一张卡片。','核对含两件资产的'+label+'单据只显示一次，进入详情再返回仍定位原卡片。','list');
   deviceDoc('bizDetail-'+op,label+'详情','按历史快照核查'+label+'单据和逐项结果。',[
     ['读取单据','按 ID 显示单据号及'+(op==='out'?'状态':'创建时间、创建人')+'。','只读。'],
@@ -2275,37 +2965,82 @@ for(const [op,[from,to,rule]] of Object.entries(deviceFlows)){
     ['资产清单','逐项查看资产名称、标签编码与业务属性。',op==='out'?'核对出库前资料和逐项金额。':'核对变更后快照。']
   ],'空字段保留占位，不允许从详情重复发起同一笔变更。','按 changes 数组计件，状态规则为'+status+'。'+rule,'保存一笔'+label+'后打开相同单号，逐项核对字段与资产数，返回后不新增单据。','list');
   deviceDoc('biz-'+op,'新增'+label,'将符合条件的资产一次性办理'+label+'。',[
+    ...(op==='out'?[
+      ['预置清单','静态原型（含线上预览）未接入读头时，每次新建出库单从本校台账选取闲置中、已领用、已借用各 1 件，并显示状态角标。','【假设】缺少某种状态时用其他可出库资产补足，最多 3 件。台账不足时按实际件数展示。联调服务或已接入读头时初始清单为空。'],
+      ['模拟识别','预置清单时模拟重复识别 1 件有效资产，并从本校台账各取 1 件维修中、已出库资产展示异常。','【假设】缺少对应资产时跳过该项。移除或清空后，当前单据不自动回填。返回选择结果时只追加新选资产。']
+    ]:[]),
     ['必填信息',must+'。',op==='out'?'日期默认当天。':'日期初始为空，使用滚轮确认。'],
     ['选填信息',optional+'。','人员、部门及地点均由对应子页回填。'],
+    op==='out'?['添加资产','按设备实体扫描键，或点击「手动添加」进入选择资产页。仅允许'+from+'。','清单按资产 ID 去重。扫码回传仅在当前表单前台处理，保留已填金额及备注。']:
     ['采集','RFID 读取 EPC，条形码及二维码读取标签编码。手动选择与采集共用资产 ID 集合。','仅允许'+from+'。识别期间锁定表单和提交。'],
+    op==='out'?['复核','已添加按有效清单件数统计。重复读取只累加重复次数，清空后统计归零。','展开异常记录核查未匹配、失效、冲突或不可出库的资产。异常记录不参与提交。']:
     ['复核','完成识别后可移除清单项或继续识别。重复项只增加重复计数。','异常项不进入有效清单。'],
     ['确认'+label,rule,'成功返回列表，资产状态为'+to+'。']
-  ],'清单为空、必填缺失、资产状态或版本已变化时禁止提交。若提交成功后列表刷新失败，重新进入查看，禁止重复办理。','op='+op+'。items 逐项携带 id、revision'+(op==='out'?' 和可选 outAmount':'')+'。每项成功后版本递增，单据记录变更前后快照。','用同一资产扫码并手选，清单仅保留一件。确认后核对'+status+'。选择不满足条件的资产不得入单。','business');
+  ],'清单为空、必填缺失、资产状态或版本已变化时禁止提交。若提交成功后列表刷新失败，重新进入查看，禁止重复办理。',
+  'op='+op+'。items 逐项携带 id、revision'+(op==='out'?' 和可选 outAmount':'')+'。每项成功后版本递增，单据记录变更前后快照。'+
+    (op==='out'?'示例与实际识别使用相同的校验规则。仅提交有效清单内的资产，重复和异常记录不参与提交。异常按资产 ID 去重。无法确定唯一资产时按原始编码去重。再次识别同一异常仅增加重复次数。':''),
+  '用同一资产扫码并手选，清单仅保留一件。确认后核对'+status+'。选择不满足条件的资产不得入单。'+
+    (op==='out'?'主校初始台账下，静态原型新单显示已添加 3、重复 1、异常 2，确认前台账不变。清空后三项归零，打开选择页并取消后仍为空。联调服务和接入读头时不预置示例。逐项核对第六章的两种正常场景和七种异常场景。连续扫描同一失效标签两次，异常和重复各计一次。其他有效资产仍可出库。':''),'business');
+}
+function outboundRecognitionRules(){
+  const rows=[
+    ['正常识别到可出库资产','加入出库清单','否'],
+    ['重复识别同一资产','自动去重','否'],
+    ['识别到未入库的资产编码','提示资产不存在','是'],
+    ['识别到已出库资产','提示资产已出库','是'],
+    ['识别到待出库资产','提示资产正在办理出库','是'],
+    ['识别到维修中资产','提示当前状态不支持出库','是'],
+    ['识别到已失效的标签','提示标签已失效','是'],
+    ['同一编码关联多项资产','提示编码关联异常','是'],
+    ['识别到其他学校的资产','提示未匹配到本校资产','是']
+  ];
+  return '<strong>什么情况下属于异常？</strong><p>当前系统支持'+deviceFlows.out[0]+'的资产办理出库。异常项只进入异常记录，不影响有效资产提交。</p>'+
+    '<div class="out-prd-rules">'+PRD_T(['识别场景','处理结果','是否异常'],rows)+'</div>'+
+    '<p>表中处理结果说明业务含义。系统仅查询本校台账，无法区分未入库编码与外校编码。两者在本校无匹配时均提示“未匹配到本校资产，请核对标签编码”。</p>';
 }
 deviceDoc('tasks','盘点任务','查看当前盘点人已分派的子任务。',[
  ['筛选','按任务名、单号或分组关键词与进行中、审批中、已完成、已取消、已驳回分组定位任务。','盘点中映射进行中，待审核映射审批中。'],
  ['查看卡片','展示创建信息、盘点人、应盘、未盘、已盘、盘盈。已完成分组展示盘亏。','联网时审核通过但整单未确认仍归审批中。离线样例将审核通过归已完成。'],
  ['办理','盘点中和已驳回可进入办理或提交，其余只读查看。','联网依据审批开关显示提交审批或提交。']
 ],'没有匹配任务时显示空状态。任务取消后禁止继续登记。','按子任务 ID 计数，联网用当前身份的 dashboard 刷新。','分派给两名不同身份的任务分别登录核对。驳回后可补盘，取消后只读。');
-deviceDoc('task','盘点任务详情','按任务范围核对明细和盘点进度。',[
+deviceDoc('task','盘点任务详情','按任务核对未盘、已盘及盘盈明细。“盘盈-不在册”卡片仅提供“备注”操作。扫描原码只在备注中显示，可修改或清空。',[
  ['概览','展示任务名称、创建人、应盘、创建及完成时间，驳回时显示原因。','概览打开盘点报告。'],
  ['未盘与已盘','未盘含待登记，已盘仅含已确认记录。按编码或名称检索，可按存放地、所属部门、管理员、分类、使用部门或领用借用人分组。','筛选不改任务总数。'],
- ['盘盈与盘亏','在册盘盈与不在册盘盈按来源独立展示，盘亏按任务结果展示。','范围外实物不得增加应盘数。'],
- ['办理','可编辑任务进入开始盘点或提交，联网只有允许人工盘点时才可对未盘资产直接登记。','审批和结案由 PC 办理。']
-],'只读任务禁止写入。离线模拟审批仅用于展示，联网隐藏模拟按钮。','应盘取分派快照，已盘按资产去重。联网以任务轮次校验变更。免审批任务可先于整单完成。','登记一件后已盘加一，未盘减一，切换页签和关键词后任务总数保持。');
-deviceDoc('start','开始盘点','在一次采集会话中区分正常、重复和盘盈。',[
+ ['盘盈与盘亏','“盘盈-不在册”统一展示扫描自动上报和无标签手工上报的记录。','在册盘盈单独展示，盘亏按任务结果展示。'],
+ ['不在册资产卡片','保留标签编码、资产类型、所属部门、存放地四行，缺失的值留空。','“标签编码”只展示正式标签编码。扫码盘盈未正式入库时该行留空。所有列表项均无“EPC 标签”字段。'],
+ ['名称与搜索','未填写资产名称时，按任务内序号显示“不在册资产1”“不在册资产2”等名称。补充并保存资产名称后，卡片显示真实名称。','可按显示名称、原始条码或 EPC 搜索。筛选不改变序号。仅在“开始盘点”的识别记录中提供“完善信息”入口。'],
+ ['编码备注','扫描原码仅在卡片底部的备注区域展示。条形码、二维码默认显示“标签编码：原码”，RFID 默认显示“EPC编码：原码”。','备注内容直接显示在“备注”按钮右侧，长文本换行。无标签手工上报不生成编码备注。'],
+ ['编辑备注','任务可编辑时，不在册资产卡片仅提供“备注”操作。可修改、追加或删除全部文字，保存后同步更新卡片。','清空保存后仅保留“备注”按钮。重扫、刷新和完善信息均不恢复默认备注。只读任务不显示操作按钮。'],
+ ['办理','可编辑任务进入开始盘点或提交。联网时仅允许开启人工盘点的任务直接登记未盘资产。','盘盈资料未补齐不影响提交和审核。审批和结案由 PC 端办理。']
+],'手持端不可撤销自动上报的盘盈。误扫记录在任务结案后由 PC 端在“盘盈待核实”中选择“忽略”，保留原始盘点记录。',
+  '应盘取分派快照，已盘按资产去重。盘点中、已驳回任务的旧版未上报编码一次性转入不在册盘盈，保留原码、类型、扫描人和时间。跳过已登记、失效或已入账的编码。只读任务保持原有数据和统计，驳回后再转换。',
+  '首次识别陌生条码或 EPC 后，核对标签编码一行留空、备注显示对应原码。按默认显示名称和原始 EPC 分别搜索，均能找到同一张卡片。清空备注并保存后，原码仍可用于去重和后续入库。原有一件不在册盘盈，转入两条有效旧记录后共三件。历史记录转换不计入本次识别，刷新后数量不变，应盘总数不变。');
+deviceDoc('start','开始盘点','首次识别陌生条码或 EPC 即自动上报，显示“盘盈”和“完善信息”。再次识别同一码只计为重复盘点。无标签实物从“不在册资产上报”单独登记。',[
  ['开始','从当前可编辑任务建立会话，绑定任务 ID 和当前轮次。','只采集当前任务。'],
- ['识别','联网按标签编码或 EPC 匹配台账，范围内进入登记，整单范围外在册按盘盈反馈，已分派至其他任务的资产不得重复计入。','未识别实物走人工上报，不能凭未知编码自动建账。'],
- ['复核','查看会话记录及分类计数，重复读取不重复计入已盘。','登记完成后核对任务进度。']
-],'空编码、冲突、任务已取消或轮次变化时提示，不覆盖他人记录。','联网 scan 提交 codes、source 及 round。每批 1 至 200 项，单项为 1 至 64 个非空格可打印 ASCII 字符，批内去重，返回任务与逐项反馈。会话次数与已盘资产数分开统计。','重复扫描同一件资产两次，核对只产生一份有效登记。范围外资产不计入应盘。');
-deviceDoc('gainreport','不在册资产上报','登记现场发现且台账未收录的实物。',[
- ['填写','资产名称必填，类型、存放地和所属部门选填。','选填项从公共选择页回填。'],
- ['上报','提交后回到任务的不在册盘盈明细。','后续核实与正式入库分开办理。']
-],'空白名称拦截并保留草稿。取消上报不得创建盘盈记录。','联网 gain 提交名称、类型、地点、部门及轮次。离线 NEW 编号仅为临时标识。','仅填名称成功上报后，盘盈增加一件，应盘不变，正式资产台账不新增。');
-deviceDoc('report','盘点报告','只读查看任务完成情况与差异。',[
+ ['预置示例','静态原型（含线上预览）未接入读头时，每次进入任一可编辑任务的“开始盘点”页，直接展示正常已盘、重复盘点和盘盈。','有在册盘盈示例时一并展示。陌生条码和 EPC 示例均可完善信息。重新进入复用已有记录，不累计新增。'],
+ ['识别','联网按标签编码或 EPC 匹配台账。范围内进入登记，整单范围外在册资产按盘盈反馈。','已分派至其他任务的资产不得重复计入。'],
+ ['自动上报','首次扫到陌生条码或 EPC 即上报。保存成功后，识别记录显示“盘盈”标识，本次盘盈和任务中的不在册盘盈各增加一件。','点击“完善信息”可补充资料。重复扫描、完善信息均不增加盘盈。'],
+ ['不在册识别记录','首次和重复识别不在册资产时均隐藏扫描原码。','查看自动生成的编码备注请进入“盘点任务详情”的“盘盈-不在册”页签。重扫不覆盖已保存的备注。'],
+ ['不在册资产上报','无条码且无 EPC 的实物通过“不在册资产上报”单独登记。','手工上报不生成标签编码或 EPC。'],
+ ['完成盘点','核对分类计数后点击“完成盘点”，清空搜索条件并返回任务详情。本次发生不在册上报或保存完善信息时，定位到“盘盈-不在册”，其余情况定位到“未盘”。','完成本次识别后，仍需在任务详情单独提交任务。']
+],'已接入业务接口的联网原型或已接入设备时不自动添加示例记录。空编码、失效标签、关联冲突或任务状态、轮次变化时禁止新增盘盈。保存失败提示重试，盘盈数不变。手持端不可撤销自动上报的盘盈。',
+  '本次识别 = 正常已盘 + 重复盘点 + 盘盈，按本次识别记录统计。手工上报、修改备注和完善信息不增加识别次数。同一盘点单按原始编码去重，保留前导零。联网 scan 提交 codes、source 及 round。每批 1 至 200 项，单项为 1 至 64 个非空格可打印 ASCII 字符。批内去重后只登记一次，页面逐次反馈重复识别。',
+  '静态预览连续进入同一任务两次，示例不得重复计入。联网空白会话连续扫描同一陌生码 3 次，本次识别 3 次、正常已盘 0 件、重复盘点 2 次、盘盈 1 件，任务只增加 1 件不在册盘盈，应盘不变。再识别另一陌生 EPC，任务中不在册盘盈累计增加 2 件。');
+deviceDoc('gainreport','不在册资产上报','手工登记无条码、无 EPC 的实物。资产名称必填，资产类型、存放地和所属部门选填。上报后备注初始为空。',[
+ ['填写','资产名称必填，资产类型、存放地和所属部门选填。','点击选填项分别进入“类型选择”“地点选择”“部门选择”。确定后回填，返回保留原值。'],
+ ['提交上报','提交成功后返回“开始盘点”，新增一条不在册盘盈，不绑定或生成标签编码、EPC。','无标签手工上报不生成编码备注，后续可在任务详情填写备注。']
+],'名称为空或仅含空格时拦截提交。取消上报不创建盘盈记录。','联网 gain 提交名称、选填字段和轮次。正式入库时按规则分配标签编码和 EPC。','仅填名称成功上报后，任务不在册盘盈增加一件，本次识别次数、应盘总数及正式资产台账均不变。');
+deviceDoc('gaininfo','完善信息','仅显示资产名称、资产类型、存放地、所属部门四个字段，全部选填。保存只更新原盘盈记录，保留原码和备注。',[
+ ['进入','在“开始盘点”的识别记录中，点击不在册盘盈项的“完善信息”。','页面不显示标签编码、EPC 标签或备注。'],
+ ['填写','仅显示资产名称、资产类型、存放地、所属部门四个字段，均为选填项。未填写名称时，名称输入框留空。','点击后三项分别进入“类型选择”“地点选择”“部门选择”。确定后回填，返回保留原值。'],
+ ['保存','点击“保存”更新原记录，返回“开始盘点”。卡片优先显示真实名称。','未填名称时沿用任务内的默认显示名称。保存资料不修改备注。']
+],'取消编辑保留原盘盈及已保存的信息。未补齐信息不影响盘点提交与审核。任务只读时禁止修改。',
+  '按盘盈记录 ID 更新，保留原始编码、编码类型、扫描人和时间。“不在册资产1”等默认显示名称不写入资产名称字段，不带入正式入库。入库时沿用原码，按入库规则补齐必填信息。',
+  '分别打开条码和 EPC 盘盈项，核对四个字段及顺序一致。只补充存放地并保存，在任务详情核对该值。再次编辑后取消，存放地、备注和原始编码不变，两次操作均不增加盘盈。');
+deviceDoc('report','盘点报告','盘盈总数为在册盘盈与不在册盘盈之和。陌生码首次上报成功即计入盘盈。重扫、完善信息或清空备注均不改变盘盈总数。',[
  ['查看进度','核对应盘、已盘、未盘和完成进度。','按任务维度展示。'],
  ['查看差异','盘盈和盘亏单独汇总，返回任务继续查看明细。','不提供结案入口。']
-],'离线版为固定样例，不能用于核对联网实际进度。应盘为零时不得除零。','【假设】若展示动态完成率，计算方式为已盘除以应盘，盘盈不纳入分母。联网仅展示任务的五项件数。','联网打开同一任务的报告和详情，逐项比对委派范围和已确认数。');
+],'自动上报的记录即使尚未完善信息也计入盘盈。应盘为零时完成率为零。','盘盈为在册盘盈和不在册盘盈之和。离线版完成率为已盘除以应盘，盘盈不纳入分母。联网仅展示任务的五项件数。','打开同一任务的报告和详情，核对盘盈总数。完善信息前后应盘数、已盘数和盘盈数均不变。');
 const pickerRules={
   category:['类型选择','按层级缩进展示资产类型，点击目标项单选。','资产类型名称','切换类型仅保留最后选择。'],
   location:['地点选择','按楼栋等地点分组展示位置，点击具体地点。','存放地名称','切换分组后核对具体地点。'],
@@ -2320,11 +3055,17 @@ for(const [key,[title,action,value,accept]] of Object.entries(pickerRules)){
     ['回填',key==='date'?'左侧取消丢弃临时选择，右侧确认才写入。':'点击确定才回填，返回丢弃临时选择。','只更新调用字段，原表单仍需单独保存。']
   ],key==='asset'?'重复 ID 不得重复加入，已锁定项不参与取消全选。':key==='date'?'可选日期允许清空，必填日期缺失时阻止业务提交。':'必选字段无值时不得确定，选填字段允许清空。','输出为'+value+'。选择期间只维护临时状态，不直接写入台账。',accept+'再次打开后取消，原值保持。','picker');
 }
+deviceDoc('dialog-备注','备注','可直接修改或删除自动填写的编码备注。清空保存后不再自动回填，取消后保留上次内容。查重、搜索及后续入库均沿用原码。',[
+ ['自动填写','仅扫码产生的不在册盘盈自动填写备注。条形码、二维码示例为“标签编码：BC20261214001”，RFID 示例为“EPC编码：E28011902000700100000001”。','保留前导零。已有人工备注原样保留。'],
+ ['编辑与删除','点击“备注”后可修改前缀和编码、追加文字或清空全部内容。','扫码盘盈的备注上限为初始默认文案长度加 50 个字符，含前缀与完整原码。其他备注最多 50 个字符。'],
+ ['保存与取消','保存后以最新内容更新当前卡片。取消后保留上次内容。','清空保存后不再自动回填。重复识别、完善信息和重新进入任务均保留已保存的结果。']
+],'超出长度上限、无操作权限或任务状态变化时禁止覆盖原备注。清空备注不撤销盘盈。',
+  '联网按 counted、listed、unlisted 区分备注对象。单独记录备注是否已编辑，区分未编辑与主动清空。原始编码和来源独立保存，查重、搜索及后续入库均沿用原码。埋点不记录备注正文。',
+  '使用 64 位原码生成备注，追加 50 个字符后可完整保存。修改前缀后取消，核对原文不变。清空保存后重扫并重新进入任务，备注仍为空且盘盈数不增加。无标签手工上报的备注初始为空。');
 const popupRules={
  '登记盘点结果':['选择现场区域，完好状态为正常、损坏或无法判断。联网人工盘点、完好状态异常或现场区域不一致时须填现场说明。','人工盘点另须填识别依据。联网 confirm 按资产 ID 确认，待登记可用 discard 撤销识别。','成功后已盘增加一件，撤销识别后回到未盘。'],
- '备注':['查看原备注，输入最多 50 字，允许清空。','联网按 counted、listed、unlisted 区分备注对象，保存只更新当前记录。','输入 50 字后保存再打开核对，清空保存后无旧内容。'],
- '提交审核':['核对未盘数量，取消则继续盘点。','离线确认后任务进入待审核，返回审批中分组。','取消不改变数量，确认后不再提供登记操作。'],
- '提交盘点任务':['联网先重读任务，核对未盘数及审批开关。待登记项须先确认或撤销，未盘项可随任务提交。','需审批提交后等待 PC 审批，驳回可补盘。免审批提交即完成子任务，整单按 PC 规则结案。','分别提交需审批和免审批任务，核对任务状态及 PC 结果。'],
+ '提交审核':['核对未盘数量，取消则继续盘点。未完善的盘盈不影响提交。','离线确认后任务进入待审核，返回审批中分组。','取消不改变数量，确认后不再提供登记操作。'],
+ '提交盘点任务':['联网先重读任务，核对未盘数及审批开关。待登记项须先确认或撤销。未盘项和未完善的盘盈可随任务提交。','需审批提交后等待 PC 审批，驳回可补盘。免审批提交即完成子任务，整单按 PC 规则结案。','分别提交需审批和免审批任务，核对任务状态及 PC 结果。'],
  '扫码盘点':['使用扫码枪或输入标签编码。','确认后匹配当前任务，重复码只反馈重复。','无效编码不能增加已盘数。'],
  '操作':['查看相机扫码、登记未建账实物与暂存操作。','按所选动作进入对应业务，暂存不提交审批。','关闭菜单停留原会话且统计不变。'],
  '编辑资产信息':['核对在册盘盈的名称、类型、部门、存放地和备注。','离线更新任务资产显示及处理标记，不写正式变更单。','确认后当前卡片展示修改值。'],
@@ -2346,6 +3087,7 @@ const deviceScope={
   business:['资产经办人','跨校办理及已提交单据修改','联网 GET /api/mobile/business 取台账，POST 提交 op、form、items 和 requestId。成功后刷新台账，失败保留表单。离线写入本机存储，不自动上传。'],
   list:['资产经办人','直接修改历史快照','联网 GET /api/mobile/business 读取当前学校业务台账，按单据 ID 关联变更明细。演示样例不作为真实入账依据。'],
   picker:['当前表单填写人','创建字典项及业务提交','依赖调用页提供的字典或日期范围。确认通过本地回调返回值，取消不调用写入逻辑。'],
+  recovery:['忘记密码的设备使用人','真实短信发送、真实账号密码修改及联网演示登录码重置','仅用于离线原型演示。验证码在页面显示，不接入短信或账号服务。'],
   system:['设备使用人','账号授权管理与应用安装','离线仅提供演示能力。联网依赖服务可用性和身份校验，不在本端维护权限。']
 };
 function devicePrdHtml(d,expanded){
@@ -2353,12 +3095,19 @@ function devicePrdHtml(d,expanded){
   const part=(i,t,v)=>'<section><h3>'+i+'. '+t+'</h3>'+v+'</section>';
   const p=t=>'<p>'+E(t)+'</p>';
   const rows=d.steps.map(([name,desc,note])=>[d.title,name,desc,/查看|选填|复核/.test(name)?'P1':'P0',note].map(E));
-  const summary=part(1,'背景与目标',p(d.goal))+part(2,'用户与使用场景',p(user+'进入「'+d.title+'」办理或核对当前业务。'))+
+  const noteExamples=d.key==='task'||d.key==='dialog-备注'
+    ? '<div class="gain-prd-examples">'+PRD_T(['上报来源','初始备注（示例）'],[
+        ['条形码、二维码','标签编码：000123'],
+        ['RFID','EPC编码：E280001A'],
+        ['无标签手工上报','留空']
+      ])+'</div>'+p('扫码盘盈入库前，卡片的“标签编码”一栏留空。列表不显示“EPC 标签”字段。')
+    : '';
+  const summary=part(1,'背景与目标',p(d.goal)+noteExamples)+part(2,'用户与使用场景',p(user+'进入「'+d.title+'」办理或核对当前业务。'))+
     part(3,'需求范围','<b>In Scope</b>'+p(d.steps.map(r=>r[0]).join('、'))+'<b>Out of Scope</b>'+p(out));
   if(!expanded)return summary;
   return summary+part(4,'功能需求列表',p('【假设】P0 为主流程，P1 为辅助功能。')+'<div style="overflow:auto">'+PRD_T(['功能模块','功能点','需求描述','优先级（P0 / P1 / P2）','备注说明'],rows)+'</div>')+
     part(5,'核心流程与交互说明','<ol>'+d.steps.map(([name,desc,note])=>'<li><b>'+E(name)+'</b>'+p(desc+note)+'</li>').join('')+'</ol>')+
-    part(6,'异常场景与边界条件',p(d.edge))+
+    part(6,'异常场景与边界条件',p(d.edge)+(d.key==='biz-out'?outboundRecognitionRules():''))+
     part(7,'数据口径与埋点需求',p(d.data)+p('【假设】记录 device_page_view 与 device_action_result，页面标识为 '+d.key+'。按访问 ID 和操作序号去重，保留动作、结果和错误类型，排除凭据、姓名与原始编码。'))+
     part(8,'风险、依赖与限制',p(dependency))+
     part(9,'验收标准',p(d.accept)+p('打开及关闭说明后，来源页保留输入、选择与滚动位置。'));
@@ -2366,8 +3115,8 @@ function devicePrdHtml(d,expanded){
 function devicePrdButton(key){
   return '<button type="button" class="prd-btn" data-device-prd="'+E(key)+'" aria-haspopup="dialog">PRD</button>';
 }
-function prdDialog(key){
-  const d=deviceDocs[key||current().name];
+function prdDialog(key=current().name){
+  const d=deviceDocs[key==='gainreport'&&state.gainDraft?.gainId?'gaininfo':key];
   if(!d)return;
   const panel=document.createElement('dialog');
   panel.id='device-prd';
